@@ -1,0 +1,60 @@
+package com.perfume.ecom.service;
+
+import com.perfume.ecom.entity.*;
+import com.perfume.ecom.repository.OrderRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final CartService cartService;
+
+    @Transactional
+    public Order placeOrder(Long userId) {
+        Cart cart = cartService.getCartByUser(userId);
+        if (cart.getItems().isEmpty()) {
+            throw new RuntimeException("Cart is empty");
+        }
+
+        Order order = new Order();
+        order.setUser(cart.getUser());
+        order.setCreatedDate(LocalDateTime.now());
+        order.setStatus(OrderStatus.PENDING);
+
+        List<OrderItem> orderItems = cart.getItems().stream().map(cartItem -> {
+            OrderItem orderItem = new OrderItem();
+            orderItem.setOrder(order);
+            orderItem.setProduct(cartItem.getProduct());
+            orderItem.setQuantity(cartItem.getQuantity());
+            orderItem.setPriceAtPurchase(cartItem.getProduct().getPrice());
+            return orderItem;
+        }).collect(Collectors.toList());
+
+        order.setItems(orderItems);
+
+        BigDecimal total = orderItems.stream()
+                .map(item -> item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        order.setTotalAmount(total);
+
+        Order savedOrder = orderRepository.save(order);
+
+        // Clear cart
+        cart.getItems().clear();
+
+        return savedOrder;
+    }
+
+    public List<Order> getUserOrders(Long userId) {
+        return orderRepository.findByUserId(userId);
+    }
+}

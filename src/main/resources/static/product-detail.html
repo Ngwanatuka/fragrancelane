@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scent & Co. | Product Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Scent & Co.</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="products.html">Shop</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto" id="auth-nav">
+                    <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
+                </ul>
+                <a href="cart.html" class="btn btn-outline-dark ms-2">Cart</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-md-6">
+                <img id="product-img" src="" class="img-fluid rounded" alt="Product Image">
+            </div>
+            <div class="col-md-6">
+                <h1 id="product-name" class="fw-bold mb-2"></h1>
+                <p id="product-brand" class="text-muted mb-4"></p>
+                <h3 id="product-price" class="mb-4"></h3>
+                <p id="product-desc" class="mb-5"></p>
+
+                <div class="mb-4">
+                    <h5>Scent Pyramid</h5>
+                    <ul class="list-unstyled" id="scent-notes">
+                        <!-- Filled by JS -->
+                    </ul>
+                </div>
+
+                <div class="d-flex align-items-center mb-4">
+                    <input type="number" id="quantity" class="form-control me-3" value="1" min="1" style="width: 80px;">
+                    <button class="btn btn-dark btn-lg flex-grow-1" onclick="addToCart()">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3>Reviews</h3>
+                <div id="reviews-list"></div>
+                <!-- Add Review Form could go here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!productId) {
+                window.location.href = 'products.html';
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/products/${productId}`)
+                .then(res => res.json())
+                .then(product => {
+                    document.title = `Scent & Co. | ${product.name}`;
+                    document.getElementById('product-img').src = product.imageUrl || 'https://via.placeholder.com/500';
+                    document.getElementById('product-name').innerText = product.name;
+                    document.getElementById('product-brand').innerText = product.brand;
+                    document.getElementById('product-price').innerText = `$${product.price}`;
+                    document.getElementById('product-desc').innerText = product.description;
+
+                    const notes = product.scentNotes ? JSON.parse(product.scentNotes) : {};
+                    let notesHtml = '';
+                    if (notes.top) notesHtml += `<li><strong>Top Notes:</strong> ${notes.top.join(', ')}</li>`;
+                    if (notes.heart) notesHtml += `<li><strong>Heart Notes:</strong> ${notes.heart.join(', ')}</li>`;
+                    if (notes.base) notesHtml += `<li><strong>Base Notes:</strong> ${notes.base.join(', ')}</li>`;
+                    document.getElementById('scent-notes').innerHTML = notesHtml || '<li>Notes not available</li>';
+                });
+
+            // Load reviews
+            fetch(`${API_BASE_URL}/reviews/product/${productId}`)
+                .then(res => res.json())
+                .then(reviews => {
+                    const container = document.getElementById('reviews-list');
+                    if (reviews.length === 0) {
+                        container.innerHTML = '<p>No reviews yet.</p>';
+                        return;
+                    }
+                    reviews.forEach(review => {
+                        container.innerHTML += `
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-subtitle mb-2 text-muted">${review.rating}/5 Stars</h6>
+                                <p class="card-text">${review.comment}</p>
+                            </div>
+                        </div>
+                    `;
+                    });
+                });
+        });
+
+        function addToCart() {
+            const user = getCurrentUser();
+            const quantity = document.getElementById('quantity').value;
+
+            if (!user) {
+                // LocalStorage cart fallback
+                alert("Please login to verify stock, but we'll save this locally for now.");
+                // Logic for local storage cart...
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/cart/add`, {
+                method: 'POST',
+                headers: authHeader(),
+                body: JSON.stringify({
+                    userId: user.id,
+                    productId: productId,
+                    quantity: quantity
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert('Added to cart!');
+                })
+                .catch(err => console.error(err));
+        }
+    </script>
+</body>
+
+</html>

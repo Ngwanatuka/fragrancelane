@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scent & Co. | Cart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Scent & Co.</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="products.html">Shop</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <h2>Your Cart</h2>
+        <div id="cart-items" class="mt-4">
+            <!-- JS filled -->
+        </div>
+        <div class="text-end mt-4">
+            <h4>Total: $<span id="cart-total">0.00</span></h4>
+            <a href="checkout.html" class="btn btn-dark btn-lg mt-2">Proceed to Checkout</a>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getCurrentUser();
+            if (!user) {
+                document.getElementById('cart-items').innerHTML = '<p>Please login to view your cart.</p>';
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/cart/${user.id}`, { headers: authHeader() })
+                .then(res => res.json())
+                .then(cart => {
+                    const container = document.getElementById('cart-items');
+                    if (!cart.items || cart.items.length === 0) {
+                        container.innerHTML = '<p>Your cart is empty.</p>';
+                        return;
+                    }
+
+                    let total = 0;
+                    let html = '<ul class="list-group">';
+                    cart.items.forEach(item => {
+                        const itemTotal = item.product.price * item.quantity;
+                        total += itemTotal;
+                        html += `
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <img src="${item.product.imageUrl || 'https://via.placeholder.com/50'}" style="width: 50px; height: 50px; object-fit: cover;" class="me-3">
+                                <div>
+                                    <h6 class="mb-0">${item.product.name}</h6>
+                                    <small>$${item.product.price} x ${item.quantity}</small>
+                                </div>
+                            </div>
+                            <span class="fw-bold">$${itemTotal.toFixed(2)}</span>
+                            <button class="btn btn-sm btn-danger ms-3" onclick="removeItem(${item.product.id})">Remove</button>
+                        </li>
+                    `;
+                    });
+                    html += '</ul>';
+                    container.innerHTML = html;
+                    document.getElementById('cart-total').innerText = total.toFixed(2);
+                });
+        });
+
+        function removeItem(productId) {
+            const user = getCurrentUser();
+            fetch(`${API_BASE_URL}/cart/${user.id}/remove/${productId}`, {
+                method: 'DELETE',
+                headers: authHeader()
+            }).then(() => location.reload());
+        }
+    </script>
+</body>
+
+</html>
