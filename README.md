@@ -1,4 +1,4 @@
-# Fragrance Lance Platform
+# Fragrance Lane Platform
 
 A full-stack e-commerce application for selling perfumes, built with Spring Boot 3 (Java 17) and Vanilla JavaScript.
 
