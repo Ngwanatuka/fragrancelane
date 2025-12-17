@@ -1,4 +1,4 @@
-# Perfume E-commerce Platform
+# Fragrance Lance Platform
 
 A full-stack e-commerce application for selling perfumes, built with Spring Boot 3 (Java 17) and Vanilla JavaScript.
 
