@@ -20,6 +20,8 @@ public class Review {
 
     @ManyToOne
     @JoinColumn(name = "product_id")
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @lombok.ToString.Exclude
     private Product product;
 
     private Integer rating; // 1-5

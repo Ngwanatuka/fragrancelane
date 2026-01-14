@@ -36,6 +36,9 @@ public class Product {
 
     private Integer stockQuantity;
 
+    private boolean active = true;
+    private boolean seasonal = false;
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;

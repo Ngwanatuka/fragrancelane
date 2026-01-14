@@ -16,6 +16,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // Example: simple search by name only
     Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
+    Page<Product> findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(String name, String description,
+            Pageable pageable);
+
     // Advanced filtering can be done via Specifications or custom query.
     // Here is a simple JPQL example for price range.
     @Query("SELECT p FROM Product p WHERE p.price BETWEEN :minPrice AND :maxPrice")
@@ -23,4 +26,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             Pageable pageable);
 
     Page<Product> findByScentNotesContainingIgnoreCase(String scentNote, Pageable pageable);
+
+    Page<Product> findBySeasonalTrueAndActiveTrue(Pageable pageable);
+
+    Page<Product> findByActiveTrue(Pageable pageable);
 }

@@ -57,4 +57,16 @@ public class OrderService {
     public List<Order> getUserOrders(Long userId) {
         return orderRepository.findByUserId(userId);
     }
+
+    public List<Order> getAllOrders() {
+        return orderRepository.findAll();
+    }
+
+    @Transactional
+    public Order updateOrderStatus(Long orderId, String status) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setStatus(OrderStatus.valueOf(status));
+        return orderRepository.save(order);
+    }
 }

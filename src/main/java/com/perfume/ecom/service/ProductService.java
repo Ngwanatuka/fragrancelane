@@ -16,7 +16,11 @@ public class ProductService {
     private final ProductRepository productRepository;
 
     public Page<Product> getAllProducts(Pageable pageable) {
-        return productRepository.findAll(pageable);
+        return productRepository.findByActiveTrue(pageable);
+    }
+
+    public Page<Product> getSeasonalProducts(Pageable pageable) {
+        return productRepository.findBySeasonalTrueAndActiveTrue(pageable);
     }
 
     public Optional<Product> getProductById(Long id) {
@@ -27,8 +31,9 @@ public class ProductService {
         return productRepository.findByCategoryId(categoryId, pageable);
     }
 
-    public Page<Product> getProductsByScent(String scent, Pageable pageable) {
-        return productRepository.findByScentNotesContainingIgnoreCase(scent, pageable);
+    public Page<Product> searchProducts(String query, Pageable pageable) {
+        return productRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(query, query,
+                pageable);
     }
 
     public Product saveProduct(Product product) {

@@ -14,10 +14,18 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final com.perfume.ecom.service.EmailService emailService;
 
     @PostMapping("/checkout/{userId}")
     public Order checkout(@PathVariable Long userId) {
-        return orderService.placeOrder(userId);
+        Order order = orderService.placeOrder(userId);
+        try {
+            emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
+        } catch (Exception e) {
+            // Log error but don't fail the request
+            System.err.println("Failed to send email: " + e.getMessage());
+        }
+        return order;
     }
 
     @GetMapping("/{userId}")

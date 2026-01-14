@@ -12,40 +12,132 @@
 <body>
     <div class="container py-5">
         <h2 class="mb-4">Checkout</h2>
-        <form id="checkout-form">
-            <div class="mb-3">
-                <label class="form-label">Shipping Address</label>
-                <textarea class="form-control" required></textarea>
+        <form id="payment-form">
+            <div id="payment-element">
+                <!--Stripe.js injects the Payment Element-->
             </div>
-            <div class="mb-3">
-                <label class="form-label">Credit Card Number</label>
-                <input type="text" class="form-control" placeholder="**** **** **** ****" required>
-            </div>
-            <button type="submit" class="btn btn-dark w-100">Place Order</button>
+            <button id="submit" class="btn btn-dark w-100 mt-3">
+                <div class="spinner hidden" id="spinner"></div>
+                <span id="button-text">Pay now</span>
+            </button>
+            <div id="payment-message" class="hidden text-danger mt-2"></div>
         </form>
     </div>
 
     <script src="js/app.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
     <script>
-        document.getElementById('checkout-form').addEventListener('submit', (e) => {
-            e.preventDefault();
+        // Ideally this public key also comes from backend/env, hardcoding a placeholder/test key for now or expecting env injection
+        // For local development with no real key, this might fail to render the element unless we have a key.
+        // I will use a placeholder that the user must replace or I can try to fetch it from backend if I expose it.
+        // For this demo, let's assume the user will provide a Publishable Key in a known variable or we fetch it.
+        // I'll add an endpoint to fetch the config.
+
+        const stripe = Stripe('pk_test_TYooMQauvdEDq54NiTphI7jx'); // Test Key
+
+        let elements;
+
+        initialize();
+        checkStatus();
+
+        document.querySelector("#payment-form").addEventListener("submit", handleSubmit);
+
+        async function initialize() {
             const user = getCurrentUser();
             if (!user) {
-                alert('Please login');
+                window.location.href = 'login.html';
                 return;
             }
 
-            fetch(`${API_BASE_URL}/orders/checkout/${user.id}`, {
-                method: 'POST',
-                headers: authHeader()
-            })
-                .then(res => res.json())
-                .then(order => {
-                    alert('Order placed successfully! Order ID: ' + order.id);
-                    window.location.href = 'index.html';
-                })
-                .catch(err => alert('Error placing order'));
-        });
+            // Calculate total from cart (mocked here, ideally backend does this calculation based on cart ID)
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            if (total === 0) {
+                document.getElementById("payment-message").innerText = "Cart is empty";
+                return;
+            }
+
+            const response = await fetch(`${API_BASE_URL}/payment/create-payment-intent`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ amount: total, currency: "usd" }),
+            });
+            const { clientSecret } = await response.json();
+
+            const appearance = { theme: 'stripe' };
+            elements = stripe.elements({ appearance, clientSecret });
+
+            const paymentElement = elements.create("payment");
+            paymentElement.mount("#payment-element");
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            setLoading(true);
+
+            const { error } = await stripe.confirmPayment({
+                elements,
+                confirmParams: {
+                    // Make sure to change this to your payment completion page
+                    return_url: window.location.origin + "/index.html",
+                },
+            });
+
+            if (error.type === "card_error" || error.type === "validation_error") {
+                showMessage(error.message);
+            } else {
+                showMessage("An unexpected error occurred.");
+            }
+
+            setLoading(false);
+        }
+
+        function checkStatus() {
+            const clientSecret = new URLSearchParams(window.location.search).get(
+                "payment_intent_client_secret"
+            );
+
+            if (!clientSecret) {
+                return;
+            }
+
+            stripe.retrievePaymentIntent(clientSecret).then(({ paymentIntent }) => {
+                switch (paymentIntent.status) {
+                    case "succeeded":
+                        showMessage("Payment succeeded!");
+                        localStorage.removeItem('cart'); // Clear cart
+                        break;
+                    case "processing":
+                        showMessage("Your payment is processing.");
+                        break;
+                    case "requires_payment_method":
+                        showMessage("Your payment was not successful, please try again.");
+                        break;
+                    default:
+                        showMessage("Something went wrong.");
+                        break;
+                }
+            });
+        }
+
+        function showMessage(messageText) {
+            const messageContainer = document.querySelector("#payment-message");
+            messageContainer.classList.remove("hidden");
+            messageContainer.textContent = messageText;
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                document.querySelector("#submit").disabled = true;
+                document.querySelector("#spinner").classList.remove("hidden");
+                document.querySelector("#button-text").classList.add("hidden");
+            } else {
+                document.querySelector("#submit").disabled = false;
+                document.querySelector("#spinner").classList.add("hidden");
+                document.querySelector("#button-text").classList.remove("hidden");
+            }
+        }
     </script>
 </body>
 

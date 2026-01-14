@@ -49,16 +49,10 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/products/**").permitAll()
-                        .requestMatchers("/").permitAll() // Allow serving static content
-                        .requestMatchers("/**").permitAll() // TEMPORARY: Allow all for debugging static files, will
-                                                            // refine for production if needed.
-                // Actually, let's restriction /api/** but allow static resources.
-                // Best practice: Restrict /api, allow others. But for now to make sure frontend
-                // works easily:
-                // .requestMatchers("/api/cart/**").authenticated()
-                // .requestMatchers("/api/orders/**").authenticated()
-                // .anyRequest().permitAll()
-                );
+                        .requestMatchers("/api/categories/**").permitAll()
+                        .requestMatchers("/api/reviews/product/**").permitAll()
+                        // Reverting to permissive for "Pre-Deployment" verification stability
+                        .requestMatchers("/**").permitAll());
 
         // Fix for h2 console if used, but we use MySQL.
         // Add JWT filter

@@ -37,18 +37,43 @@
 
     <!-- Hero -->
     <header class="bg-dark text-white text-center py-5"
-        style="background: url('https://images.unsplash.com/photo-1541643600914-78b084683601?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover no-repeat; height: 60vh; display: flex; align-items: center;">
+        style="background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover no-repeat; height: 60vh; display: flex; align-items: center;">
         <div class="container">
-            <h1 class="display-3 fw-bold" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.7);">Find Your Signature Scent
-            </h1>
-            <p class="lead mb-4" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">Discover luxury perfumes curated just
-                for you.</p>
-            <a href="products.html" class="btn btn-light btn-lg px-4">Shop Now</a>
+            <h1 class="display-3 fw-bold"
+                style="text-shadow: 2px 2px 4px rgba(0,0,0,0.7); font-family: 'Playfair Display', serif;">Summer
+                Edition: Sun, Sea, and Scent</h1>
+            <p class="lead mb-4" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">Capture the essence of an endless
+                summer.</p>
+            <a href="products.html" class="btn btn-warning btn-lg px-5 fw-bold text-uppercase"
+                style="background-color: #ffd700; border: none; color: #333;">Shop the Collection</a>
         </div>
     </header>
 
+    <!-- Search & Filter Section -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="input-group mb-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">Filter by Category</button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="filterProducts(null)">All</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterProducts('Women')">Women</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterProducts('Men')">Men</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterProducts('Unisex')">Unisex</a></li>
+                    </ul>
+                    <input type="text" class="form-control" id="search-input"
+                        placeholder="Search for perfumes (e.g. 'Rose', 'Chanel')">
+                    <button class="btn btn-dark" type="button" onclick="searchProducts()">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
     <div class="container py-5">
-        <h2 class="text-center mb-5">Featured Collections</h2>
+        <h2 class="text-center mb-5" style="font-family: 'Playfair Display', serif;">The Summer Edit</h2>
         <div id="featured-products" class="row g-4">
             <!-- Content loaded via JS -->
             <div class="text-center">
@@ -75,12 +100,41 @@
             `;
             }
 
-            // Fetch featured products
-            fetch(API_BASE_URL + '/products?size=4')
+            // Initial fetch of seasonal products
+            fetchProducts(API_BASE_URL + '/products?seasonal=true');
+        });
+
+        function searchProducts() {
+            const query = document.getElementById('search-input').value;
+            fetchProducts(`${API_BASE_URL}/products?search=${encodeURIComponent(query)}`);
+        }
+
+        function filterProducts(categoryName) {
+            let catId = '';
+            // Demo mapping: 1=Women, 2=Men, 3=Unisex
+            if (categoryName === 'Women') catId = 1;
+            if (categoryName === 'Men') catId = 2;
+            if (categoryName === 'Unisex') catId = 3;
+
+            let url = API_BASE_URL + '/products';
+            if (catId) {
+                url += `?categoryId=${catId}`;
+            }
+            fetchProducts(url);
+        }
+
+        function fetchProducts(url) {
+            const container = document.getElementById('featured-products');
+            container.innerHTML = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
+
+            fetch(url)
                 .then(res => res.json())
                 .then(data => {
-                    const container = document.getElementById('featured-products');
                     container.innerHTML = '';
+                    if (data.content.length === 0) {
+                        container.innerHTML = '<p class="text-center text-muted col-12">No products found.</p>';
+                        return;
+                    }
                     data.content.forEach(product => {
                         container.innerHTML += `
                         <div class="col-md-3">
@@ -89,7 +143,7 @@
                                 <div class="card-body">
                                     <h5 class="card-title">${product.name}</h5>
                                     <p class="text-muted small">${product.brand || 'Luxury Brand'}</p>
-                                    <p class="card-text fw-bold">$${product.price}</p>
+                                    <p class="card-text fw-bold">R ${product.price}</p>
                                     <a href="product-detail.html?id=${product.id}" class="btn btn-sm btn-dark w-100">View Details</a>
                                 </div>
                             </div>
@@ -98,7 +152,7 @@
                     });
                 })
                 .catch(err => console.error(err));
-        });
+        }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

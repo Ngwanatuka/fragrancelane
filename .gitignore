@@ -37,3 +37,12 @@ build/
 ### Other ###
 *.log
 *.class
+*.jar
+*.war
+*.ear
+*.swp
+*~
+Thumbs.db
+dependency-reduced-pom.xml
+help.md
+app.log

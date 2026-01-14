@@ -27,7 +27,7 @@
             <!-- JS filled -->
         </div>
         <div class="text-end mt-4">
-            <h4>Total: $<span id="cart-total">0.00</span></h4>
+            <h4>Total: R <span id="cart-total">0.00</span></h4>
             <a href="checkout.html" class="btn btn-dark btn-lg mt-2">Proceed to Checkout</a>
         </div>
     </div>
@@ -61,10 +61,10 @@
                                 <img src="${item.product.imageUrl || 'https://via.placeholder.com/50'}" style="width: 50px; height: 50px; object-fit: cover;" class="me-3">
                                 <div>
                                     <h6 class="mb-0">${item.product.name}</h6>
-                                    <small>$${item.product.price} x ${item.quantity}</small>
+                                    <small>R ${item.product.price} x ${item.quantity}</small>
                                 </div>
                             </div>
-                            <span class="fw-bold">$${itemTotal.toFixed(2)}</span>
+                            <span class="fw-bold">R ${itemTotal.toFixed(2)}</span>
                             <button class="btn btn-sm btn-danger ms-3" onclick="removeItem(${item.product.id})">Remove</button>
                         </li>
                     `;
