@@ -74,6 +74,17 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
+                                    <label class="form-label">Time of Day</label>
+                                    <select id="timeOfDay" class="form-select">
+                                        <option value="">Select time of day (optional)</option>
+                                        <option value="MORNING">🌅 Morning</option>
+                                        <option value="DAYTIME">☀️ Daytime</option>
+                                        <option value="EVENING">🌆 Evening</option>
+                                        <option value="NIGHT">🌙 Night</option>
+                                        <option value="ALL_DAY">⏰ All Day</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
                                     <label class="form-label">Scent Notes</label>
                                     <div class="row g-2">
                                         <div class="col-md-4">
@@ -286,6 +297,7 @@
             if (scentBase) scentNotesObj.base = scentBase.split(',').map(s => s.trim()).filter(s => s);
 
             const seasonValue = document.getElementById('season').value;
+            const timeOfDayValue = document.getElementById('timeOfDay').value;
 
             const product = {
                 name: document.getElementById('name').value,
@@ -298,6 +310,7 @@
                 active: true,
                 seasonal: document.getElementById('seasonal').checked,
                 season: seasonValue || null,
+                timeOfDay: timeOfDayValue || null,
                 stockQuantity: 100
             };
 

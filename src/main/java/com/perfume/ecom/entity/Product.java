@@ -43,6 +43,10 @@ public class Product {
     @Column(name = "season")
     private Season season;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "time_of_day")
+    private TimeOfDay timeOfDay;
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;

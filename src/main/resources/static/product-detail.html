@@ -35,9 +35,21 @@
             </div>
             <div class="col-md-6">
                 <h1 id="product-name" class="fw-bold mb-2"></h1>
-                <p id="product-brand" class="text-muted mb-2"></p>
-                <div id="season-badge" class="mb-3"></div>
+                <p id="product-brand" class="text-muted mb-3"></p>
                 <h3 id="product-price" class="mb-4"></h3>
+                <p id="product-desc" class="mb-4"></p>
+
+                <!-- Perfect Time to Wear Section -->
+                <div class="mb-4 visually-hidden" id="perfect-time-section">
+                    <h5 class="mb-3">Perfect Time to Wear</h5>
+                    <div class="row g-3">
+                        <!-- Season Card -->
+                        <div class="col-md-6" id="season-card-container"></div>
+                        <!-- Time of Day Card -->
+                        <div class="col-md-6" id="time-card-container"></div>
+                    </div>
+                </div>
+
                 <p id="product-desc" class="mb-5"></p>
 
                 <div class="mb-4 p-3 bg-light rounded visually-hidden" id="scent-profile-container">
@@ -135,20 +147,63 @@
                     if (notes.base) document.getElementById('note-base').innerText = notes.base.join(', ');
                     document.getElementById('scent-profile-container').classList.remove('visually-hidden');
 
-                    // Display season badge
-                    if (product.season) {
-                        const seasonBadge = document.getElementById('season-badge');
+                    // Display Perfect Time to Wear section
+                    if (product.season || product.timeOfDay) {
                         const seasonConfig = {
-                            'SPRING': { emoji: '🌸', text: 'Spring', color: 'success' },
-                            'SUMMER': { emoji: '☀️', text: 'Summer', color: 'warning' },
-                            'FALL': { emoji: '🍂', text: 'Fall', color: 'danger' },
-                            'WINTER': { emoji: '❄️', text: 'Winter', color: 'info' },
-                            'ALL_SEASONS': { emoji: '🌍', text: 'All Seasons', color: 'secondary' }
+                            'SPRING': { emoji: '🌸', text: 'Spring', desc: 'Also great in Autumn' },
+                            'SUMMER': { emoji: '☀️', text: 'Summer', desc: 'Light and refreshing' },
+                            'FALL': { emoji: '🍂', text: 'Fall', desc: 'Warm and cozy' },
+                            'WINTER': { emoji: '❄️', text: 'Winter', desc: 'Also great in Autumn' },
+                            'ALL_SEASONS': { emoji: '🌍', text: 'All Seasons', desc: 'Perfect year-round' }
                         };
-                        const config = seasonConfig[product.season];
-                        if (config) {
-                            seasonBadge.innerHTML = `<span class="badge bg-${config.color} fs-6">${config.emoji} ${config.text}</span>`;
+
+                        const timeConfig = {
+                            'MORNING': { emoji: '🌅', text: 'Morning', desc: 'Fresh start to your day' },
+                            'DAYTIME': { emoji: '☀️', text: 'Daytime', desc: 'Perfect for work' },
+                            'EVENING': { emoji: '🌆', text: 'Evening', desc: 'Also works daytime' },
+                            'NIGHT': { emoji: '🌙', text: 'Night', desc: 'Bold and captivating' },
+                            'ALL_DAY': { emoji: '⏰', text: 'All Day', desc: 'Versatile anytime' }
+                        };
+
+                        // Season Card
+                        if (product.season && seasonConfig[product.season]) {
+                            const season = seasonConfig[product.season];
+                            document.getElementById('season-card-container').innerHTML = `
+                                <div class="card border-0 bg-light h-100">
+                                    <div class="card-body">
+                                        <small class="text-muted text-uppercase">Perfect For</small>
+                                        <div class="d-flex align-items-center mt-2">
+                                            <span class="fs-1 me-3">${season.emoji}</span>
+                                            <div>
+                                                <h6 class="mb-0">${season.text}</h6>
+                                                <small class="text-muted">${season.desc}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
                         }
+
+                        // Time of Day Card
+                        if (product.timeOfDay && timeConfig[product.timeOfDay]) {
+                            const time = timeConfig[product.timeOfDay];
+                            document.getElementById('time-card-container').innerHTML = `
+                                <div class="card border-0 bg-dark text-white h-100">
+                                    <div class="card-body">
+                                        <small class="text-white-50 text-uppercase">Best Time of Day</small>
+                                        <div class="d-flex align-items-center mt-2">
+                                            <span class="fs-1 me-3">${time.emoji}</span>
+                                            <div>
+                                                <h6 class="mb-0">${time.text}</h6>
+                                                <small class="text-white-50">${time.desc}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        document.getElementById('perfect-time-section').classList.remove('visually-hidden');
                     }
 
                     // Seasonal / Waitlist Logic
