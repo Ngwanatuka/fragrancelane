@@ -85,6 +85,17 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
+                                    <label class="form-label">Fragrance Type</label>
+                                    <select id="fragranceType" class="form-select">
+                                        <option value="">Select type (optional)</option>
+                                        <option value="Parfum">Parfum (20-30% concentration)</option>
+                                        <option value="Eau de Parfum">Eau de Parfum (15-20%)</option>
+                                        <option value="Eau de Toilette">Eau de Toilette (5-15%)</option>
+                                        <option value="Eau de Cologne">Eau de Cologne (2-5%)</option>
+                                        <option value="Body Mist">Body Mist (1-3%)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
                                     <label class="form-label">Scent Notes</label>
                                     <div class="row g-2">
                                         <div class="col-md-4">
@@ -369,6 +380,7 @@
                 seasonal: document.getElementById('seasonal').checked,
                 season: seasonValue || null,
                 timeOfDay: timeOfDayValue || null,
+                fragranceType: document.getElementById('fragranceType').value || null,
                 mainAccords: document.getElementById('mainAccords').value || null,
                 longevity: document.getElementById('longevity').value || null,
                 sillage: document.getElementById('sillage').value || null,

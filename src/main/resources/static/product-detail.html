@@ -35,7 +35,8 @@
             </div>
             <div class="col-md-6">
                 <h1 id="product-name" class="fw-bold mb-2"></h1>
-                <p id="product-brand" class="text-muted mb-3"></p>
+                <p id="product-brand" class="text-muted mb-2"></p>
+                <div id="fragrance-type-badge" class="mb-3"></div>
                 <h3 id="product-price" class="mb-4"></h3>
                 <p id="product-desc" class="mb-4"></p>
 
@@ -178,6 +179,12 @@
                     if (notes.base) document.getElementById('note-base').innerText = notes.base.join(', ');
                     document.getElementById('scent-profile-container').classList.remove('visually-hidden');
 
+                    // Display Fragrance Type
+                    if (product.fragranceType) {
+                        document.getElementById('fragrance-type-badge').innerHTML =
+                            `<span class="badge bg-dark">${product.fragranceType}</span>`;
+                    }
+
                     // Display Perfect Time to Wear section
                     if (product.season || product.timeOfDay) {
                         const seasonConfig = {
@@ -275,11 +282,11 @@
                     // Display Why You'll Love It
                     if (product.whyYouLoveIt) {
                         const whyText = product.whyYouLoveIt.trim();
-                        // Check if it's bullet points (lines starting with - or •)
-                        if (whyText.includes('\n') && (whyText.includes('- ') || whyText.includes('• '))) {
+                        // Check if it's bullet points (lines starting with *, -, or •)
+                        if (whyText.includes('\n') && (whyText.includes('* ') || whyText.includes('- ') || whyText.includes('• '))) {
                             const lines = whyText.split('\n').filter(line => line.trim());
                             const listHtml = '<ul class="mb-0">' + lines.map(line =>
-                                `<li>${line.replace(/^[-•]\s*/, '')}</li>`
+                                `<li>${line.replace(/^[*\-•]\s*/, '')}</li>`
                             ).join('') + '</ul>';
                             document.getElementById('why-content').innerHTML = listHtml;
                         } else {

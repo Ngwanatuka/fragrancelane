@@ -47,6 +47,9 @@ public class Product {
     @Column(name = "time_of_day")
     private TimeOfDay timeOfDay;
 
+    @Column(name = "fragrance_type")
+    private String fragranceType; // e.g., "Eau de Parfum", "Eau de Toilette"
+
     // Performance metrics
     @Column(name = "longevity")
     private String longevity;
