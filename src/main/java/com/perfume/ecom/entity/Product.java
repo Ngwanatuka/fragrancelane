@@ -47,6 +47,26 @@ public class Product {
     @Column(name = "time_of_day")
     private TimeOfDay timeOfDay;
 
+    // Performance metrics
+    @Column(name = "longevity")
+    private String longevity;
+
+    @Column(name = "sillage")
+    private String sillage;
+
+    // Marketing and product details
+    @Column(columnDefinition = "TEXT")
+    private String mainAccords;
+
+    @Column(columnDefinition = "TEXT")
+    private String bestOccasions;
+
+    @Column(columnDefinition = "TEXT")
+    private String whyYouLoveIt;
+
+    @Column(columnDefinition = "TEXT")
+    private String tags;
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;

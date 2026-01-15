@@ -112,6 +112,64 @@
                                     <textarea id="description" class="form-control" rows="3" required></textarea>
                                 </div>
 
+                                <div class="mb-3">
+                                    <label class="form-label">Main Accords</label>
+                                    <input type="text" id="mainAccords" class="form-control"
+                                        placeholder="e.g., Sweet, Warm Spicy, Fruity, Vanilla, Woody">
+                                    <small class="text-muted">Separate with commas</small>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Longevity</label>
+                                        <select id="longevity" class="form-select">
+                                            <option value="">Select longevity (optional)</option>
+                                            <option value="2-4 hours">2-4 hours (Weak)</option>
+                                            <option value="4-6 hours">4-6 hours (Moderate)</option>
+                                            <option value="6-8 hours">6-8 hours (Long-lasting)</option>
+                                            <option value="8-12 hours">8-12 hours (Very Long-lasting)</option>
+                                            <option value="12+ hours">12+ hours (Eternal)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Sillage (Projection)</label>
+                                        <select id="sillage" class="form-select">
+                                            <option value="">Select sillage (optional)</option>
+                                            <option value="Intimate">Intimate (Close to skin)</option>
+                                            <option value="Moderate">Moderate (Arm's length)</option>
+                                            <option value="Strong">Strong (Room-filling)</option>
+                                            <option value="Enormous">Enormous (Beast mode)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Best Occasions</label>
+                                    <input type="text" id="bestOccasions" class="form-control"
+                                        placeholder="e.g., Date nights, Formal events, Clubbing, Winter holidays">
+                                    <small class="text-muted">Separate with commas</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Why You'll Love It</label>
+                                    <textarea id="whyYouLoveIt" class="form-control" rows="4"
+                                        placeholder="Enter bullet points (one per line) or a paragraph highlighting key selling points"></textarea>
+                                    <small class="text-muted">Use bullet points or write a paragraph</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tags</label>
+                                    <input type="text" id="tags" class="form-control"
+                                        placeholder="e.g., Sweet, Spicy, Luxury, Long-lasting">
+                                    <small class="text-muted">Separate with commas</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Stock Quantity</label>
+                                    <input type="number" id="stockQuantity" class="form-control" value="100" min="0"
+                                        required>
+                                </div>
+
                                 <div class="mb-4">
                                     <label class="form-label">Product Image</label>
                                     <input type="file" id="imageInput" class="form-control" accept="image/*" required>
@@ -311,7 +369,13 @@
                 seasonal: document.getElementById('seasonal').checked,
                 season: seasonValue || null,
                 timeOfDay: timeOfDayValue || null,
-                stockQuantity: 100
+                mainAccords: document.getElementById('mainAccords').value || null,
+                longevity: document.getElementById('longevity').value || null,
+                sillage: document.getElementById('sillage').value || null,
+                bestOccasions: document.getElementById('bestOccasions').value || null,
+                whyYouLoveIt: document.getElementById('whyYouLoveIt').value || null,
+                tags: document.getElementById('tags').value || null,
+                stockQuantity: parseInt(document.getElementById('stockQuantity').value) || 100
             };
 
             try {
