@@ -50,8 +50,6 @@
                     </div>
                 </div>
 
-                <p id="product-desc" class="mb-5"></p>
-
                 <div class="mb-4 p-3 bg-light rounded visually-hidden" id="scent-profile-container">
                     <h5 class="mb-3" style="font-family: 'Playfair Display', serif;">Scent Profile</h5>
                     <div class="d-flex justify-content-between text-center">
@@ -71,6 +69,39 @@
                             <span id="note-base" class="small text-muted"></span>
                         </div>
                     </div>
+                </div>
+
+                <!-- Main Accords -->
+                <div class="mb-4 visually-hidden" id="accords-section">
+                    <h6 class="mb-2">Main Accords</h6>
+                    <div id="accords-badges"></div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="mb-4 visually-hidden" id="performance-section">
+                    <h6 class="mb-3">Performance</h6>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Longevity</small>
+                            <div id="longevity-display" class="fw-bold"></div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Sillage</small>
+                            <div id="sillage-display" class="fw-bold"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Best Occasions -->
+                <div class="mb-4 visually-hidden" id="occasions-section">
+                    <h6 class="mb-2">Best For</h6>
+                    <div id="occasions-list"></div>
+                </div>
+
+                <!-- Why You'll Love It -->
+                <div class="mb-4 visually-hidden" id="why-section">
+                    <h6 class="mb-2">Why You'll Love It</h6>
+                    <div id="why-content" class="text-muted"></div>
                 </div>
 
                 <div class="mb-4" id="trust-badges">
@@ -204,6 +235,57 @@
                         }
 
                         document.getElementById('perfect-time-section').classList.remove('visually-hidden');
+                    }
+
+                    // Display Main Accords
+                    if (product.mainAccords) {
+                        const accords = product.mainAccords.split(',').map(a => a.trim()).filter(a => a);
+                        if (accords.length > 0) {
+                            const accordsHtml = accords.map(accord =>
+                                `<span class="badge bg-secondary me-2 mb-2">${accord}</span>`
+                            ).join('');
+                            document.getElementById('accords-badges').innerHTML = accordsHtml;
+                            document.getElementById('accords-section').classList.remove('visually-hidden');
+                        }
+                    }
+
+                    // Display Performance Metrics
+                    if (product.longevity || product.sillage) {
+                        if (product.longevity) {
+                            document.getElementById('longevity-display').innerText = product.longevity;
+                        }
+                        if (product.sillage) {
+                            document.getElementById('sillage-display').innerText = product.sillage;
+                        }
+                        document.getElementById('performance-section').classList.remove('visually-hidden');
+                    }
+
+                    // Display Best Occasions
+                    if (product.bestOccasions) {
+                        const occasions = product.bestOccasions.split(',').map(o => o.trim()).filter(o => o);
+                        if (occasions.length > 0) {
+                            const occasionsHtml = occasions.map(occasion =>
+                                `<span class="badge bg-info text-dark me-2 mb-2">${occasion}</span>`
+                            ).join('');
+                            document.getElementById('occasions-list').innerHTML = occasionsHtml;
+                            document.getElementById('occasions-section').classList.remove('visually-hidden');
+                        }
+                    }
+
+                    // Display Why You'll Love It
+                    if (product.whyYouLoveIt) {
+                        const whyText = product.whyYouLoveIt.trim();
+                        // Check if it's bullet points (lines starting with - or •)
+                        if (whyText.includes('\n') && (whyText.includes('- ') || whyText.includes('• '))) {
+                            const lines = whyText.split('\n').filter(line => line.trim());
+                            const listHtml = '<ul class="mb-0">' + lines.map(line =>
+                                `<li>${line.replace(/^[-•]\s*/, '')}</li>`
+                            ).join('') + '</ul>';
+                            document.getElementById('why-content').innerHTML = listHtml;
+                        } else {
+                            document.getElementById('why-content').innerText = whyText;
+                        }
+                        document.getElementById('why-section').classList.remove('visually-hidden');
                     }
 
                     // Seasonal / Waitlist Logic
