@@ -63,6 +63,17 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
+                                    <label class="form-label">Season</label>
+                                    <select id="season" class="form-select">
+                                        <option value="">Select a season (optional)</option>
+                                        <option value="SPRING">🌸 Spring</option>
+                                        <option value="SUMMER">☀️ Summer</option>
+                                        <option value="FALL">🍂 Fall</option>
+                                        <option value="WINTER">❄️ Winter</option>
+                                        <option value="ALL_SEASONS">🌍 All Seasons</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
                                     <label class="form-label">Scent Notes</label>
                                     <div class="row g-2">
                                         <div class="col-md-4">
@@ -127,6 +138,7 @@
                                 <th>Category</th>
                                 <th>Status</th>
                                 <th>Seasonal</th>
+                                <th>Season</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -273,6 +285,8 @@
             if (scentHeart) scentNotesObj.heart = scentHeart.split(',').map(s => s.trim()).filter(s => s);
             if (scentBase) scentNotesObj.base = scentBase.split(',').map(s => s.trim()).filter(s => s);
 
+            const seasonValue = document.getElementById('season').value;
+
             const product = {
                 name: document.getElementById('name').value,
                 brand: document.getElementById('brand').value,
@@ -283,6 +297,7 @@
                 category: { id: parseInt(document.getElementById('category').value) },
                 active: true,
                 seasonal: document.getElementById('seasonal').checked,
+                season: seasonValue || null,
                 stockQuantity: 100
             };
 
@@ -394,7 +409,20 @@
         function renderProducts(products) {
             const tbody = document.getElementById('products-table-body');
             tbody.innerHTML = '';
+
+            const seasonConfig = {
+                'SPRING': { emoji: '🌸', text: 'Spring', color: 'success' },
+                'SUMMER': { emoji: '☀️', text: 'Summer', color: 'warning' },
+                'FALL': { emoji: '🍂', text: 'Fall', color: 'danger' },
+                'WINTER': { emoji: '❄️', text: 'Winter', color: 'info' },
+                'ALL_SEASONS': { emoji: '🌍', text: 'All Seasons', color: 'secondary' }
+            };
+
             products.forEach(product => {
+                const seasonBadge = product.season && seasonConfig[product.season]
+                    ? `<span class="badge bg-${seasonConfig[product.season].color}">${seasonConfig[product.season].emoji} ${seasonConfig[product.season].text}</span>`
+                    : '<span class="text-muted">-</span>';
+
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><img src="${product.imageUrl || 'https://via.placeholder.com/50'}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover;"></td>
@@ -404,6 +432,7 @@
                     <td>${product.category?.name || 'N/A'}</td>
                     <td><span class="badge bg-${product.active ? 'success' : 'secondary'}">${product.active ? 'Active' : 'Inactive'}</span></td>
                     <td><span class="badge bg-${product.seasonal ? 'info' : 'light text-dark'}">${product.seasonal ? 'Yes' : 'No'}</span></td>
+                    <td>${seasonBadge}</td>
                     <td>
                         <button class="btn btn-sm btn-${product.active ? 'warning' : 'success'}" onclick="toggleProductActive(${product.id}, ${!product.active})">${product.active ? 'Mark Inactive' : 'Mark Active'}</button>
                         <button class="btn btn-sm btn-info" onclick="toggleProductSeasonal(${product.id}, ${!product.seasonal})">Toggle Seasonal</button>

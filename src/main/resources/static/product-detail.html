@@ -35,7 +35,8 @@
             </div>
             <div class="col-md-6">
                 <h1 id="product-name" class="fw-bold mb-2"></h1>
-                <p id="product-brand" class="text-muted mb-4"></p>
+                <p id="product-brand" class="text-muted mb-2"></p>
+                <div id="season-badge" class="mb-3"></div>
                 <h3 id="product-price" class="mb-4"></h3>
                 <p id="product-desc" class="mb-5"></p>
 
@@ -133,6 +134,22 @@
                     if (notes.heart) document.getElementById('note-heart').innerText = notes.heart.join(', ');
                     if (notes.base) document.getElementById('note-base').innerText = notes.base.join(', ');
                     document.getElementById('scent-profile-container').classList.remove('visually-hidden');
+
+                    // Display season badge
+                    if (product.season) {
+                        const seasonBadge = document.getElementById('season-badge');
+                        const seasonConfig = {
+                            'SPRING': { emoji: '🌸', text: 'Spring', color: 'success' },
+                            'SUMMER': { emoji: '☀️', text: 'Summer', color: 'warning' },
+                            'FALL': { emoji: '🍂', text: 'Fall', color: 'danger' },
+                            'WINTER': { emoji: '❄️', text: 'Winter', color: 'info' },
+                            'ALL_SEASONS': { emoji: '🌍', text: 'All Seasons', color: 'secondary' }
+                        };
+                        const config = seasonConfig[product.season];
+                        if (config) {
+                            seasonBadge.innerHTML = `<span class="badge bg-${config.color} fs-6">${config.emoji} ${config.text}</span>`;
+                        }
+                    }
 
                     // Seasonal / Waitlist Logic
                     const actionContainer = document.getElementById('action-container');

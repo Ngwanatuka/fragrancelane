@@ -39,6 +39,10 @@ public class Product {
     private boolean active = true;
     private boolean seasonal = false;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "season")
+    private Season season;
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
