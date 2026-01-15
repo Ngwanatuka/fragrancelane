@@ -174,9 +174,60 @@
 
                     const notes = product.scentNotes ? JSON.parse(product.scentNotes) : {};
 
-                    if (notes.top) document.getElementById('note-top').innerText = notes.top.join(', ');
-                    if (notes.heart) document.getElementById('note-heart').innerText = notes.heart.join(', ');
-                    if (notes.base) document.getElementById('note-base').innerText = notes.base.join(', ');
+                    // Function to get emoji for a note
+                    const getEmojiForNote = (noteText) => {
+                        if (!noteText) return '🌿';
+                        const text = noteText.toLowerCase();
+                        // Fruits & Citrus
+                        if (text.includes('lemon') || text.includes('bergamot') || text.includes('citrus')) return '🍋';
+                        if (text.includes('orange') || text.includes('mandarin')) return '🍊';
+                        if (text.includes('apple')) return '🍎';
+                        if (text.includes('pineapple')) return '🍍';
+                        if (text.includes('peach') || text.includes('apricot')) return '🍑';
+                        if (text.includes('berry') || text.includes('strawberry')) return '🍓';
+                        if (text.includes('grape')) return '🍇';
+                        if (text.includes('cherry')) return '🍒';
+                        // Flowers
+                        if (text.includes('rose')) return '🌹';
+                        if (text.includes('jasmine') || text.includes('lily')) return '🌸';
+                        if (text.includes('lavender')) return '💜';
+                        if (text.includes('iris') || text.includes('violet')) return '🌺';
+                        if (text.includes('orchid')) return '🌼';
+                        // Spices
+                        if (text.includes('cinnamon') || text.includes('pepper') || text.includes('turmeric')) return '🌶️';
+                        if (text.includes('vanilla')) return '🍦';
+                        if (text.includes('cardamom') || text.includes('ginger')) return '🫚';
+                        // Woods & Earthy
+                        if (text.includes('sandalwood') || text.includes('cedar') || text.includes('wood')) return '🪵';
+                        if (text.includes('moss') || text.includes('vetiver') || text.includes('patchouli')) return '🌿';
+                        if (text.includes('amber') || text.includes('resin')) return '🟤';
+                        if (text.includes('leather')) return '🧳';
+                        if (text.includes('tobacco')) return '🍂';
+                        // Sweet & Gourmand
+                        if (text.includes('caramel') || text.includes('honey')) return '🍯';
+                        if (text.includes('chocolate') || text.includes('cocoa')) return '🍫';
+                        if (text.includes('coffee')) return '☕';
+                        if (text.includes('almond') || text.includes('cashmeran')) return '🌰';
+                        // Fresh & Aquatic
+                        if (text.includes('mint') || text.includes('eucalyptus')) return '🌿';
+                        if (text.includes('tea')) return '🍵';
+                        if (text.includes('aquatic') || text.includes('marine') || text.includes('ocean')) return '🌊';
+                        // Default
+                        return '🌿';
+                    };
+
+                    if (notes.top) {
+                        document.getElementById('note-top').innerText = notes.top.join(', ');
+                        document.getElementById('emoji-top').innerText = getEmojiForNote(notes.top.join(' '));
+                    }
+                    if (notes.heart) {
+                        document.getElementById('note-heart').innerText = notes.heart.join(', ');
+                        document.getElementById('emoji-heart').innerText = getEmojiForNote(notes.heart.join(' '));
+                    }
+                    if (notes.base) {
+                        document.getElementById('note-base').innerText = notes.base.join(', ');
+                        document.getElementById('emoji-base').innerText = getEmojiForNote(notes.base.join(' '));
+                    }
                     document.getElementById('scent-profile-container').classList.remove('visually-hidden');
 
                     // Display Fragrance Type
