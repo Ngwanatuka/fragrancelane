@@ -413,11 +413,21 @@
                     quantity: quantity
                 })
             })
-                .then(res => res.json())
-                .then(data => {
-                    alert('Added to cart!');
+                .then(res => {
+                    if (res.ok) {
+                        return res.json();
+                    } else {
+                        throw new Error('Failed to add to cart');
+                    }
                 })
-                .catch(err => console.error(err));
+                .then(data => {
+                    showToast(`Added ${quantity} item(s) to cart!`, 'success');
+                    updateCartBadge(); // Update cart badge count
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast('Failed to add to cart', 'error');
+                });
         }
     </script>
 </body>

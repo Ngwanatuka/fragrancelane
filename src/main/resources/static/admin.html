@@ -401,13 +401,14 @@
                 });
 
                 if (res.ok) {
-                    alert('Product created successfully!');
-                    location.reload();
+                    showToast('Product created successfully!', 'success');
+                    setTimeout(() => location.reload(), 1500);
                 } else {
-                    alert('Failed to create product');
+                    showToast('Failed to create product', 'error');
                 }
             } catch (err) {
                 console.error(err);
+                showToast('Error creating product', 'error');
                 alert('Error creating product');
             }
         });
