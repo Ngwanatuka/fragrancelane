@@ -110,20 +110,11 @@
         }
 
         function filterProducts(categoryName) {
-            let catId = '';
-            // Demo mapping: 1=Women, 2=Men, 3=Unisex
-            if (categoryName === 'Women') catId = 1;
-            if (categoryName === 'Men') catId = 2;
-            if (categoryName === 'Unisex') catId = 3;
-
-            let url = API_BASE_URL + '/products';
-            if (catId) {
-                url += `?categoryId=${catId}`;
-            }
-            fetchProducts(url);
+            let url = API_BASE_URL + '/products?seasonal=true';
+            fetchProducts(url, categoryName);
         }
 
-        function fetchProducts(url) {
+        function fetchProducts(url, filterCategory = null) {
             const container = document.getElementById('featured-products');
             container.innerHTML = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
 
@@ -131,11 +122,22 @@
                 .then(res => res.json())
                 .then(data => {
                     container.innerHTML = '';
-                    if (data.content.length === 0) {
+
+                    let products = data.content || [];
+
+                    // Filter by category if specified
+                    if (filterCategory) {
+                        products = products.filter(p =>
+                            p.category && p.category.name === filterCategory
+                        );
+                    }
+
+                    if (products.length === 0) {
                         container.innerHTML = '<p class="text-center text-muted col-12">No products found.</p>';
                         return;
                     }
-                    data.content.forEach(product => {
+
+                    products.forEach(product => {
                         container.innerHTML += `
                         <div class="col-md-3">
                             <div class="card card-product h-100">
