@@ -355,8 +355,12 @@
                     const actionContainer = document.getElementById('action-container');
                     if (product.seasonal) {
                         actionContainer.innerHTML = `
-                             <input type="number" id="quantity" class="form-control me-3" value="1" min="1" style="width: 80px;">
-                             <button class="btn btn-dark btn-lg flex-grow-1" style="background-color: #B8860B; border: none;" onclick="addToCart()">Add to Cart</button>
+                            <div class="input-group me-3" style="width: 150px;">
+                                <button class="btn btn-outline-secondary" type="button" onclick="decrementQuantity()">-</button>
+                                <input type="number" id="quantity" class="form-control text-center" value="1" min="1" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="incrementQuantity()">+</button>
+                            </div>
+                            <button class="btn btn-dark btn-lg flex-grow-1" style="background-color: #B8860B; border: none;" onclick="addToCart()">Add to Cart</button>
                         `;
                     } else {
                         actionContainer.innerHTML = `
@@ -392,6 +396,20 @@
                     });
                 });
         });
+
+        function incrementQuantity() {
+            const quantityInput = document.getElementById('quantity');
+            const currentValue = parseInt(quantityInput.value) || 1;
+            quantityInput.value = currentValue + 1;
+        }
+
+        function decrementQuantity() {
+            const quantityInput = document.getElementById('quantity');
+            const currentValue = parseInt(quantityInput.value) || 1;
+            if (currentValue > 1) {
+                quantityInput.value = currentValue - 1;
+            }
+        }
 
         function addToCart() {
             const user = getCurrentUser();
