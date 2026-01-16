@@ -34,4 +34,35 @@ public class PaymentController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+    // Yoco endpoints
+    @GetMapping("/yoco-public-key")
+    public ResponseEntity<Map<String, String>> getYocoPublicKey() {
+        return ResponseEntity.ok(Map.of("publicKey", paymentService.getYocoPublicKey()));
+    }
+
+    @PostMapping("/yoco/confirm")
+    public ResponseEntity<?> confirmYocoPayment(@RequestBody Map<String, Object> payload) {
+        try {
+            Long orderId = Long.valueOf(payload.get("orderId").toString());
+            String paymentId = payload.get("paymentId").toString();
+
+            paymentService.markOrderAsPaid(orderId, paymentId);
+            return ResponseEntity.ok(Map.of("status", "success", "message", "Payment confirmed"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/yoco/failed")
+    public ResponseEntity<?> yocoPaymentFailed(@RequestBody Map<String, Object> payload) {
+        try {
+            Long orderId = Long.valueOf(payload.get("orderId").toString());
+
+            paymentService.markOrderAsFailed(orderId);
+            return ResponseEntity.ok(Map.of("status", "failed", "message", "Payment marked as failed"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
 }

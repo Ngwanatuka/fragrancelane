@@ -28,13 +28,10 @@ public class Order {
 
     private LocalDateTime createdDate;
 
-    // As per requirements option, items can be JSON or relational. Relational is
-    // cleaner for reporting.
-    // However, requirement said "items (JSON)".
-    // Let's do Relational OrderItem for better integrity, but I can also store a
-    // JSON backup if strictly required.
-    // For a real e-commerce, relational is standard. I will use OneToMany
-    // OrderItem.
+    // Payment information
+    private String paymentId; // Yoco payment/transaction ID
+    private String paymentMethod; // e.g., "YOCO", "CARD"
+    private String paymentStatus; // e.g., "PENDING", "PAID", "FAILED"
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> items;
