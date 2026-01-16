@@ -26,8 +26,85 @@ const logout = () => {
     window.location.href = '/login.html';
 };
 
-// Simple notification
-const showToast = (message) => {
-    // Implementation would use Bootstrap toast or simple alert for now
-    alert(message);
+// Toast notification system
+const showToast = (message, type = 'success') => {
+    // Create toast container if it doesn't exist
+    let toastContainer = document.getElementById('toast-container');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'toast-container';
+        toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+        toastContainer.style.zIndex = '9999';
+        document.body.appendChild(toastContainer);
+    }
+
+    // Create toast element
+    const toastId = 'toast-' + Date.now();
+    const bgClass = type === 'success' ? 'bg-success' : type === 'error' ? 'bg-danger' : 'bg-info';
+    const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+
+    const toastHTML = `
+        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <strong>${icon}</strong> ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    `;
+
+    toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
+    toast.show();
+
+    // Remove toast element after it's hidden
+    toastElement.addEventListener('hidden.bs.toast', () => {
+        toastElement.remove();
+    });
 };
+
+// Cart badge functions
+const updateCartBadge = async () => {
+    const user = getCurrentUser();
+    if (!user) {
+        setCartBadge(0);
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/cart`, {
+            headers: authHeader()
+        });
+
+        if (response.ok) {
+            const cart = await response.json();
+            const itemCount = cart.items ? cart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+            setCartBadge(itemCount);
+        } else {
+            setCartBadge(0);
+        }
+    } catch (error) {
+        console.error('Error fetching cart:', error);
+        setCartBadge(0);
+    }
+};
+
+const setCartBadge = (count) => {
+    const cartBadges = document.querySelectorAll('.cart-badge');
+    cartBadges.forEach(badge => {
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'inline-block';
+        } else {
+            badge.style.display = 'none';
+        }
+    });
+};
+
+// Initialize cart badge on page load
+document.addEventListener('DOMContentLoaded', () => {
+    updateCartBadge();
+});
