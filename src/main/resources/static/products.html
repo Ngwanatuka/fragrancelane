@@ -34,15 +34,19 @@
             <div class="col-md-3">
                 <h4>Filters</h4>
                 <div class="mb-3">
-                    <label class="form-label">Scent Family</label>
-                    <select class="form-select" id="scentFilter">
-                        <option value="">All Scents</option>
-                        <option value="Floral">Floral</option>
-                        <option value="Woody">Woody</option>
-                        <option value="Citrus">Citrus</option>
-                        <option value="Oriental">Oriental</option>
-                        <option value="Fresh">Fresh</option>
+                    <label class="form-label">Category</label>
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">All Products</option>
+                        <option value="Women">Women</option>
+                        <option value="Men">Men</option>
+                        <option value="Unisex">Unisex</option>
                     </select>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="seasonalOnly" checked>
+                    <label class="form-check-label" for="seasonalOnly">
+                        Seasonal Products Only
+                    </label>
                 </div>
                 <button class="btn btn-dark w-100" onclick="applyFilters()">Apply</button>
             </div>
@@ -66,13 +70,15 @@
             loadProducts();
         });
 
-        function loadProducts(search = '', seasonal = true) {
+        function loadProducts(categoryName = '', seasonalOnly = true) {
             let url = API_BASE_URL + '/products';
             const params = new URLSearchParams();
-            if (search) params.append('search', search);
-            if (seasonal) params.append('seasonal', 'true');
 
-            if (Array.from(params).length > 0) {
+            if (seasonalOnly) {
+                params.append('seasonal', 'true');
+            }
+
+            if (params.toString()) {
                 url += '?' + params.toString();
             }
 
@@ -81,11 +87,22 @@
                 .then(data => {
                     const container = document.getElementById('product-list');
                     container.innerHTML = '';
-                    if (data.content.length === 0) {
+
+                    let products = data.content || [];
+
+                    // Filter by category if specified
+                    if (categoryName) {
+                        products = products.filter(p =>
+                            p.category && p.category.name === categoryName
+                        );
+                    }
+
+                    if (products.length === 0) {
                         container.innerHTML = '<p class="text-center">No perfumes found.</p>';
                         return;
                     }
-                    data.content.forEach(product => {
+
+                    products.forEach(product => {
                         container.innerHTML += `
                         <div class="col-md-4">
                             <div class="card card-product h-100">
@@ -108,8 +125,9 @@
         }
 
         function applyFilters() {
-            const scent = document.getElementById('scentFilter').value;
-            loadProducts(scent);
+            const category = document.getElementById('categoryFilter').value;
+            const seasonalOnly = document.getElementById('seasonalOnly').checked;
+            loadProducts(category, seasonalOnly);
         }
     </script>
 </body>
