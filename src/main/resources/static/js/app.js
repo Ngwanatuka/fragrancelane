@@ -28,6 +28,12 @@ const logout = () => {
 
 // Toast notification system
 const showToast = (message, type = 'success') => {
+    // Fallback to alert if Bootstrap is not loaded
+    if (typeof bootstrap === 'undefined' || !bootstrap.Toast) {
+        alert(message);
+        return;
+    }
+
     // Create toast container if it doesn't exist
     let toastContainer = document.getElementById('toast-container');
     if (!toastContainer) {
@@ -57,13 +63,20 @@ const showToast = (message, type = 'success') => {
     toastContainer.insertAdjacentHTML('beforeend', toastHTML);
 
     const toastElement = document.getElementById(toastId);
-    const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
-    toast.show();
 
-    // Remove toast element after it's hidden
-    toastElement.addEventListener('hidden.bs.toast', () => {
+    try {
+        const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
+        toast.show();
+
+        // Remove toast element after it's hidden
+        toastElement.addEventListener('hidden.bs.toast', () => {
+            toastElement.remove();
+        });
+    } catch (error) {
+        console.error('Error showing toast:', error);
+        alert(message); // Fallback to alert
         toastElement.remove();
-    });
+    }
 };
 
 // Cart badge functions
@@ -75,7 +88,7 @@ const updateCartBadge = async () => {
     }
 
     try {
-        const response = await fetch(`${API_BASE_URL}/cart`, {
+        const response = await fetch(`${API_BASE_URL}/cart/${user.id}`, {
             headers: authHeader()
         });
 

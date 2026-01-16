@@ -421,8 +421,8 @@
                     }
                 })
                 .then(data => {
-                    showToast(`Added ${quantity} item(s) to cart!`, 'success');
-                    updateCartBadge(); // Update cart badge count
+                    // Silently update cart badge - no popup needed
+                    updateCartBadge();
                 })
                 .catch(err => {
                     console.error(err);
