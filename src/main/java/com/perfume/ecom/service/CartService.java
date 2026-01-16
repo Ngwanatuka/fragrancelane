@@ -61,4 +61,11 @@ public class CartService {
         cart.getItems().removeIf(item -> item.getProduct().getId().equals(productId));
         return cartRepository.save(cart);
     }
+
+    @Transactional
+    public void clearCart(Long userId) {
+        Cart cart = getCartByUser(userId);
+        cart.getItems().clear();
+        cartRepository.save(cart);
+    }
 }

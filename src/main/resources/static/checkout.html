@@ -149,32 +149,65 @@
 
                 // Note: Yoco Inline SDK may be deprecated
                 // For testing purposes, we'll simulate the payment flow
-                if (confirm(`Process payment of R ${cartTotal.toFixed(2)} with Yoco?\n\nTest Mode: This will simulate a successful payment.`)) {
+                if (confirm(`Process payment of R ${cartTotal.toFixed(2)} with Yoco?\n\nTest Mode: This will create an order and simulate payment.`)) {
                     try {
-                        // Simulate payment processing
-                        const paymentId = 'test_' + Date.now();
-
                         // Show processing
                         const payButton = document.getElementById('pay-button');
                         payButton.disabled = true;
                         payButton.textContent = 'Processing...';
 
-                        // Simulate API delay
+                        // Step 1: Create order from cart
+                        const orderResponse = await fetch(`${API_BASE_URL}/orders/create-from-cart/${user.id}`, {
+                            method: 'POST',
+                            headers: authHeader()
+                        });
+
+                        if (!orderResponse.ok) {
+                            throw new Error('Failed to create order');
+                        }
+
+                        const order = await orderResponse.json();
+                        console.log('Order created:', order);
+
+                        // Step 2: Simulate payment processing
                         await new Promise(resolve => setTimeout(resolve, 1500));
+                        const paymentId = 'yoco_test_' + Date.now();
 
-                        // In production, you would:
-                        // 1. Create an order first
-                        // 2. Process payment with Yoco
-                        // 3. Update order status
-                        // 4. Clear cart
+                        // Step 3: Update order with payment info
+                        const paymentResponse = await fetch(`${API_BASE_URL}/payment/yoco/confirm`, {
+                            method: 'POST',
+                            headers: {
+                                ...authHeader(),
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                orderId: order.id,
+                                paymentId: paymentId
+                            })
+                        });
 
-                        alert(`✅ Payment Successful!\n\nPayment ID: ${paymentId}\nAmount: R ${cartTotal.toFixed(2)}\n\nNote: This is a test mode simulation. In production, this would process a real Yoco payment.`);
+                        if (!paymentResponse.ok) {
+                            throw new Error('Failed to confirm payment');
+                        }
+
+                        // Step 4: Clear cart
+                        await fetch(`${API_BASE_URL}/cart/${user.id}/clear`, {
+                            method: 'DELETE',
+                            headers: authHeader()
+                        });
+
+                        alert(`✅ Payment Successful!\n\nOrder ID: #${order.id}\nPayment ID: ${paymentId}\nAmount: R ${cartTotal.toFixed(2)}\n\nYour order has been placed!`);
+
+                        // Update cart badge
+                        if (typeof updateCartBadge === 'function') {
+                            updateCartBadge();
+                        }
 
                         // Redirect to home
                         window.location.href = 'index.html?payment=success';
                     } catch (error) {
                         console.error('Error processing payment:', error);
-                        alert('Payment processing failed. Please try again.');
+                        alert('Payment processing failed: ' + error.message);
                         document.getElementById('pay-button').disabled = false;
                         document.getElementById('pay-button').textContent = 'Pay with Yoco';
                     }

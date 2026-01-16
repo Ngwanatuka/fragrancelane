@@ -41,6 +41,12 @@ public class CartController {
         return cartService.removeFromCart(userId, productId);
     }
 
+    @DeleteMapping("/{userId}/clear")
+    public ResponseEntity<?> clearCart(@PathVariable Long userId) {
+        cartService.clearCart(userId);
+        return ResponseEntity.ok().build();
+    }
+
     @Data
     static class AddCartRequest {
         private Long userId;

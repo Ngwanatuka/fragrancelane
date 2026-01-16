@@ -28,6 +28,12 @@ public class OrderController {
         return order;
     }
 
+    @PostMapping("/create-from-cart/{userId}")
+    public Order createFromCart(@PathVariable Long userId) {
+        // This is the same as checkout, just a different endpoint name
+        return orderService.placeOrder(userId);
+    }
+
     @GetMapping("/{userId}")
     public List<Order> getUserOrders(@PathVariable Long userId) {
         return orderService.getUserOrders(userId);
