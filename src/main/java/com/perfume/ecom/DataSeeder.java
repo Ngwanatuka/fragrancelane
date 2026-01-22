@@ -53,6 +53,7 @@ public class DataSeeder implements CommandLineRunner {
                 productRepository.saveAll(all);
 
                 // Add Summer Collection
+                // Add Summer Collection (Expanded to 12 items for pagination)
                 List<Product> summerCollection = Arrays.asList(
                                 createSeasonalProduct("Mediterranean Breeze", "Amalfi Scents", 190.00,
                                                 "A zesty explosion of Sicilian lemons and fresh mint. The ultimate refresher for hot summer days.",
@@ -68,7 +69,54 @@ public class DataSeeder implements CommandLineRunner {
                                                 "Crisp, clean, and invigorating. Like diving into the deep blue ocean. Pure aquatic bliss.",
                                                 "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
                                                 "{\"top\":[\"Sea Spray\", \"Cucumber\"], \"heart\":[\"Lotus\", \"Geranium\"], \"base\":[\"Ambergris\", \"Driftwood\"]}",
-                                                men));
+                                                men),
+                                // Additional 9 products
+                                createSeasonalProduct("Citrus Splash", "Zest & Co", 150.00,
+                                                "Bright and energetic citrus blend.",
+                                                "https://images.unsplash.com/photo-1616091216791-a5360b5fc78a?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Orange\", \"Grapefruit\"], \"heart\":[\"Basil\", \"Neroli\"], \"base\":[\"Vetiver\"]}",
+                                                uni),
+                                createSeasonalProduct("Vanilla Sky", "Sweet Dreams", 175.00,
+                                                "Soft, creamy vanilla with a hint of lavender.",
+                                                "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Lavender\", \"Bergamot\"], \"heart\":[\"Vanilla Orchid\"], \"base\":[\"Musk\", \"Tonka\"]}",
+                                                wom),
+                                createSeasonalProduct("Woodland Walk", "Nature's Path", 195.00,
+                                                "Earthy and grounding scent of the forest.",
+                                                "https://images.unsplash.com/photo-1590736939955-71cc7a4214f5?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Pine\", \"Juniper\"], \"heart\":[\"Cedar\", \"Sage\"], \"base\":[\"Moss\", \"Patchouli\"]}",
+                                                men),
+                                createSeasonalProduct("Rose Garden", "Flora", 220.00,
+                                                "The quintessential scent of a blooming rose garden.",
+                                                "https://images.unsplash.com/photo-1587017539504-67cfb48031bc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Tea Rose\"], \"heart\":[\"Damask Rose\", \"Peony\"], \"base\":[\"Honey\", \"Amber\"]}",
+                                                wom),
+                                createSeasonalProduct("Spiced Amber", "Warmth", 180.00,
+                                                "A cozy, spicy scent for cool summer nights.",
+                                                "https://images.unsplash.com/photo-1585232004423-244e0e6904e3?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Cardamom\", \"Ginger\"], \"heart\":[\"Amber\", \"Nutmeg\"], \"base\":[\"Vanilla\", \"Sandalwood\"]}",
+                                                uni),
+                                createSeasonalProduct("Blue Lagooon", "Aqua Vita", 200.00,
+                                                "Fresh, watery, and serene.",
+                                                "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Water Notes\", \"Lime\"], \"heart\":[\"Sea Salt\"], \"base\":[\"Cedar\"]}",
+                                                men),
+                                createSeasonalProduct("Sunny Day", "Bright Side", 160.00,
+                                                "Cheerful and sunny florals.",
+                                                "https://images.unsplash.com/photo-1519669011783-4eaa95fa1b7d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Sunflower\", \"Mandarin\"], \"heart\":[\"Jasmine\", \"Honey\"], \"base\":[\"Musk\"]}",
+                                                wom),
+                                createSeasonalProduct("Midnight Jazz", "Noir", 230.00,
+                                                "Deep, dark, and mysterious.",
+                                                "https://images.unsplash.com/photo-1516550893823-88daec3c65b9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Pepper\", \"Rum\"], \"heart\":[\"Tobacco\", \"Leather\"], \"base\":[\"Agarwood\"]}",
+                                                men),
+                                createSeasonalProduct("Fresh Linen", "Pure", 140.00,
+                                                "The scent of clean sheets drying in the sun.",
+                                                "https://images.unsplash.com/photo-1583001851214-386dbe333790?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                                                "{\"top\":[\"Cotton Flower\", \"Lemon\"], \"heart\":[\"Lily\"], \"base\":[\"White Musk\"]}",
+                                                uni));
+
                 productRepository.saveAll(summerCollection);
         }
 
