@@ -203,8 +203,8 @@
                             updateCartBadge();
                         }
 
-                        // Redirect to home
-                        window.location.href = 'index.html?payment=success';
+                        // Redirect to confirmation
+                        window.location.href = `confirmation.html?orderId=${order.id}`;
                     } catch (error) {
                         console.error('Error processing payment:', error);
                         alert('Payment processing failed: ' + error.message);

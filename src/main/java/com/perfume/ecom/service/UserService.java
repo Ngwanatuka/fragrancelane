@@ -28,4 +28,35 @@ public class UserService {
     public Optional<User> findByUsername(String username) {
         return userRepository.findByUsername(username);
     }
+
+    public void processForgotPassword(String email) {
+        Optional<User> userOptional = userRepository.findByEmail(email);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            String token = java.util.UUID.randomUUID().toString();
+            user.setResetPasswordToken(token);
+            user.setResetPasswordTokenExpiry(java.time.LocalDateTime.now().plusHours(24));
+            userRepository.save(user);
+            System.out.println("--- PASSWORD RESET LINK (SIMULATED) ---");
+            System.out.println("Link: http://localhost:8080/reset-password.html?token=" + token);
+            System.out.println("---------------------------------------");
+        }
+    }
+
+    public void resetPassword(String token, String newPassword) {
+        Optional<User> userOptional = userRepository.findByResetPasswordToken(token);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            if (user.getResetPasswordTokenExpiry().isAfter(java.time.LocalDateTime.now())) {
+                user.setPassword(passwordEncoder.encode(newPassword));
+                user.setResetPasswordToken(null);
+                user.setResetPasswordTokenExpiry(null);
+                userRepository.save(user);
+            } else {
+                throw new RuntimeException("Token expired");
+            }
+        } else {
+            throw new RuntimeException("Invalid token");
+        }
+    }
 }

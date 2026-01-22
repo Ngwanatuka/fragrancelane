@@ -49,6 +49,8 @@
             window.location.href = 'login.html';
         }
 
+        document.getElementById('logout-btn').addEventListener('click', logout);
+
         document.getElementById('username-display').textContent = user.username;
         document.getElementById('email-display').textContent = user.email;
 
@@ -85,7 +87,7 @@
 
                 let itemSummary = '';
                 order.items.forEach(item => {
-                    itemSummary += `<li>${item.product.name} x ${item.quantity} ($${item.priceAtPurchase})</li>`;
+                    itemSummary += `<li>${item.product.name} x ${item.quantity} (R ${item.priceAtPurchase})</li>`;
                 });
 
                 const div = document.createElement('div');
@@ -104,7 +106,7 @@
                         </ul>
                         <hr>
                         <div class="d-flex justify-content-end">
-                            <strong>Total: $${total}</strong>
+                            <strong>Total: R ${total}</strong>
                         </div>
                     </div>
                 `;
