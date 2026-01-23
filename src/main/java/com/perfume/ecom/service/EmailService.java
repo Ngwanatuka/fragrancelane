@@ -40,6 +40,32 @@ public class EmailService {
         }
     }
 
+    @Async
+    public void sendPasswordResetEmail(String to, String token) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setFrom(fromEmail);
+            helper.setTo(to);
+            helper.setSubject("Reset Your Password - Fragrance Lane");
+
+            String link = "http://localhost:8080/reset-password.html?token=" + token;
+            String htmlContent = "<p>You requested to reset your password.</p>" +
+                    "<p>Click the link below to reset it:</p>" +
+                    "<a href=\"" + link + "\">Reset Password</a>" +
+                    "<p>If you didn't request this, ignore this email.</p>";
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+            System.out.println("Password reset email sent to " + to);
+        } catch (MessagingException e) {
+            System.err.println("Failed to send password reset email: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     private String buildOrderEmail(Order order) {
         StringBuilder sb = new StringBuilder();
         sb.append("<h1>Thank you for your order!</h1>");

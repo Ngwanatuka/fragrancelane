@@ -17,8 +17,9 @@ public class OrderController {
     private final com.perfume.ecom.service.EmailService emailService;
 
     @PostMapping("/checkout/{userId}")
-    public Order checkout(@PathVariable Long userId) {
-        Order order = orderService.placeOrder(userId);
+    public Order checkout(@PathVariable Long userId,
+            @RequestBody(required = false) com.perfume.ecom.payload.CreateOrderRequest request) {
+        Order order = orderService.placeOrder(userId, request);
         try {
             emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
         } catch (Exception e) {
@@ -29,9 +30,10 @@ public class OrderController {
     }
 
     @PostMapping("/create-from-cart/{userId}")
-    public Order createFromCart(@PathVariable Long userId) {
+    public Order createFromCart(@PathVariable Long userId,
+            @RequestBody(required = false) com.perfume.ecom.payload.CreateOrderRequest request) {
         // This is the same as checkout, just a different endpoint name
-        return orderService.placeOrder(userId);
+        return orderService.placeOrder(userId, request);
     }
 
     @GetMapping("/{userId}")

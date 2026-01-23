@@ -13,6 +13,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     public User registerUser(User user) {
         if (userRepository.existsByUsername(user.getUsername())) {
@@ -37,9 +38,8 @@ public class UserService {
             user.setResetPasswordToken(token);
             user.setResetPasswordTokenExpiry(java.time.LocalDateTime.now().plusHours(24));
             userRepository.save(user);
-            System.out.println("--- PASSWORD RESET LINK (SIMULATED) ---");
-            System.out.println("Link: http://localhost:8080/reset-password.html?token=" + token);
-            System.out.println("---------------------------------------");
+
+            emailService.sendPasswordResetEmail(user.getEmail(), token);
         }
     }
 

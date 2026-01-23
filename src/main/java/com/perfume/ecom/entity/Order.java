@@ -33,6 +33,14 @@ public class Order {
     private String paymentMethod; // e.g., "YOCO", "CARD"
     private String paymentStatus; // e.g., "PENDING", "PAID", "FAILED"
 
+    // Shipping Information
+    private String recipientName;
+    private String shippingAddress;
+    private String city;
+    private String state;
+    private String zipCode;
+    private String country;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> items;
 }

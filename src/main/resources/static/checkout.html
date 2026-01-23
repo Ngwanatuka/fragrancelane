@@ -19,9 +19,38 @@
     <div class="container py-5">
         <h2 class="mb-4">Checkout</h2>
 
-        <!-- Cart Summary -->
         <div class="row">
+            <!-- Shipping Address -->
             <div class="col-md-8">
+                <h4 class="mb-3">Shipping Address</h4>
+                <form id="shipping-form" class="mb-4">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="recipientName" class="form-label">Recipient Name</label>
+                            <input type="text" class="form-control" id="recipientName" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="address" class="form-label">Address</label>
+                            <input type="text" class="form-control" id="address" placeholder="1234 Main St" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="country" class="form-label">Country</label>
+                            <select class="form-select" id="country" required>
+                                <option value="">Choose...</option>
+                                <option>South Africa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="state" class="form-label">City/State</label>
+                            <input type="text" class="form-control" id="state" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="zip" class="form-label">Zip</label>
+                            <input type="text" class="form-control" id="zip" required>
+                        </div>
+                    </div>
+                </form>
+
                 <h4>Order Summary</h4>
                 <div id="cart-items" class="mt-3">
                     <div class="text-center">
@@ -30,6 +59,7 @@
                 </div>
             </div>
 
+            <!-- Order Total -->
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
@@ -143,11 +173,31 @@
         document.getElementById('pay-button').addEventListener('click', async () => {
             const user = getCurrentUser();
 
+            // Validate Shipping Form
+            const recipientName = document.getElementById('recipientName').value;
+            const address = document.getElementById('address').value;
+            const country = document.getElementById('country').value;
+            const state = document.getElementById('state').value;
+            const zip = document.getElementById('zip').value;
+
+            if (!recipientName || !address || !country || !state || !zip) {
+                alert("Please fill in all shipping address fields.");
+                return;
+            }
+
+            const shippingData = {
+                recipientName: recipientName,
+                shippingAddress: address,
+                country: country,
+                city: state, // Using state field for city/region broadly
+                state: state,
+                zipCode: zip
+            };
+
             try {
                 // Convert amount to cents (Yoco expects cents)
                 const amountInCents = Math.round(cartTotal * 100);
 
-                // Note: Yoco Inline SDK may be deprecated
                 // For testing purposes, we'll simulate the payment flow
                 if (confirm(`Process payment of R ${cartTotal.toFixed(2)} with Yoco?\n\nTest Mode: This will create an order and simulate payment.`)) {
                     try {
@@ -156,10 +206,11 @@
                         payButton.disabled = true;
                         payButton.textContent = 'Processing...';
 
-                        // Step 1: Create order from cart
+                        // Step 1: Create order from cart with Shipping Address
                         const orderResponse = await fetch(`${API_BASE_URL}/orders/create-from-cart/${user.id}`, {
                             method: 'POST',
-                            headers: authHeader()
+                            headers: authHeader(),
+                            body: JSON.stringify(shippingData)
                         });
 
                         if (!orderResponse.ok) {

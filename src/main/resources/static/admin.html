@@ -242,6 +242,7 @@
                                 <th>Order ID</th>
                                 <th>User</th>
                                 <th>Date</th>
+                                <th>Shipping Info</th>
                                 <th>Total</th>
                                 <th>Order Status</th>
                                 <th>Payment Status</th>
@@ -453,10 +454,24 @@
                     order.paymentStatus === 'PENDING' ? 'warning' :
                         order.paymentStatus === 'FAILED' ? 'danger' : 'secondary';
 
+                // Format Address
+                let shippingInfo = '<small class="text-muted">No address provided</small>';
+                if (order.shippingAddress) {
+                    shippingInfo = `
+                        <small>
+                            <strong>${order.recipientName || 'N/A'}</strong><br>
+                            ${order.shippingAddress}<br>
+                            ${order.city}, ${order.zipCode}<br>
+                            ${order.country}
+                        </small>
+                    `;
+                }
+
                 tr.innerHTML = `
                     <td>#${order.id}</td>
                     <td>${order.user ? order.user.username : 'N/A'}</td>
                     <td>${new Date(order.createdDate).toLocaleDateString()}</td>
+                    <td>${shippingInfo}</td>
                     <td>R ${order.totalAmount.toFixed(2)}</td>
                     <td><span class="badge bg-${getStatusColor(order.status)}">${order.status}</span></td>
                     <td><span class="badge bg-${paymentStatusColor}">${order.paymentStatus || 'PENDING'}</span></td>

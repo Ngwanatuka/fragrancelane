@@ -19,7 +19,7 @@ public class OrderService {
     private final CartService cartService;
 
     @Transactional
-    public Order placeOrder(Long userId) {
+    public Order placeOrder(Long userId, com.perfume.ecom.payload.CreateOrderRequest request) {
         Cart cart = cartService.getCartByUser(userId);
         if (cart.getItems().isEmpty()) {
             throw new RuntimeException("Cart is empty");
@@ -29,6 +29,15 @@ public class OrderService {
         order.setUser(cart.getUser());
         order.setCreatedDate(LocalDateTime.now());
         order.setStatus(OrderStatus.PENDING);
+
+        if (request != null) {
+            order.setRecipientName(request.getRecipientName());
+            order.setShippingAddress(request.getShippingAddress());
+            order.setCity(request.getCity());
+            order.setState(request.getState());
+            order.setZipCode(request.getZipCode());
+            order.setCountry(request.getCountry());
+        }
 
         List<OrderItem> orderItems = cart.getItems().stream().map(cartItem -> {
             OrderItem orderItem = new OrderItem();
