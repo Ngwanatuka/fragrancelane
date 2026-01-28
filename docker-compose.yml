@@ -13,5 +13,43 @@ services:
     volumes:
       - db_data:/var/lib/mysql
 
+  nginx:
+    image: nginx:1.27
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./data/certbot/conf:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot
+    depends_on:
+      - app
+    restart: always
+
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - ./data/certbot/conf:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot
+
+  app:
+    build: .
+    container_name: perfume_app
+    # Ports removed to force traffic through Nginx
+    # ports:
+    #   - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/perfume_db?allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - YOCO_SECRET_KEY=${YOCO_SECRET_KEY}
+      - YOCO_PUBLIC_KEY=${YOCO_PUBLIC_KEY}
+      - APP_FRONTEND_URL=${APP_FRONTEND_URL}
+    depends_on:
+      - db
+    volumes:
+      - ./uploads:/app/uploads
+    restart: always
+
 volumes:
   db_data:

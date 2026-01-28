@@ -46,3 +46,7 @@ Thumbs.db
 dependency-reduced-pom.xml
 help.md
 app.log
+
+### AWS Installer ###
+awscliv2.zip
+aws/

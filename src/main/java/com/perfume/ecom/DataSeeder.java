@@ -12,7 +12,8 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
-// @Component - Disabled to prevent automatic seeding of mock products
+@Component
+
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 

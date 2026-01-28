@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = '/api';
 
 const authHeader = (multipart = false) => {
     const user = JSON.parse(localStorage.getItem('user'));

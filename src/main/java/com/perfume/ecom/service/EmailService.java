@@ -16,6 +16,9 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    @Value("${app.frontend.url}")
+    private String frontendUrl;
+
     @Value("${spring.mail.username}")
     private String fromEmail;
 
@@ -50,7 +53,7 @@ public class EmailService {
             helper.setTo(to);
             helper.setSubject("Reset Your Password - Fragrance Lane");
 
-            String link = "http://localhost:8080/reset-password.html?token=" + token;
+            String link = frontendUrl + "/reset-password.html?token=" + token;
             String htmlContent = "<p>You requested to reset your password.</p>" +
                     "<p>Click the link below to reset it:</p>" +
                     "<a href=\"" + link + "\">Reset Password</a>" +
