@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
-@Component
+// @Component
 
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
