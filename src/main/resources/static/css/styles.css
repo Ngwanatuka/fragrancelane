@@ -64,7 +64,7 @@ h6,
     transform: translateX(-50%);
     /* Centered logo looks very premium */
     top: 0;
-    height: 80px;
+    height: 50px;
     /* Larger size */
     z-index: 1050;
     filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.1));
@@ -74,7 +74,7 @@ h6,
 /* On mobile, maybe keep it smaller or aligned left? */
 @media (max-width: 768px) {
     .navbar-logo {
-        height: 60px;
+        height: 40px;
         left: 15px;
         transform: none;
     }
@@ -190,10 +190,11 @@ h6,
 
 .price-tag {
     font-size: 1.2rem;
-    color: var(--primary-color);
+    color: #000000;
     font-weight: 600;
-    display: block;
+    display: inline-block;
     margin-bottom: 10px;
+    white-space: nowrap;
 }
 
 .btn-add-cart {
