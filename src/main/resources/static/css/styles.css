@@ -43,13 +43,41 @@ h6,
 .navbar {
     background-color: rgba(255, 255, 255, 0.95) !important;
     border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    position: relative;
+    /* Anchor for absolute logo */
+    padding-top: 0.5rem !important;
+    /* Reduced padding */
+    padding-bottom: 0.5rem !important;
 }
 
 .navbar-brand {
+    /* Keep for text fallback or spacing if needed, but logo will handle itself */
     font-weight: 700;
     font-size: 1.8rem;
     color: var(--accent-color) !important;
     letter-spacing: 1px;
+}
+
+.navbar-logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    /* Centered logo looks very premium */
+    top: 0;
+    height: 80px;
+    /* Larger size */
+    z-index: 1050;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.1));
+    transition: all 0.3s ease;
+}
+
+/* On mobile, maybe keep it smaller or aligned left? */
+@media (max-width: 768px) {
+    .navbar-logo {
+        height: 60px;
+        left: 15px;
+        transform: none;
+    }
 }
 
 /* Links & Icons */
