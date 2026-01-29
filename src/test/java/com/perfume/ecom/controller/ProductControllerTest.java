@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -19,6 +18,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import org.springframework.data.domain.Pageable;
+import javax.sql.DataSource;
 import java.util.Collections;
 import java.util.Optional;
 
@@ -46,6 +47,9 @@ public class ProductControllerTest {
     @MockBean
     private JwtUtils jwtUtils;
 
+    @MockBean
+    private DataSource dataSource;
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -53,7 +57,7 @@ public class ProductControllerTest {
     @WithMockUser
     public void testGetAllProducts() throws Exception {
         Page<Product> page = new PageImpl<>(Collections.singletonList(new Product()), PageRequest.of(0, 10), 1);
-        when(productService.getAllProducts(any())).thenReturn(page);
+        when(productService.getAllProducts(any(Pageable.class))).thenReturn(page);
 
         mockMvc.perform(get("/api/products").param("seasonal", "false"))
                 .andExpect(status().isOk())
