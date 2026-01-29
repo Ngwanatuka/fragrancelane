@@ -30,7 +30,7 @@
                 <a href="cart.html" class="text-dark fs-4 position-relative">
                     <i class="bi bi-bag"></i>
                     <span
-                        class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
+                        class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle cart-badge"
                         style="display: none;"></span>
                 </a>
             </div>
@@ -200,21 +200,22 @@
                         <div class="col-12 col-md-3">
                             <div class="card card-product h-100">
                                 <a href="product-detail.html?id=${product.id}">
-                                    <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: cover;">
+                                    <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top" alt="${product.name}">
                                 </a>
                                 <div class="card-body">
-                                    <small class="text-secondary text-uppercase mb-1 d-block" style="font-size: 0.7rem; letter-spacing: 1px;">${product.brand || 'BRAND'}</small>
-                                    <a href="product-detail.html?id=${product.id}" class="text-decoration-none text-dark">
+                                    <span class="product-brand">${product.brand || 'House of Scent'}</span>
+                                    <a href="product-detail.html?id=${product.id}" class="text-decoration-none">
                                         <h5 class="card-title">${product.name}</h5>
                                     </a>
                                     
-                                    <!-- Optional: Scent Notes/Badges if available in data, else static style demo -->
-                                    <div class="mb-3">
-                                        <span class="scent-badge">${product.scentNotes ? JSON.parse(product.scentNotes).top[0] : 'Fresh'}</span>
-                                        ${product.seasonal ? '<span class="scent-badge">Seasonal</span>' : ''}
+                                    <!-- Rating removed as per user request -->
+
+                                    <div class="product-tags">
+                                        <span class="scent-badge">${product.scentNotes ? JSON.parse(product.scentNotes).top[0] : 'eau de parfum'}</span>
+                                        ${product.seasonal ? '<span class="scent-badge">seasonal</span>' : ''}
                                     </div>
 
-                                    <div class="d-flex flex-column justify-content-center align-items-center mt-3">
+                                    <div class="card-footer-row">
                                         <span class="price-tag">R ${product.price}</span>
                                         <button class="btn btn-add-cart" onclick="addToCart(${product.id}, 1)">Add to Cart</button>
                                     </div>

@@ -133,87 +133,120 @@ h6,
     color: var(--primary-color);
 }
 
-/* Product Card - Essence Style */
+/* Product Card - Minimal/Chanel Style */
 .card-product {
-    transition: all 0.4s ease;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    /* Less rounded */
-    box-shadow: none;
-    /* Minimalist start */
-    background: #fff;
-    overflow: hidden;
-    margin-bottom: 30px;
+    border: none;
+    transition: transform 0.3s ease;
+    background: transparent;
+    margin-bottom: 40px;
 }
 
 .card-product:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-    border-color: rgba(212, 175, 55, 0.3);
+    /* No shadow/border on hover for this clean style, maybe just slight lift */
 }
 
-.card-product img {
+.card-product .card-img-top {
     width: 100%;
-    object-fit: cover;
     aspect-ratio: 1/1;
-    transition: transform 0.6s ease;
-}
-
-.card-product:hover img {
-    transform: scale(1.05);
+    /* Square or 4:5 */
+    object-fit: cover;
+    margin-bottom: 1rem;
+    background-color: #f9f9f9;
+    /* Subtle backing for transparent pngs */
 }
 
 .card-product .card-body {
-    padding: 1.5rem 1rem;
-    text-align: center;
+    padding: 0;
+    text-align: left;
+    /* Align left as per reference */
+}
+
+.card-product .product-brand {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #757575;
+    /* Muted grey */
+    margin-bottom: 4px;
+    display: block;
 }
 
 .card-product .card-title {
-    font-size: 1.3rem;
-    color: var(--accent-color);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: #000;
     margin-bottom: 0.5rem;
+    font-weight: 400;
+}
+
+.product-rating {
+    font-size: 0.85rem;
+    color: #333;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.star-icon {
+    color: #D4AF37;
+    /* Gold star */
+}
+
+.product-tags {
+    margin-bottom: 1.5rem;
 }
 
 .scent-badge {
     font-family: 'Helvetica Neue', sans-serif;
     font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    background-color: var(--bg-secondary);
-    color: var(--text-light);
-    border: 1px solid #eee;
-    padding: 6px 14px;
-    border-radius: 20px;
+    background-color: #f0f0f0;
+    /* Light grey pill */
+    color: #333;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    margin-right: 6px;
     display: inline-block;
-    margin-bottom: 12px;
+    text-transform: lowercase;
+    /* match reference "floral" */
+}
+
+.card-footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
 }
 
 .price-tag {
-    font-size: 1.2rem;
-    color: #000000;
-    font-weight: 600;
-    display: inline-block;
-    margin-bottom: 10px;
-    white-space: nowrap;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #000;
+    margin-bottom: 0;
 }
 
 .btn-add-cart {
-    background-color: white;
-    color: var(--accent-color);
-    border: 1px solid var(--accent-color);
-    border-radius: 0;
+    background-color: #1a1a1a;
+    /* Almost black */
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    /* Slight round */
     padding: 8px 20px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: all 0.3s;
-    width: 100%;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: none;
+    /* Sentence case or normal */
+    letter-spacing: 0.5px;
+    transition: background 0.3s;
 }
 
 .btn-add-cart:hover {
-    background-color: var(--accent-color);
-    color: white;
+    background-color: #333;
+    color: #fff;
 }
 
 /* Mobile Typography */
