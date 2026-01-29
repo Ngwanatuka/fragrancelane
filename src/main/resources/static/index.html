@@ -38,16 +38,16 @@
     </nav>
 
     <!-- Hero -->
-    <header class="bg-dark text-white text-center py-5"
-        style="background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover no-repeat; height: 60vh; display: flex; align-items: center;">
+    <header class="bg-dark text-white text-center py-5 position-relative"
+        style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover no-repeat; height: 70vh; display: flex; align-items: center;">
         <div class="container">
-            <h1 class="display-3 fw-bold"
-                style="text-shadow: 2px 2px 4px rgba(0,0,0,0.7); font-family: 'Playfair Display', serif;">Summer
+            <h1 class="display-3 fw-bold mb-3" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Summer
                 Edition: Sun, Sea, and Scent</h1>
-            <p class="lead mb-4" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">Capture the essence of an endless
+            <p class="lead mb-4 text-light"
+                style="font-size: 1.2rem; letter-spacing: 0.5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">Capture the
+                essence of an endless
                 summer.</p>
-            <a href="products.html" class="btn btn-warning btn-lg px-5 fw-bold text-uppercase"
-                style="background-color: #ffd700; border: none; color: #333;">Shop the Collection</a>
+            <a href="products.html" class="btn btn-warning btn-lg px-5 fw-bold text-uppercase">Shop the Collection</a>
         </div>
     </header>
 
@@ -75,7 +75,8 @@
 
 
     <div class="container py-5">
-        <h2 class="text-center mb-5" style="font-family: 'Playfair Display', serif;">The Summer Edit</h2>
+        <h2 class="text-center mb-5 display-5 text-uppercase" style="letter-spacing: 2px; color: var(--accent-color);">
+            The Summer Edit</h2>
         <div id="featured-products" class="row g-4">
             <!-- Content loaded via JS -->
             <div class="text-center">
@@ -213,7 +214,7 @@
                                         ${product.seasonal ? '<span class="scent-badge">Seasonal</span>' : ''}
                                     </div>
 
-                                    <div class="d-flex justify-content-between align-items-end mt-2">
+                                    <div class="d-flex flex-column justify-content-center align-items-center mt-3">
                                         <span class="price-tag">R ${product.price}</span>
                                         <button class="btn btn-add-cart" onclick="addToCart(${product.id}, 1)">Add to Cart</button>
                                     </div>
