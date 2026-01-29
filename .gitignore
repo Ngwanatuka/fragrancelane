@@ -50,3 +50,4 @@ app.log
 ### AWS Installer ###
 awscliv2.zip
 aws/
+data/

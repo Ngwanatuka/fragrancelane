@@ -35,9 +35,8 @@ services:
   app:
     build: .
     container_name: perfume_app
-    # Ports removed to force traffic through Nginx
-    # ports:
-    #   - "8080:8080"
+    ports:
+      - "8080:8080"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/perfume_db?allowPublicKeyRetrieval=true&useSSL=false
       - SPRING_DATASOURCE_USERNAME=root
