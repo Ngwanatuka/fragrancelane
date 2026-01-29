@@ -51,10 +51,10 @@ public class ProductControllerTest {
     @Test
     @WithMockUser
     public void testGetAllProducts() throws Exception {
-        Page<Product> page = new PageImpl<>(Collections.singletonList(new Product()));
-        when(productService.getAllProducts(any(PageRequest.class))).thenReturn(page);
+        Page<Product> page = new PageImpl<>(Collections.singletonList(new Product()), PageRequest.of(0, 10), 1);
+        when(productService.getAllProducts(any())).thenReturn(page);
 
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/api/products").param("seasonal", "false"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray());
     }

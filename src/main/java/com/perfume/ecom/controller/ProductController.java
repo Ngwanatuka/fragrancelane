@@ -17,20 +17,20 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    public Page<Product> getAllProducts(@RequestParam(required = false) String search,
+    public ResponseEntity<Page<Product>> getAllProducts(@RequestParam(required = false) String search,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false, defaultValue = "true") boolean seasonal,
             Pageable pageable) {
         if (search != null && !search.isEmpty()) {
-            return productService.searchProducts(search, pageable);
+            return ResponseEntity.ok(productService.searchProducts(search, pageable));
         }
         if (categoryId != null) {
-            return productService.getProductsByCategory(categoryId, pageable);
+            return ResponseEntity.ok(productService.getProductsByCategory(categoryId, pageable));
         }
         if (seasonal) {
-            return productService.getSeasonalProducts(pageable);
+            return ResponseEntity.ok(productService.getSeasonalProducts(pageable));
         }
-        return productService.getAllProducts(pageable);
+        return ResponseEntity.ok(productService.getAllProducts(pageable));
     }
 
     @GetMapping("/{id}")
