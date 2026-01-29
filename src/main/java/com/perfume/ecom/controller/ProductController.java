@@ -19,7 +19,7 @@ public class ProductController {
     @GetMapping
     public ResponseEntity<Page<Product>> getAllProducts(@RequestParam(required = false) String search,
             @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false, defaultValue = "true") boolean seasonal,
+            @RequestParam(required = false, defaultValue = "false") boolean seasonal,
             Pageable pageable) {
         if (search != null && !search.isEmpty()) {
             return ResponseEntity.ok(productService.searchProducts(search, pageable));

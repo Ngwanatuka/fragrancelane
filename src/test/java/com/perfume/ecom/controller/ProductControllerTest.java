@@ -59,7 +59,7 @@ public class ProductControllerTest {
         Page<Product> page = new PageImpl<>(Collections.singletonList(new Product()), PageRequest.of(0, 10), 1);
         when(productService.getAllProducts(any(Pageable.class))).thenReturn(page);
 
-        mockMvc.perform(get("/api/products").param("seasonal", "false"))
+        mockMvc.perform(get("/api/products"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray());
     }
