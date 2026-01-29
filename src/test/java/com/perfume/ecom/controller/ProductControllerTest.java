@@ -57,7 +57,7 @@ public class ProductControllerTest {
     @WithMockUser
     public void testGetAllProducts() throws Exception {
         Page<Product> page = new PageImpl<>(Collections.singletonList(new Product()), PageRequest.of(0, 10), 1);
-        when(productService.getAllProducts(any(Pageable.class))).thenReturn(page);
+        when(productService.getAllProducts(any())).thenReturn(page);
 
         mockMvc.perform(get("/api/products"))
                 .andExpect(status().isOk())
