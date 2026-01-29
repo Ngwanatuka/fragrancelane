@@ -117,7 +117,50 @@ const setCartBadge = (count) => {
     });
 };
 
-// Initialize cart badge on page load
+// Global Add to Cart Function
+function addToCart(productId, quantity = 1) {
+    const user = getCurrentUser();
+
+    if (!user) {
+        showToast("Please login to add items to cart", 'info');
+        setTimeout(() => {
+            window.location.href = 'login.html';
+        }, 1500);
+        return;
+    }
+
+    fetch(`${API_BASE_URL}/cart/add`, {
+        method: 'POST',
+        headers: authHeader(),
+        body: JSON.stringify({
+            userId: user.id,
+            productId: productId,
+            quantity: quantity
+        })
+    })
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to add to cart');
+            return res.json();
+        })
+        .then(data => {
+            updateCartBadge();
+            showToast('Added to bag', 'success');
+        })
+        .catch(err => {
+            console.error(err);
+            showToast('Failed to add to bag', 'error');
+        });
+}
+
+// Initialize cart badge and profile link on page load
 document.addEventListener('DOMContentLoaded', () => {
     updateCartBadge();
+
+    // Update Profile Link if logged in
+    const user = getCurrentUser();
+    const profileLink = document.getElementById('profile-link');
+    if (user && profileLink) {
+        profileLink.href = 'profile.html';
+        profileLink.title = 'My Profile';
+    }
 });

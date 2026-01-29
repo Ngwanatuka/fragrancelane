@@ -6,30 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fragrance Lane | Product Detail</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="css/styles.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
-        <div class="container">
+    <nav class="navbar navbar-light bg-white sticky-top py-3 shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center">
             <a class="navbar-brand" href="index.html">
-                <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" style="height: 50px;">
+                <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" style="height: 40px;">
             </a>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="products.html">Shop</a></li>
-                </ul>
-                <ul class="navbar-nav ms-auto" id="auth-nav">
-                    <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
-                </ul>
-                <a href="cart.html" class="btn btn-outline-dark ms-2 position-relative">
-                    Cart
+
+            <div class="d-flex align-items-center gap-3">
+                <a href="login.html" id="profile-link" class="text-dark fs-4"><i class="bi bi-person"></i></a>
+                <a href="cart.html" class="text-dark fs-4 position-relative">
+                    <i class="bi bi-bag"></i>
                     <span
-                        class="cart-badge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                        style="display: none;">0</span>
+                        class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
+                        style="display: none;"></span>
                 </a>
             </div>
         </div>
@@ -362,7 +358,7 @@
                                 <input type="number" id="quantity" class="form-control text-center" value="1" min="1" readonly>
                                 <button class="btn btn-outline-secondary" type="button" onclick="incrementQuantity()">+</button>
                             </div>
-                            <button class="btn btn-dark btn-lg flex-grow-1" style="background-color: #B8860B; border: none;" onclick="addToCart()">Add to Cart</button>
+                            <button class="btn btn-dark btn-lg flex-grow-1" style="background-color: #B8860B; border: none;" onclick="addToCart(productId, document.getElementById('quantity').value)">Add to Cart</button>
                         `;
                     } else {
                         actionContainer.innerHTML = `
@@ -413,42 +409,7 @@
             }
         }
 
-        function addToCart() {
-            const user = getCurrentUser();
-            const quantity = document.getElementById('quantity').value;
-
-            if (!user) {
-                // LocalStorage cart fallback
-                alert("Please login to verify stock, but we'll save this locally for now.");
-                // Logic for local storage cart...
-                return;
-            }
-
-            fetch(`${API_BASE_URL}/cart/add`, {
-                method: 'POST',
-                headers: authHeader(),
-                body: JSON.stringify({
-                    userId: user.id,
-                    productId: productId,
-                    quantity: quantity
-                })
-            })
-                .then(res => {
-                    if (res.ok) {
-                        return res.json();
-                    } else {
-                        throw new Error('Failed to add to cart');
-                    }
-                })
-                .then(data => {
-                    // Silently update cart badge - no popup needed
-                    updateCartBadge();
-                })
-                .catch(err => {
-                    console.error(err);
-                    showToast('Failed to add to cart', 'error');
-                });
-        }
+        // Local addToCart function removed; dynamically called from app.js or inline onclick.
     </script>
 </body>
 
