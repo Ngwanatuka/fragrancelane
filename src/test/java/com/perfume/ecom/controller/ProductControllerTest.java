@@ -2,7 +2,7 @@ package com.perfume.ecom.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.perfume.ecom.entity.Product;
-import com.perfume.ecom.entity.Product;
+import com.perfume.ecom.repository.UserRepository;
 import com.perfume.ecom.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +41,9 @@ public class ProductControllerTest {
 
     @MockBean
     private DataSource dataSource;
+
+    @MockBean
+    private UserRepository userRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
