@@ -16,23 +16,41 @@
 
 <body>
 
-    <nav class="navbar navbar-light bg-white sticky-top py-3 shadow-sm">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a class="navbar-brand" href="index.html">
+    <nav class="navbar navbar-light bg-white sticky-top shadow-sm">
+        <div class="container-fluid px-4 position-relative">
+            <!-- Left: Logo -->
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
                 <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" class="navbar-logo">
+                <span style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #333;">Essence</span>
             </a>
 
-            <div class="d-flex align-items-center gap-3">
-                <!-- Login/Profile Icon -->
-                <a href="login.html" id="profile-link" class="text-dark fs-4"><i class="bi bi-person"></i></a>
+            <!-- Center: Links (Desktop) -->
+            <div class="navbar-center-links d-none d-lg-flex">
+                <a href="products.html" class="nav-link-custom">Shop</a>
+                <a href="products.html?filter=seasonal" class="nav-link-custom">Collections</a>
+                <a href="#" class="nav-link-custom">Scent Quiz</a>
+                <a href="about.html" class="nav-link-custom">About</a>
+            </div>
 
-                <!-- Cart Icon -->
-                <a href="cart.html" class="text-dark fs-4 position-relative">
+            <!-- Right: Search & Icons -->
+            <div class="d-flex align-items-center gap-3">
+                <!-- Search Bar (Desktop) -->
+                <form class="d-none d-md-block me-2">
+                    <div class="position-relative">
+                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"
+                            style="font-size: 0.8rem;"></i>
+                        <input type="search" class="navbar-search-input ps-5" placeholder="Search fragrances...">
+                    </div>
+                </form>
+
+                <!-- Icons -->
+                <a href="cart.html" class="text-dark fs-5 position-relative">
                     <i class="bi bi-bag"></i>
                     <span
-                        class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle cart-badge"
+                        class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle cart-badge"
                         style="display: none;"></span>
                 </a>
+                <a href="login.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
             </div>
         </div>
     </nav>
