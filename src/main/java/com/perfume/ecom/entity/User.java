@@ -19,13 +19,11 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false)
-    private String password;
+    @Column(unique = true, nullable = true)
+    private String cognitoSub;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role = Role.USER;
 
-    private String resetPasswordToken;
-    private java.time.LocalDateTime resetPasswordTokenExpiry;
 }

@@ -23,6 +23,10 @@ public class ProductService {
         return productRepository.findBySeasonalTrueAndActiveTrue(pageable);
     }
 
+    public Page<Product> getSeasonalProductsByCategory(String categoryName, Pageable pageable) {
+        return productRepository.findByCategoryNameIgnoreCaseAndSeasonalTrueAndActiveTrue(categoryName, pageable);
+    }
+
     public Optional<Product> getProductById(Long id) {
         return productRepository.findById(id);
     }

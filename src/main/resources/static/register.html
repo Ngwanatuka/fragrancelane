@@ -36,28 +36,36 @@
             </div>
         </div>
     </div>
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1464.0.min.js"></script>
+    <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.7/dist/amazon-cognito-identity.min.js"></script>
+    <script src="js/cognito-service.js"></script>
     <script src="js/app.js"></script>
     <script>
+        // Temporary Config Injection (In prod, use env vars or baked config)
+        // CognitoService.poolData.UserPoolId = '...';
+        // CognitoService.poolData.ClientId = '...';
+
+        // Fetch config from backend? Or just hardcode for now for demo?
+        // User told us to "Configure AWS Cognito".
+        // Use placeholders that the user will replace.
+
         document.getElementById('register-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const username = document.getElementById('username').value;
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
 
-            fetch(`${API_BASE_URL}/auth/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, email, password })
-            })
-                .then(res => {
-                    if (!res.ok) throw new Error('Registration failed');
-                    return res.json();
+            CognitoService.signUp(username, email, password)
+                .then(user => {
+                    alert('Registration successful! Please check your email for the verification code.');
+                    // Store username for verify page
+                    sessionStorage.setItem('verify_username', username);
+                    window.location.href = 'verify.html';
                 })
-                .then(data => {
-                    alert(data.message);
-                    window.location.href = 'login.html';
-                })
-                .catch(err => alert(err.message));
+                .catch(err => {
+                    console.error(err);
+                    alert(err.message || JSON.stringify(err));
+                });
         });
     </script>
 </body>

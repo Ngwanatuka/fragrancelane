@@ -17,40 +17,21 @@
 <body>
 
     <nav class="navbar navbar-light bg-white sticky-top shadow-sm">
-        <div class="container-fluid px-4 position-relative">
+        <div class="container-fluid px-4 position-relative d-flex justify-content-between align-items-center">
             <!-- Left: Logo -->
             <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
                 <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" class="navbar-logo">
-                <span style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #333;">Essence</span>
             </a>
 
-            <!-- Center: Links (Desktop) -->
-            <div class="navbar-center-links d-none d-lg-flex">
-                <a href="products.html" class="nav-link-custom">Shop</a>
-                <a href="products.html?filter=seasonal" class="nav-link-custom">Collections</a>
-                <a href="#" class="nav-link-custom">Scent Quiz</a>
-                <a href="about.html" class="nav-link-custom">About</a>
-            </div>
-
-            <!-- Right: Search & Icons -->
+            <!-- Right: Icons -->
             <div class="d-flex align-items-center gap-3">
-                <!-- Search Bar (Desktop) -->
-                <form class="d-none d-md-block me-2">
-                    <div class="position-relative">
-                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"
-                            style="font-size: 0.8rem;"></i>
-                        <input type="search" class="navbar-search-input ps-5" placeholder="Search fragrances...">
-                    </div>
-                </form>
-
-                <!-- Icons -->
+                <a href="profile.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
                 <a href="cart.html" class="text-dark fs-5 position-relative">
                     <i class="bi bi-bag"></i>
                     <span
                         class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle cart-badge"
                         style="display: none;"></span>
                 </a>
-                <a href="login.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
             </div>
         </div>
     </nav>
@@ -154,9 +135,9 @@
 
         function filterProducts(categoryName) {
             let url = API_BASE_URL + '/products?seasonal=true';
-            // Passing categoryName as a separate filter argument is tricky with the unified fetch
-            // Let's rely on the URL construction within fetchProducts if needed, or simplfy.
-            // For now, let's just use the current design but pass page 0.
+            if (categoryName) {
+                url += `&categoryName=${encodeURIComponent(categoryName)}`;
+            }
             fetchProducts(url, 0, 8, categoryName);
         }
 
@@ -193,20 +174,8 @@
 
                     let products = data.content || [];
 
-                    // Client-side filtering if category is strictly active and API doesn't support mixed query well
-                    // Note: Ideally API should handle ?categoryId=... AND ?seasonal=true.
-                    // For now, maintaining existing client-side logic if strictly needed, 
-                    // BUT client-side filtering breaks pagination (as we only have partial data).
-                    // If filterCategory is used, we should really hit the API with it.
-                    // Assuming for this task, the seeder/pagination is main focus. 
-                    // If client-side filtering is required on paginated results, it's impossible.
-                    // Let's Display what we got.
-
-                    if (filterCategory) {
-                        products = products.filter(p =>
-                            p.category && p.category.name === filterCategory
-                        );
-                    }
+                    // Client-side filtering removed in favor of Server-side filtering
+                    // URL now includes categoryName if present.
 
                     if (products.length === 0) {
                         container.innerHTML = '<p class="text-center text-muted col-12">No products found.</p>';

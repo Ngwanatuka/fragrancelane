@@ -1,5 +1,6 @@
 package com.perfume.ecom.service;
 
+import com.perfume.ecom.entity.Role;
 import com.perfume.ecom.entity.User;
 import com.perfume.ecom.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,51 +13,45 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
-
-    public User registerUser(User user) {
-        if (userRepository.existsByUsername(user.getUsername())) {
-            throw new RuntimeException("Username already exists");
-        }
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email already exists");
-        }
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        return userRepository.save(user);
-    }
 
     public Optional<User> findByUsername(String username) {
         return userRepository.findByUsername(username);
     }
 
-    public void processForgotPassword(String email) {
-        Optional<User> userOptional = userRepository.findByEmail(email);
-        if (userOptional.isPresent()) {
-            User user = userOptional.get();
-            String token = java.util.UUID.randomUUID().toString();
-            user.setResetPasswordToken(token);
-            user.setResetPasswordTokenExpiry(java.time.LocalDateTime.now().plusHours(24));
-            userRepository.save(user);
-
-            emailService.sendPasswordResetEmail(user.getEmail(), token);
-        }
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
     }
 
-    public void resetPassword(String token, String newPassword) {
-        Optional<User> userOptional = userRepository.findByResetPasswordToken(token);
-        if (userOptional.isPresent()) {
-            User user = userOptional.get();
-            if (user.getResetPasswordTokenExpiry().isAfter(java.time.LocalDateTime.now())) {
-                user.setPassword(passwordEncoder.encode(newPassword));
-                user.setResetPasswordToken(null);
-                user.setResetPasswordTokenExpiry(null);
-                userRepository.save(user);
-            } else {
-                throw new RuntimeException("Token expired");
+    public User syncUser(String username, String email, String cognitoSub) {
+        Optional<User> existingUser = userRepository.findByEmail(email);
+
+        Role role = "ngwanatuka@gmail.com".equalsIgnoreCase(email) ? Role.ADMIN : Role.USER;
+
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+            boolean changed = false;
+
+            if (user.getCognitoSub() == null) {
+                user.setCognitoSub(cognitoSub);
+                changed = true;
             }
+            // Enforce role update if it mismatches (e.g. if rule changed)
+            if (!user.getRole().equals(role)) {
+                user.setRole(role);
+                changed = true;
+            }
+
+            if (changed) {
+                return userRepository.save(user);
+            }
+            return user;
         } else {
-            throw new RuntimeException("Invalid token");
+            User newUser = new User();
+            newUser.setUsername(username);
+            newUser.setEmail(email);
+            newUser.setCognitoSub(cognitoSub);
+            newUser.setRole(role);
+            return userRepository.save(newUser);
         }
     }
 }

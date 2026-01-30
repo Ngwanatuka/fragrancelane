@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Account</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+
+<body class="bg-light d-flex align-items-center py-5" style="min-height: 100vh;">
+    <div class="container" style="max-width: 400px;">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4">Verify Account</h3>
+                <p class="text-center text-muted mb-4 small">Please enter the verification code sent to your email.</p>
+                <form id="verify-form">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Verification Code</label>
+                        <input type="text" id="code" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">Verify</button>
+                    <div class="text-center mt-3">
+                        <a href="#" id="resend-code" class="small">Resend Code</a>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="login.html">Back to Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1464.0.min.js"></script>
+    <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.7/dist/amazon-cognito-identity.min.js"></script>
+    <script src="js/cognito-service.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Pre-fill username if available
+        const storedUsername = sessionStorage.getItem('verify_username');
+        if (storedUsername) {
+            document.getElementById('username').value = storedUsername;
+        }
+
+        document.getElementById('verify-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const code = document.getElementById('code').value;
+
+            CognitoService.confirmSignUp(username, code)
+                .then(result => {
+                    alert('Verification successful! You can now login.');
+                    window.location.href = 'login.html';
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert(err.message || "Verification failed");
+                });
+        });
+
+        document.getElementById('resend-code').addEventListener('click', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            if (!username) {
+                alert("Please enter username first");
+                return;
+            }
+
+            const userPool = CognitoService.getUserPool();
+            const userData = {
+                Username: username,
+                Pool: userPool,
+            };
+            const cognitoUser = new AmazonCognitoIdentity.CognitoUser(userData);
+
+            cognitoUser.resendConfirmationCode((err, result) => {
+                if (err) {
+                    alert(err.message || JSON.stringify(err));
+                    return;
+                }
+                alert('Code resent successfully');
+            });
+        });
+    </script>
+</body>
+
+</html>

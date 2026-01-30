@@ -259,6 +259,7 @@ h6,
 }
 
 /* Cart Badge Styling - Orange Circle */
+/* Cart Badge Styling - Orange Circle */
 .cart-badge {
     background-color: #ff9900 !important;
     /* Orange */
@@ -267,7 +268,8 @@ h6,
     border: none !important;
     width: 20px;
     height: 20px;
-    display: flex !important;
+    /* Removed !important from display so JS can toggle it */
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 !important;

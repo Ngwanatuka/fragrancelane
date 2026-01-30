@@ -51,3 +51,4 @@ app.log
 awscliv2.zip
 aws/
 data/
+.env

@@ -18,7 +18,22 @@ const authHeader = (multipart = false) => {
 };
 
 const getCurrentUser = () => {
-    return JSON.parse(localStorage.getItem('user'));
+    const userStr = localStorage.getItem('user');
+    if (!userStr) return null;
+
+    try {
+        const user = JSON.parse(userStr);
+        // Migration check: Ensure ID is numeric (Long) not String (UUID)
+        if (user && user.id && typeof user.id === 'string' && user.id.length > 20) {
+            console.warn("Detected legacy user ID format. Clearing session.");
+            localStorage.removeItem('user');
+            return null;
+        }
+        return user;
+    } catch (e) {
+        localStorage.removeItem('user');
+        return null;
+    }
 };
 
 const logout = () => {
@@ -110,7 +125,7 @@ const setCartBadge = (count) => {
     cartBadges.forEach(badge => {
         if (count > 0) {
             badge.textContent = count;
-            badge.style.display = 'inline-block';
+            badge.style.display = 'flex';
         } else {
             badge.style.display = 'none';
         }
@@ -157,10 +172,16 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCartBadge();
 
     // Update Profile Link if logged in
+    // Update Profile Link state
     const user = getCurrentUser();
     const profileLink = document.getElementById('profile-link');
-    if (user && profileLink) {
-        profileLink.href = 'profile.html';
-        profileLink.title = 'My Profile';
+    if (profileLink) {
+        if (user) {
+            profileLink.href = 'profile.html';
+            profileLink.title = 'My Profile';
+        } else {
+            profileLink.href = 'login.html';
+            profileLink.title = 'Login';
+        }
     }
 });
