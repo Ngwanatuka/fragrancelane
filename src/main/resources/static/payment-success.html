@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Payment | Fragrance Lane</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+
+<body class="bg-light d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="text-center">
+        <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h3 class="mb-2">Verifying Payment</h3>
+        <p class="text-muted">Please wait while we confirm your transaction...</p>
+        <div id="error-message" class="text-danger mt-3" style="display: none;"></div>
+        <a id="retry-btn" href="cart.html" class="btn btn-secondary mt-3" style="display: none;">Return to Cart</a>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('orderId');
+
+            if (!orderId) {
+                showError("Invalid payment session.");
+                return;
+            }
+
+            try {
+                // Call verification endpoint
+                const response = await fetch(`${API_BASE_URL}/payment/verify?orderId=${orderId}`, {
+                    headers: authHeader()
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    // Success! Redirect to confirmation
+                    // Clear cart first (redundant if backend did it, but good practice)
+                    const user = getCurrentUser();
+                    if (user) {
+                        try {
+                            await fetch(`${API_BASE_URL}/cart/${user.id}/clear`, {
+                                method: 'DELETE',
+                                headers: authHeader()
+                            });
+                        } catch (e) { console.warn("Failed to clear cart", e); }
+                    }
+
+                    window.location.href = `confirmation.html?orderId=${orderId}`;
+                } else {
+                    throw new Error(data.message || 'Payment verification failed');
+                }
+
+            } catch (error) {
+                console.error('Verification error:', error);
+                showError("We could not verify your payment. If you were charged, please contact support.");
+            }
+        });
+
+        function showError(msg) {
+            document.querySelector('.spinner-border').style.display = 'none';
+            document.querySelector('h3').innerText = 'Verification Failed';
+            document.querySelector('p').style.display = 'none';
+            const errDiv = document.getElementById('error-message');
+            errDiv.innerText = msg;
+            errDiv.style.display = 'block';
+            document.getElementById('retry-btn').style.display = 'inline-block';
+        }
+    </script>
+</body>
+
+</html>

@@ -57,8 +57,8 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        // Clear cart
-        cart.getItems().clear();
+        // Do not clear cart here. Wait for payment success.
+        // cart.getItems().clear();
 
         return savedOrder;
     }

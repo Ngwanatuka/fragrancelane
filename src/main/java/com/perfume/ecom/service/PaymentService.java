@@ -10,12 +10,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
 
     private final OrderRepository orderRepository;
+    private final CartService cartService;
+    private final EmailService emailService;
 
     @Value("${yoco.public.key}")
     private String yocoPublicKey;
@@ -28,28 +31,36 @@ public class PaymentService {
     }
 
     // Yoco methods
+    @Value("${app.frontend.url}")
+    private String appFrontendUrl;
+
     public String getYocoPublicKey() {
         return yocoPublicKey;
     }
 
-    public String chargeYoco(String token, BigDecimal amount) {
+    public Map<String, String> initiateCheckout(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
         if (yocoSecretKey == null || yocoSecretKey.isEmpty()) {
             throw new RuntimeException("Yoco secret key not configured");
         }
 
-        long amountInCents = amount.multiply(BigDecimal.valueOf(100)).longValue();
+        long amountInCents = order.getTotalAmount().multiply(BigDecimal.valueOf(100)).longValue();
+        String successUrl = appFrontendUrl + "/payment-success.html?orderId=" + orderId;
+        String cancelUrl = appFrontendUrl + "/cart.html"; // Or a specific cancel page
+        String failureUrl = appFrontendUrl + "/cart.html?error=payment_failed";
 
-        // Use standard Java HTTP Client or RestTemplate (using standard Java 11+
-        // HttpClient here for zero dependencies)
         try {
             java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
-            String jsonBody = String.format("{\"token\":\"%s\",\"amountInCents\":%d,\"currency\":\"ZAR\"}", token,
-                    amountInCents);
+            String jsonBody = String.format(
+                    "{\"amount\":%d,\"currency\":\"ZAR\",\"successUrl\":\"%s\",\"cancelUrl\":\"%s\",\"failureUrl\":\"%s\"}",
+                    amountInCents, successUrl, cancelUrl, failureUrl);
 
             java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
-                    .uri(java.net.URI.create("https://online.yoco.com/v1/charges/"))
+                    .uri(java.net.URI.create("https://payments.yoco.com/api/checkouts"))
                     .header("Content-Type", "application/json")
-                    .header("X-Auth-Secret-Key", yocoSecretKey)
+                    .header("Authorization", "Bearer " + yocoSecretKey)
                     .POST(java.net.http.HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
@@ -57,36 +68,75 @@ public class PaymentService {
                     java.net.http.HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                // Simple JSON parsing to extract ID (using string check to avoid creating DTOs
-                // for now)
-                // Response e.g. {"id": "ch_...", "status": "successful", ...}
                 String body = response.body();
-                if (body.contains("\"status\":\"successful\"") || body.contains("\"status\": \"successful\"")) {
-                    // Extract ID crudely or just return "success"
-                    return "ch_" + System.currentTimeMillis(); // Returning ID or just success signal
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(body);
+
+                String redirectUrl = root.path("redirectUrl").asText(null);
+                String checkoutId = root.path("id").asText(null);
+
+                if (redirectUrl != null && checkoutId != null) {
+                    order.setPaymentId(checkoutId);
+                    order.setPaymentStatus("PENDING");
+                    order.setPaymentMethod("YOCO_CHECKOUT");
+                    orderRepository.save(order);
+
+                    Map<String, String> result = new java.util.HashMap<>();
+                    result.put("redirectUrl", redirectUrl);
+                    result.put("checkoutId", checkoutId);
+                    return result;
                 } else {
-                    throw new RuntimeException("Payment not successful: " + body);
+                    throw new RuntimeException("Invalid response from Yoco: " + body);
                 }
             } else {
                 throw new RuntimeException("Yoco API Error: " + response.body());
             }
 
         } catch (Exception e) {
-            throw new RuntimeException("Payment processing failed: " + e.getMessage());
+            throw new RuntimeException("Payment initiation failed: " + e.getMessage());
         }
     }
 
-    @Transactional
-    public void processYocoPayment(Long orderId, String token) {
+    public boolean verifyCheckout(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
+        String checkoutId = order.getPaymentId();
+        if (checkoutId == null || checkoutId.isEmpty()) {
+            throw new RuntimeException("No payment ID associated with order");
+        }
+
         try {
-            String paymentId = chargeYoco(token, order.getTotalAmount());
-            markOrderAsPaid(orderId, paymentId);
+            java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+            java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("https://payments.yoco.com/api/checkouts/" + checkoutId))
+                    .header("Authorization", "Bearer " + yocoSecretKey)
+                    .GET()
+                    .build();
+
+            java.net.http.HttpResponse<String> response = client.send(request,
+                    java.net.http.HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() == 200) {
+                String body = response.body();
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(body);
+                String status = root.path("status").asText();
+
+                if ("successful".equalsIgnoreCase(status) || "completed".equalsIgnoreCase(status)) {
+                    markOrderAsPaid(orderId, checkoutId);
+                    return true;
+                } else {
+                    return false;
+                }
+            } else {
+                throw new RuntimeException("Failed to verify payment: " + response.body());
+            }
+
         } catch (Exception e) {
-            markOrderAsFailed(orderId);
-            throw new RuntimeException(e.getMessage());
+            // Log error
+            System.err.println("Verification error: " + e.getMessage());
+            return false;
         }
     }
 
@@ -97,14 +147,29 @@ public class PaymentService {
 
         order.setPaymentId(paymentId);
         order.setPaymentStatus(status);
-        order.setPaymentMethod("YOCO");
 
         return orderRepository.save(order);
     }
 
     @Transactional
     public Order markOrderAsPaid(Long orderId, String paymentId) {
-        return updatePaymentStatus(orderId, paymentId, "PAID");
+        // Only update if not already paid to prevent duplicate emails etc invoked by
+        // listener
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        if (!"PAID".equalsIgnoreCase(order.getPaymentStatus())) {
+            // Clear the cart on successful payment
+            if (order.getUser() != null) {
+                cartService.clearCart(order.getUser().getId());
+                // Send email confirmation
+                try {
+                    emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
+                } catch (Exception e) {
+                    System.err.println("Failed to send email: " + e.getMessage());
+                }
+            }
+            return updatePaymentStatus(orderId, paymentId, "PAID");
+        }
+        return order;
     }
 
     @Transactional

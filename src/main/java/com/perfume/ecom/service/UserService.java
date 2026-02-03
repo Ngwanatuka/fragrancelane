@@ -23,7 +23,12 @@ public class UserService {
     }
 
     public User syncUser(String username, String email, String cognitoSub) {
+        System.out.println("Syncing user: username=" + username + ", email=" + email + ", sub=" + cognitoSub);
         Optional<User> existingUser = userRepository.findByEmail(email);
+
+        if (existingUser.isEmpty()) {
+            existingUser = userRepository.findByUsername(username);
+        }
 
         Role role = "ngwanatuka@gmail.com".equalsIgnoreCase(email) ? Role.ADMIN : Role.USER;
 
@@ -31,10 +36,12 @@ public class UserService {
             User user = existingUser.get();
             boolean changed = false;
 
-            if (user.getCognitoSub() == null) {
+            // Update sub if new or different (e.g. re-created user pool)
+            if (cognitoSub != null && !cognitoSub.equals(user.getCognitoSub())) {
                 user.setCognitoSub(cognitoSub);
                 changed = true;
             }
+
             // Enforce role update if it mismatches (e.g. if rule changed)
             if (!user.getRole().equals(role)) {
                 user.setRole(role);

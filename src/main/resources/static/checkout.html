@@ -92,10 +92,8 @@
     </div>
 
     <script src="js/app.js"></script>
-    <script src="https://js.yoco.com/sdk/v1/yoco-sdk-web.js"></script>
     <script>
         let cartTotal = 0;
-        let yocoSDK;
 
         document.addEventListener('DOMContentLoaded', async () => {
             const user = getCurrentUser();
@@ -105,13 +103,6 @@
             }
 
             try {
-                // Fetch Yoco public key
-                const keyResponse = await fetch(`${API_BASE_URL}/payment/yoco-public-key`);
-                const { publicKey } = await keyResponse.json();
-
-                // Initialize Yoco SDK
-                yocoSDK = new window.YocoSDK({ publicKey });
-
                 // Load cart
                 const response = await fetch(`${API_BASE_URL}/cart/${user.id}`, {
                     headers: authHeader()
@@ -171,7 +162,7 @@
             }
         });
 
-        // Yoco payment handler
+        // Yoco Hosted Payment Handler
         document.getElementById('pay-button').addEventListener('click', async () => {
             const user = getCurrentUser();
 
@@ -198,7 +189,6 @@
                 alert("Please enter a valid City/State.");
                 return;
             }
-            // Basic South African Zip Validation (4 digits)
             const zipRegex = /^\d{4}$/;
             if (!zip || !zipRegex.test(zip)) {
                 alert("Please enter a valid 4-digit Postal Code.");
@@ -209,60 +199,17 @@
                 recipientName: recipientName,
                 shippingAddress: address,
                 country: country,
-                city: state, // Using state field for city/region broadly
+                city: state,
                 state: state,
                 zipCode: zip
             };
 
+            const payButton = document.getElementById('pay-button');
+            payButton.innerText = "Redirecting to Payment...";
+            payButton.disabled = true;
+
             try {
-                // Convert amount to cents (Yoco expects cents)
-                const amountInCents = Math.round(cartTotal * 100);
-
-                // Initialize Yoco Inline/Popup Payment
-                if (typeof yocoSDK !== 'undefined') {
-                    // Check if SDK initialized
-                    if (!yocoSDK) {
-                        alert("Payment Gateway initializing. Please wait.");
-                        return;
-                    }
-
-                    yocoSDK.showPopup({
-                        amountInCents: amountInCents,
-                        currency: 'ZAR',
-                        name: 'Fragrance Lane',
-                        description: 'Order #' + Date.now().toString().slice(-6),
-                        callback: async (result) => {
-                            if (result.error) {
-                                const errorMessage = result.error.message;
-                                alert("Payment Failed: " + errorMessage);
-                            } else {
-                                // Payment Successful at Yoco (Token generated)
-                                const token = result.id;
-                                console.log("Yoco Token Received:", token);
-
-                                // Send Token to Backend to Process Charge
-                                await processBackendPayment(token, shippingData, user, cartTotal);
-                            }
-                        }
-                    });
-
-                } else {
-                    alert("Yoco SDK not loaded. Please refresh the page.");
-                }
-            } catch (error) {
-                console.error('Error initiating payment:', error);
-                alert('Failed to initiate payment. Please try again.');
-            }
-        });
-
-        async function processBackendPayment(token, shippingData, user, amount) {
-            try {
-                // Show processing UI (although Yoco popup just closed)
-                const payButton = document.getElementById('pay-button');
-                payButton.textContent = 'Verifying Payment...';
-                payButton.disabled = true;
-
-                // Step 1: Create Order First (Pending)
+                // Step 1: Create Order First
                 const orderResponse = await fetch(`${API_BASE_URL}/orders/create-from-cart/${user.id}`, {
                     method: 'POST',
                     headers: authHeader(),
@@ -274,46 +221,39 @@
                 }
                 const order = await orderResponse.json();
 
-                // Step 2: Confirm Payment with Backend
-                const paymentResponse = await fetch(`${API_BASE_URL}/payment/yoco/confirm`, {
+                // Step 2: Initiate Checkout
+                const paymentResponse = await fetch(`${API_BASE_URL}/payment/initiate`, {
                     method: 'POST',
                     headers: {
                         ...authHeader(),
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        orderId: order.id,
-                        token: token // Send the real token
+                        orderId: order.id
                     })
                 });
 
                 if (!paymentResponse.ok) {
                     const errData = await paymentResponse.json();
-                    throw new Error(errData.message || 'Payment verification failed');
+                    throw new Error(errData.message || 'Payment initiation failed');
                 }
 
-                // Step 3: Clear Cart & Success
-                await fetch(`${API_BASE_URL}/cart/${user.id}/clear`, {
-                    method: 'DELETE',
-                    headers: authHeader()
-                });
+                const paymentData = await paymentResponse.json();
 
-                alert(`✅ Payment Successful!\n\nOrder #${order.id} is confirmed.`);
-
-                // Update cart badge
-                if (typeof updateCartBadge === 'function') {
-                    updateCartBadge();
+                if (paymentData.redirectUrl) {
+                    // Redirect to Yoco
+                    window.location.href = paymentData.redirectUrl;
+                } else {
+                    throw new Error("No redirect URL received from payment gateway");
                 }
-
-                window.location.href = `confirmation.html?orderId=${order.id}`;
 
             } catch (error) {
-                console.error('Backend payment error:', error);
-                alert('Error completing order: ' + error.message);
-                document.getElementById('pay-button').disabled = false;
-                document.getElementById('pay-button').textContent = 'Pay with Yoco';
+                console.error('Payment error:', error);
+                alert('Error initiating payment: ' + error.message);
+                payButton.innerText = "Pay with Yoco";
+                payButton.disabled = false;
             }
-        }
+        });
     </script>
 </body>
 

@@ -18,42 +18,30 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final com.perfume.ecom.repository.OrderRepository orderRepository;
 
-    // Yoco endpoints
-    @GetMapping("/yoco-public-key")
-    public ResponseEntity<Map<String, String>> getYocoPublicKey() {
-        return ResponseEntity.ok(Map.of("publicKey", paymentService.getYocoPublicKey()));
-    }
+    // Yoco Hosted Checkout Endpoints
 
-    @PostMapping("/yoco/confirm")
-    public ResponseEntity<?> confirmYocoPayment(@RequestBody Map<String, Object> payload) {
+    @PostMapping("/initiate")
+    public ResponseEntity<Map<String, String>> initiatePayment(@RequestBody Map<String, Object> payload) {
         try {
             Long orderId = Long.valueOf(payload.get("orderId").toString());
-            String token = payload.get("token").toString();
-            // The frontend sends 'token' now, not 'paymentId' (which was the simulation ID)
-
-            // 1. Charge the card via Yoco API
-            // Retrieve Order amount first to prevent fraud
-            com.perfume.ecom.entity.Order order = orderRepository.findById(orderId)
-                    .orElseThrow(() -> new RuntimeException("Order not found"));
-
-            // Payment processing
-            // In a real scenario, compare order.getTotalAmount() with what you expect or
-            // just pass it to the service
-
-            paymentService.processYocoPayment(orderId, token);
-            return ResponseEntity.ok(Map.of("status", "success", "message", "Payment confirmed"));
+            Map<String, String> result = paymentService.initiateCheckout(orderId);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
-    @PostMapping("/yoco/failed")
-    public ResponseEntity<?> yocoPaymentFailed(@RequestBody Map<String, Object> payload) {
+    @GetMapping("/verify")
+    public ResponseEntity<?> verifyPayment(@RequestParam Long orderId) {
         try {
-            Long orderId = Long.valueOf(payload.get("orderId").toString());
-
-            paymentService.markOrderAsFailed(orderId);
-            return ResponseEntity.ok(Map.of("status", "failed", "message", "Payment marked as failed"));
+            boolean success = paymentService.verifyCheckout(orderId);
+            if (success) {
+                return ResponseEntity.ok(Map.of("status", "success", "message", "Payment verified"));
+            } else {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("status", "failed", "message", "Payment verification failed"));
+            }
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
