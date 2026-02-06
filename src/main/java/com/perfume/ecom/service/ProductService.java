@@ -45,6 +45,11 @@ public class ProductService {
     }
 
     public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
+        // Soft delete: Mark as inactive instead of deleting from DB to preserve order
+        // history
+        productRepository.findById(id).ifPresent(product -> {
+            product.setActive(false);
+            productRepository.save(product);
+        });
     }
 }
