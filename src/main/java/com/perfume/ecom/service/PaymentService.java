@@ -162,6 +162,8 @@ public class PaymentService {
                 cartService.clearCart(order.getUser().getId());
                 // Send email confirmation
                 try {
+                    // Force initialization of lazy collection before async call
+                    order.getItems().size();
                     emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
                     emailService.sendNewOrderAdminNotification(order);
                 } catch (Exception e) {
