@@ -129,5 +129,52 @@ const CognitoService = {
         } catch (e) {
             console.error("Failed to sync user", e);
         }
+    },
+
+    forgotPassword(username) {
+        return new Promise((resolve, reject) => {
+            const userPool = this.getUserPool();
+            const userData = {
+                Username: username,
+                Pool: userPool,
+            };
+            const cognitoUser = new AmazonCognitoIdentity.CognitoUser(userData);
+
+            cognitoUser.forgotPassword({
+                onSuccess: function (data) {
+                    // successfully initiated reset procedure of user
+                    resolve(data);
+                },
+                onFailure: function (err) {
+                    reject(err);
+                },
+                //Optional automatic callback
+                inputVerificationCode: function (data) {
+                    // This is usually redundant if we resolve on success, 
+                    // since we'll redirect to a new page for code entry.
+                    resolve({ status: 'CODE_SENT', destination: data });
+                }
+            });
+        });
+    },
+
+    confirmPassword(username, verificationCode, newPassword) {
+        return new Promise((resolve, reject) => {
+            const userPool = this.getUserPool();
+            const userData = {
+                Username: username,
+                Pool: userPool,
+            };
+            const cognitoUser = new AmazonCognitoIdentity.CognitoUser(userData);
+
+            cognitoUser.confirmPassword(verificationCode, newPassword, {
+                onSuccess: function () {
+                    resolve();
+                },
+                onFailure: function (err) {
+                    reject(err);
+                }
+            });
+        });
     }
 };
