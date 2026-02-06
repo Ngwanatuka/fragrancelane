@@ -41,6 +41,33 @@ const logout = () => {
     window.location.href = '/login.html';
 };
 
+// Guest Cart Helpers
+const getGuestCart = () => {
+    try {
+        return JSON.parse(localStorage.getItem('guestCart')) || [];
+    } catch {
+        return [];
+    }
+};
+
+const addToGuestCart = (product, quantity) => {
+    let cart = getGuestCart();
+    const existingItem = cart.find(item => item.product.id === product.id);
+
+    if (existingItem) {
+        existingItem.quantity += quantity;
+    } else {
+        cart.push({
+            product: product,
+            quantity: quantity
+        });
+    }
+
+    localStorage.setItem('guestCart', JSON.stringify(cart));
+    updateCartBadge();
+    showToast('Added to bag', 'success');
+};
+
 // Toast notification system
 const showToast = (message, type = 'success') => {
     // Fallback to alert if Bootstrap is not loaded
@@ -94,11 +121,25 @@ const showToast = (message, type = 'success') => {
     }
 };
 
+const setCartBadge = (count) => {
+    const cartBadges = document.querySelectorAll('.cart-badge');
+    cartBadges.forEach(badge => {
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+    });
+};
+
 // Cart badge functions
 const updateCartBadge = async () => {
     const user = getCurrentUser();
     if (!user) {
-        setCartBadge(0);
+        const guestCart = getGuestCart();
+        const itemCount = guestCart.reduce((sum, item) => sum + item.quantity, 0);
+        setCartBadge(itemCount);
         return;
     }
 
@@ -106,6 +147,12 @@ const updateCartBadge = async () => {
         const response = await fetch(`${API_BASE_URL}/cart/${user.id}`, {
             headers: authHeader()
         });
+
+        if (response.status === 401) {
+            console.warn("Session expired. Logging out.");
+            logout();
+            return;
+        }
 
         if (response.ok) {
             const cart = await response.json();
@@ -120,30 +167,28 @@ const updateCartBadge = async () => {
     }
 };
 
-const setCartBadge = (count) => {
-    const cartBadges = document.querySelectorAll('.cart-badge');
-    cartBadges.forEach(badge => {
-        if (count > 0) {
-            badge.textContent = count;
-            badge.style.display = 'flex';
-        } else {
-            badge.style.display = 'none';
-        }
-    });
-};
-
 // Global Add to Cart Function
 function addToCart(productId, quantity = 1) {
     const user = getCurrentUser();
 
+    // Guest Mode
     if (!user) {
-        showToast("Please login to add items to cart", 'info');
-        setTimeout(() => {
-            window.location.href = 'login.html';
-        }, 1500);
+        fetch(`${API_BASE_URL}/products/${productId}`)
+            .then(res => {
+                if (!res.ok) throw new Error('Product not found');
+                return res.json();
+            })
+            .then(product => {
+                addToGuestCart(product, quantity);
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Failed to add to bag', 'error');
+            });
         return;
     }
 
+    // Logged In Mode
     fetch(`${API_BASE_URL}/cart/add`, {
         method: 'POST',
         headers: authHeader(),
@@ -154,16 +199,27 @@ function addToCart(productId, quantity = 1) {
         })
     })
         .then(res => {
+            if (res.status === 401) {
+                showToast("Session expired. Please login again.", 'warning');
+                setTimeout(() => {
+                    logout();
+                }, 1500);
+                return null;
+            }
             if (!res.ok) throw new Error('Failed to add to cart');
             return res.json();
         })
         .then(data => {
-            updateCartBadge();
-            showToast('Added to bag', 'success');
+            if (data) {
+                updateCartBadge();
+                showToast('Added to bag', 'success');
+            }
         })
         .catch(err => {
             console.error(err);
-            showToast('Failed to add to bag', 'error');
+            if (err.message !== 'Failed to fetch') {
+                showToast('Failed to add to bag', 'error');
+            }
         });
 }
 
@@ -171,7 +227,6 @@ function addToCart(productId, quantity = 1) {
 document.addEventListener('DOMContentLoaded', () => {
     updateCartBadge();
 
-    // Update Profile Link if logged in
     // Update Profile Link state
     const user = getCurrentUser();
     const profileLink = document.getElementById('profile-link');

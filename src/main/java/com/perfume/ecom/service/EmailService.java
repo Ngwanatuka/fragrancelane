@@ -70,22 +70,156 @@ public class EmailService {
     }
 
     private String buildOrderEmail(Order order) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("<h1>Thank you for your order!</h1>");
-        sb.append("<p>Your order ID is: <strong>").append(order.getId()).append("</strong></p>");
-        sb.append("<p>Total Amount: $").append(order.getTotalAmount()).append("</p>");
-        sb.append("<h2>Items:</h2><ul>");
+        // Simple formatter for currency
+        java.text.NumberFormat currencyFormatter = java.text.NumberFormat
+                .getCurrencyInstance(new java.util.Locale("en", "ZA"));
+        String totalAmount = currencyFormatter.format(order.getTotalAmount());
+        String orderDate = order.getCreatedDate() != null
+                ? order.getCreatedDate().format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm"))
+                : "N/A";
 
-        order.getItems().forEach(item -> {
-            sb.append("<li>")
-                    .append(item.getProduct().getName())
-                    .append(" x ").append(item.getQuantity())
-                    .append(" - $").append(item.getPriceAtPurchase())
-                    .append("</li>");
-        });
+        StringBuilder itemsHtml = new StringBuilder();
+        for (var item : order.getItems()) {
+            String price = currencyFormatter.format(item.getPriceAtPurchase());
+            itemsHtml.append("""
+                        <tr>
+                            <td style="padding: 12px; border-bottom: 1px solid #eee;">%s</td>
+                            <td style="padding: 12px; border-bottom: 1px solid #eee;">%d</td>
+                            <td style="padding: 12px; border-bottom: 1px solid #eee;">%s</td>
+                        </tr>
+                    """.formatted(item.getProduct().getName(), item.getQuantity(), price));
+        }
 
-        sb.append("</ul>");
-        sb.append("<p>We will notify you when your order ships.</p>");
-        return sb.toString();
+        return """
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <style>
+                            body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.6; }
+                            .container { max-width: 600px; margin: 0 auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+                            .header { background-color: #f8f8f8; padding: 20px; text-align: center; border-bottom: 1px solid #ddd; }
+                            .header h1 { margin: 0; color: #333; font-size: 24px; letter-spacing: 1px; }
+                            .content { padding: 30px; }
+                            .receipt-details { margin-bottom: 20px; background: #fafafa; padding: 15px; border-radius: 5px; }
+                            .receipt-details p { margin: 5px 0; font-size: 14px; }
+                            table { width: 100%%; border-collapse: collapse; margin-top: 20px; }
+                            th { text-align: left; padding: 12px; background-color: #f4f4f4; font-size: 14px; font-weight: 600; }
+                            .total { margin-top: 20px; text-align: right; font-size: 18px; font-weight: bold; border-top: 2px solid #333; padding-top: 15px; }
+                            .footer { background-color: #f8f8f8; padding: 20px; text-align: center; font-size: 12px; color: #888; border-top: 1px solid #ddd; }
+                            .btn { display: inline-block; padding: 10px 20px; background-color: #333; color: #fff; text-decoration: none; border-radius: 5px; margin-top: 20px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="container">
+                            <div class="header">
+                                <h1>FRAGRANCE LANE</h1>
+                                <span style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 2px;">Digital Receipt</span>
+                            </div>
+
+                            <div class="content">
+                                <p>Dear Customer,</p>
+                                <p>Thank you for your purchase. Here is your digital receipt.</p>
+
+                                <div class="receipt-details">
+                                    <p><strong>Order ID:</strong> #%s</p>
+                                    <p><strong>Date:</strong> %s</p>
+                                    <p><strong>Status:</strong> Paid</p>
+                                </div>
+
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Qty</th>
+                                            <th>Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        %s
+                                    </tbody>
+                                </table>
+
+                                <div class="total">
+                                    Total: %s
+                                </div>
+
+                                <p style="margin-top: 30px; font-size: 14px;">
+                                    We hope you enjoy your new scents! Delivery is expected within 5-7 business days.
+                                </p>
+                            </div>
+
+                            <div class="footer">
+                                <p>&copy; 2026 Fragrance Lane. All rights reserved.</p>
+                                <p>If you have any questions, please reply to this email.</p>
+                            </div>
+                        </div>
+                    </body>
+                    </html>
+                """
+                .formatted(order.getId(), orderDate, itemsHtml.toString(), totalAmount);
+    }
+
+    @Async
+    public void sendNewOrderAdminNotification(Order order) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setFrom(fromEmail);
+            helper.setTo(fromEmail); // Send to self (admin)
+            helper.setSubject("New Order Received - Order #" + order.getId());
+
+            StringBuilder sb = new StringBuilder();
+            sb.append("<h1>New Order Received</h1>");
+            sb.append("<p>Order ID: <strong>").append(order.getId()).append("</strong></p>");
+            sb.append("<p>Customer: ").append(order.getUser().getUsername()).append(" (")
+                    .append(order.getUser().getEmail()).append(")</p>");
+            sb.append("<p>Total Amount: R").append(order.getTotalAmount()).append("</p>");
+            sb.append("<h2>Items:</h2><ul>");
+
+            order.getItems().forEach(item -> {
+                sb.append("<li>")
+                        .append(item.getProduct().getName())
+                        .append(" x ").append(item.getQuantity())
+                        .append(" - R").append(item.getPriceAtPurchase())
+                        .append("</li>");
+            });
+            sb.append("</ul>");
+
+            helper.setText(sb.toString(), true);
+
+            mailSender.send(message);
+            System.out.println("Admin notification email sent for Order #" + order.getId());
+        } catch (MessagingException e) {
+            System.err.println("Failed to send admin notification email: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @Async
+    public void sendContactMessage(String name, String userEmail, String messageText) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setFrom(fromEmail);
+            helper.setTo(fromEmail); // Send to admin
+            helper.setReplyTo(userEmail); // Allow repaying to customer
+            helper.setSubject("Contact Us Message from " + name);
+
+            String htmlContent = "<h1>New Contact Message</h1>" +
+                    "<p><strong>Name:</strong> " + name + "</p>" +
+                    "<p><strong>Email:</strong> " + userEmail + "</p>" +
+                    "<p><strong>Message:</strong></p>" +
+                    "<p>" + messageText.replace("\n", "<br>") + "</p>";
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+            System.out.println("Contact message sent from " + userEmail);
+        } catch (MessagingException e) {
+            System.err.println("Failed to send contact message: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }

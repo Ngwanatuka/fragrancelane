@@ -163,6 +163,7 @@ public class PaymentService {
                 // Send email confirmation
                 try {
                     emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
+                    emailService.sendNewOrderAdminNotification(order);
                 } catch (Exception e) {
                     System.err.println("Failed to send email: " + e.getMessage());
                 }

@@ -44,6 +44,15 @@ public class UserController {
         return ResponseEntity.notFound().build();
     }
 
+    @PostMapping("/contact")
+    public ResponseEntity<?> sendContactMessage(@RequestBody com.perfume.ecom.payload.ContactRequest request) {
+        if (request.getName() == null || request.getEmail() == null || request.getMessage() == null) {
+            return ResponseEntity.badRequest().body("Missing required fields");
+        }
+        userService.sendContactMessage(request);
+        return ResponseEntity.ok().body("{\"message\": \"Message sent successfully\"}");
+    }
+
     @Data
     static class SyncUserRequest {
         private String email;

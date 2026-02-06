@@ -53,7 +53,8 @@ public class OrderService {
         BigDecimal total = orderItems.stream()
                 .map(item -> item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        order.setTotalAmount(total);
+        // Add flat shipping rate of R50
+        order.setTotalAmount(total.add(BigDecimal.valueOf(50)));
 
         Order savedOrder = orderRepository.save(order);
 

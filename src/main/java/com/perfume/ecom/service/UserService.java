@@ -12,7 +12,12 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserService {
 
+    private final EmailService emailService;
     private final UserRepository userRepository;
+
+    public void sendContactMessage(com.perfume.ecom.payload.ContactRequest request) {
+        emailService.sendContactMessage(request.getName(), request.getEmail(), request.getMessage());
+    }
 
     public Optional<User> findByUsername(String username) {
         return userRepository.findByUsername(username);

@@ -51,30 +51,47 @@ h6,
     /* Remove shadow if any */
 }
 
+/* Navbar Brand Container */
 .navbar-brand {
     font-weight: 700;
     font-size: 1.8rem;
     color: var(--accent-color) !important;
     letter-spacing: 1px;
     margin-right: auto;
-    /* Ensure it pushes other items */
+    position: relative;
+    /* Anchor for absolute logo */
+    height: 80px;
+    /* Fixed height for navbar alignment */
+    width: 200px;
+    /* Reserve space */
+    display: flex;
+    align-items: center;
 }
 
 .navbar-logo {
-    position: static;
-    /* Remove centering/hovering effect */
-    transform: none;
-    height: 50px;
+    position: absolute;
+    top: -20px;
+    /* Allow slight overflow top */
+    left: 0;
+    height: 150px;
+    width: auto;
+    /* Maintain aspect ratio */
     filter: none;
-    /* Remove drop shadow */
     transition: all 0.3s ease;
+    z-index: 1001;
+    /* Ensure it sits on top */
 }
 
 /* On mobile */
 @media (max-width: 768px) {
+    .navbar-brand {
+        height: 60px;
+        width: 120px;
+    }
+
     .navbar-logo {
-        height: 40px;
-        /* properties already reset above */
+        height: 100px;
+        top: -10px;
     }
 }
 
