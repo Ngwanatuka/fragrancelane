@@ -11,15 +11,19 @@
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="index.html">
-                <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" class="navbar-logo" class="me-2">
-                <span>Admin</span>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" height="40">
+                <span class="font-monospace text-uppercase fw-bold text-dark">Admin</span>
             </a>
-            <div class="d-flex align-items-center">
-                <a href="index.html" class="btn btn-outline-light btn-sm me-2">Back to Store</a>
-                <button id="logout-btn" class="btn btn-outline-light btn-sm">Logout</button>
+            <div class="d-flex align-items-center gap-2">
+                <a href="index.html" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-shop me-1"></i> Back to Store
+                </a>
+                <button id="logout-btn" class="btn btn-dark btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </button>
             </div>
         </div>
     </nav>
@@ -553,20 +557,29 @@
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><img src="${product.imageUrl || 'https://via.placeholder.com/50'}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover;"></td>
-                    <td>${product.name}</td>
-                    <td>${product.brand}</td>
-                    <td>R ${product.price.toFixed(2)}</td>
-                    <td>${product.category?.name || 'N/A'}</td>
-                    <td><span class="badge bg-${product.active ? 'success' : 'secondary'}">${product.active ? 'Active' : 'Inactive'}</span></td>
-                    <td><span class="badge bg-${product.seasonal ? 'info' : 'light text-dark'}">${product.seasonal ? 'Yes' : 'No'}</span></td>
-                    <td>${seasonBadge}</td>
-                    <td>
-                        <button class="btn btn-sm btn-${product.active ? 'warning' : 'success'}" onclick="toggleProductActive(${product.id}, ${!product.active})">${product.active ? 'Mark Inactive' : 'Mark Active'}</button>
-                        <button class="btn btn-sm btn-info" onclick="toggleProductSeasonal(${product.id}, ${!product.seasonal})">Toggle Seasonal</button>
-                        <button class="btn btn-sm btn-primary" onclick="editProductName(${product.id}, '${product.name.replace(/'/g, "\\'")}')">Edit Name</button>
-                        <button class="btn btn-sm btn-secondary" onclick="editProductPrice(${product.id}, ${product.price})">Edit Price</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">Delete</button>
+                    <td class="align-middle"><img src="${product.imageUrl || 'https://via.placeholder.com/50'}" alt="${product.name}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;"></td>
+                    <td class="align-middle fw-medium">${product.name}</td>
+                    <td class="align-middle">${product.brand}</td>
+                    <td class="align-middle">R ${product.price.toFixed(2)}</td>
+                    <td class="align-middle">${product.category?.name || 'N/A'}</td>
+                    <td class="align-middle"><span class="badge rounded-pill bg-${product.active ? 'success' : 'secondary'}">${product.active ? 'Active' : 'Inactive'}</span></td>
+                    <td class="align-middle"><span class="badge rounded-pill bg-${product.seasonal ? 'info' : 'light text-dark'}">${product.seasonal ? 'Yes' : 'No'}</span></td>
+                    <td class="align-middle">${seasonBadge}</td>
+                    <td class="align-middle text-end">
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><a class="dropdown-item" href="#" onclick="editProductName(${product.id}, '${product.name.replace(/'/g, "\\'")}')"><i class="bi bi-pencil me-2"></i>Edit Name</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="editProductPrice(${product.id}, ${product.price})"><i class="bi bi-currency-dollar me-2"></i>Edit Price</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" onclick="toggleProductSeasonal(${product.id}, ${!product.seasonal})"><i class="bi bi-calendar-event me-2"></i>Toggle Seasonal</a></li>
+                                <li><a class="dropdown-item text-${product.active ? 'warning' : 'success'}" href="#" onclick="toggleProductActive(${product.id}, ${!product.active})"><i class="bi bi-${product.active ? 'pause-circle' : 'play-circle'} me-2"></i>${product.active ? 'Mark Inactive' : 'Mark Active'}</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteProduct(${product.id})"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                            </ul>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
