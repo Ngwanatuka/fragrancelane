@@ -473,17 +473,39 @@
                 }
 
                 tr.innerHTML = `
-                    <td>#${order.id}</td>
-                    <td>${order.user ? order.user.username : 'N/A'}</td>
-                    <td>${new Date(order.createdDate).toLocaleDateString()}</td>
-                    <td>${shippingInfo}</td>
-                    <td>R ${order.totalAmount.toFixed(2)}</td>
-                    <td><span class="badge bg-${getStatusColor(order.status)}">${order.status}</span></td>
-                    <td><span class="badge bg-${paymentStatusColor}">${order.paymentStatus || 'PENDING'}</span></td>
-                    <td><small class="text-muted">${order.paymentId || 'N/A'}</small></td>
-                    <td>
-                        ${order.status === 'PENDING' ? `<button class="btn btn-primary btn-sm" onclick="updateStatus(${order.id}, 'SHIPPED')">Mark Shipped</button>` : ''}
-                        ${order.status === 'SHIPPED' ? `<button class="btn btn-success btn-sm" onclick="updateStatus(${order.id}, 'DELIVERED')">Mark Delivered</button>` : ''}
+                    <td class="align-middle fw-bold text-secondary">#${order.id}</td>
+                    <td class="align-middle">${order.user ? order.user.username : 'N/A'}</td>
+                    <td class="align-middle">${new Date(order.createdDate).toLocaleDateString()}</td>
+                    <td class="align-middle">${shippingInfo}</td>
+                    <td class="align-middle fw-bold">R ${order.totalAmount.toFixed(2)}</td>
+                    <td class="align-middle"><span class="badge rounded-pill bg-${getStatusColor(order.status)}">${order.status}</span></td>
+                    <td class="align-middle"><span class="badge rounded-pill bg-${paymentStatusColor}">${order.paymentStatus || 'PENDING'}</span></td>
+                    <td class="align-middle"><small class="text-muted font-monospace">${order.paymentId ? order.paymentId.substring(0, 10) + '...' : 'N/A'}</small></td>
+                    <td class="align-middle text-end">
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                <li><h6 class="dropdown-header text-uppercase small ls-1">Update Status</h6></li>
+                                <li>
+                                    <a class="dropdown-item ${order.status === 'PENDING' ? '' : 'disabled'}" href="#" onclick="updateStatus(${order.id}, 'SHIPPED')">
+                                        <i class="bi bi-truck me-2"></i>Mark Shipped
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item ${order.status === 'SHIPPED' ? '' : 'disabled'}" href="#" onclick="updateStatus(${order.id}, 'DELIVERED')">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>Mark Delivered
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="#" onclick="if(confirm('Cancel this order?')) updateStatus(${order.id}, 'CANCELLED')">
+                                        <i class="bi bi-x-circle me-2"></i>Cancel Order
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
