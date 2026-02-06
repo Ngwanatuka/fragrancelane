@@ -21,6 +21,7 @@ public class ProductController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String categoryName,
             @RequestParam(required = false, defaultValue = "false") boolean seasonal,
+            @RequestParam(required = false, defaultValue = "false") boolean includeInactive,
             Pageable pageable) {
         if (search != null && !search.isEmpty()) {
             return ResponseEntity.ok(productService.searchProducts(search, pageable));
@@ -33,6 +34,9 @@ public class ProductController {
         }
         if (seasonal) {
             return ResponseEntity.ok(productService.getSeasonalProducts(pageable));
+        }
+        if (includeInactive) {
+            return ResponseEntity.ok(productService.getAllProductsAllStates(pageable));
         }
         return ResponseEntity.ok(productService.getAllProducts(pageable));
     }

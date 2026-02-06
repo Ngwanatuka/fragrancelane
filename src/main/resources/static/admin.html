@@ -550,7 +550,7 @@
         // --- Manage Products Tab Logic ---
         async function loadProducts() {
             try {
-                const res = await fetch(`${API_BASE_URL}/products?size=100`);
+                const res = await fetch(`${API_BASE_URL}/products?size=100&includeInactive=true`);
                 if (res.ok) {
                     const data = await res.json();
                     renderProducts(data.content);

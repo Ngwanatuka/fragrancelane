@@ -19,6 +19,10 @@ public class ProductService {
         return productRepository.findByActiveTrue(pageable);
     }
 
+    public Page<Product> getAllProductsAllStates(Pageable pageable) {
+        return productRepository.findAll(pageable);
+    }
+
     public Page<Product> getSeasonalProducts(Pageable pageable) {
         return productRepository.findBySeasonalTrueAndActiveTrue(pageable);
     }
