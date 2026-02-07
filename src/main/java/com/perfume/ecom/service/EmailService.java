@@ -73,13 +73,15 @@ public class EmailService {
         // Simple formatter for currency
         java.text.NumberFormat currencyFormatter = java.text.NumberFormat
                 .getCurrencyInstance(new java.util.Locale("en", "ZA"));
-        String totalAmount = currencyFormatter.format(order.getTotalAmount());
-        String orderDate = order.getCreatedDate() != null
-                ? order.getCreatedDate().format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm"))
-                : "N/A";
 
+        java.math.BigDecimal subtotal = java.math.BigDecimal.ZERO;
         StringBuilder itemsHtml = new StringBuilder();
+
         for (var item : order.getItems()) {
+            java.math.BigDecimal itemTotal = item.getPriceAtPurchase()
+                    .multiply(java.math.BigDecimal.valueOf(item.getQuantity()));
+            subtotal = subtotal.add(itemTotal);
+
             String price = currencyFormatter.format(item.getPriceAtPurchase());
             itemsHtml.append("""
                         <tr>
@@ -89,6 +91,17 @@ public class EmailService {
                         </tr>
                     """.formatted(item.getProduct().getName(), item.getQuantity(), price));
         }
+
+        java.math.BigDecimal deliveryFee = order.getTotalAmount().subtract(subtotal);
+
+        // Format amounts
+        String subtotalStr = currencyFormatter.format(subtotal);
+        String deliveryFeeStr = currencyFormatter.format(deliveryFee);
+        String totalAmountStr = currencyFormatter.format(order.getTotalAmount());
+
+        String orderDate = order.getCreatedDate() != null
+                ? order.getCreatedDate().format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm"))
+                : "N/A";
 
         return """
                     <!DOCTYPE html>
@@ -104,9 +117,9 @@ public class EmailService {
                             .receipt-details p { margin: 5px 0; font-size: 14px; }
                             table { width: 100%%; border-collapse: collapse; margin-top: 20px; }
                             th { text-align: left; padding: 12px; background-color: #f4f4f4; font-size: 14px; font-weight: 600; }
-                            .total { margin-top: 20px; text-align: right; font-size: 18px; font-weight: bold; border-top: 2px solid #333; padding-top: 15px; }
+                            .totals-row td { padding: 8px 12px; text-align: right; font-size: 14px; }
+                            .total { margin-top: 10px; text-align: right; font-size: 18px; font-weight: bold; border-top: 2px solid #333; padding-top: 15px; }
                             .footer { background-color: #f8f8f8; padding: 20px; text-align: center; font-size: 12px; color: #888; border-top: 1px solid #ddd; }
-                            .btn { display: inline-block; padding: 10px 20px; background-color: #333; color: #fff; text-decoration: none; border-radius: 5px; margin-top: 20px; }
                         </style>
                     </head>
                     <body>
@@ -137,6 +150,16 @@ public class EmailService {
                                     <tbody>
                                         %s
                                     </tbody>
+                                    <tfoot>
+                                        <tr class="totals-row">
+                                            <td colspan="2" style="border-top: 2px solid #333; font-weight: bold;">Subtotal:</td>
+                                            <td style="border-top: 2px solid #333;">%s</td>
+                                        </tr>
+                                        <tr class="totals-row">
+                                            <td colspan="2">Delivery Fee:</td>
+                                            <td>%s</td>
+                                        </tr>
+                                    </tfoot>
                                 </table>
 
                                 <div class="total">
@@ -156,7 +179,7 @@ public class EmailService {
                     </body>
                     </html>
                 """
-                .formatted(order.getId(), orderDate, itemsHtml.toString(), totalAmount);
+                .formatted(order.getId(), orderDate, itemsHtml.toString(), subtotalStr, deliveryFeeStr, totalAmountStr);
     }
 
     @Async
