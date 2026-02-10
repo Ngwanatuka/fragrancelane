@@ -117,6 +117,11 @@
                         <div class="d-flex justify-content-end">
                             <strong>Total: R ${total}</strong>
                         </div>
+                        ${order.status === 'PENDING' ? `
+                        <div class="d-flex justify-content-end mt-2">
+                            <button class="btn btn-primary btn-sm" onclick="payNow(${order.id})">Pay Now</button>
+                        </div>
+                        ` : ''}
                     </div>
                 `;
                 container.appendChild(div);
@@ -130,6 +135,34 @@
                 case 'DELIVERED': return 'success';
                 case 'CANCELLED': return 'danger';
                 default: return 'secondary';
+            }
+        }
+
+        async function payNow(orderId) {
+            try {
+                const res = await fetch(`${API_BASE_URL}/payment/initiate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...authHeader()
+                    },
+                    body: JSON.stringify({ orderId: orderId })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.redirectUrl) {
+                        window.location.href = data.redirectUrl;
+                    } else {
+                        alert('Payment initiation failed: No redirect URL');
+                    }
+                } else {
+                    const err = await res.json();
+                    alert('Payment initiation failed: ' + (err.error || 'Unknown error'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error initiating payment');
             }
         }
 
