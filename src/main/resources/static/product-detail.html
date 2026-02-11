@@ -402,6 +402,55 @@
             }
         }
 
+        // Review Submission Logic
+        document.getElementById('review-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = getCurrentUser();
+
+            if (!user) {
+                alert("Please login to submit a review.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const rating = parseInt(document.getElementById('review-rating').value);
+            const comment = document.getElementById('review-comment').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            // Disable button
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Submitting...";
+
+            fetch(`${API_BASE_URL}/reviews?userId=${user.id}&productId=${productId}`, {
+                method: 'POST',
+                headers: authHeader(),
+                body: JSON.stringify({
+                    rating: rating,
+                    comment: comment
+                })
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to submit review');
+                    return res.json();
+                })
+                .then(newReview => {
+                    // Alert success
+                    alert('Review submitted successfully!');
+
+                    // Reset form
+                    document.getElementById('review-form').reset();
+
+                    // Reload page to show new review (or append dynamically)
+                    window.location.reload();
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error submitting review: ' + err.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "Submit Review";
+                });
+        });
+
         // Local addToCart function removed; dynamically called from app.js or inline onclick.
     </script>
 </body>
