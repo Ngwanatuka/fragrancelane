@@ -55,6 +55,9 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << 'EOF'
     echo "Stopping existing containers..."
     sudo docker compose down || sudo docker-compose down || true
     
+    # Force remove known containers to prevent conflicts
+    sudo docker rm -f perfume_db perfume_app || true
+    
     # Start new containers
     echo "Starting application..."
     sudo docker compose up -d --build

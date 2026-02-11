@@ -22,6 +22,8 @@ public class Order {
     private User user;
 
     private BigDecimal totalAmount;
+    private BigDecimal discountAmount;
+    private String promoCode;
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;

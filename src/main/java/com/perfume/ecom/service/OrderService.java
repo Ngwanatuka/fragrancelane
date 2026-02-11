@@ -53,8 +53,36 @@ public class OrderService {
         BigDecimal total = orderItems.stream()
                 .map(item -> item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        // Add flat shipping rate of R50
-        order.setTotalAmount(total.add(BigDecimal.valueOf(50)));
+
+        // Valentine's Day Promotion (LOVE14)
+        BigDecimal discount = BigDecimal.ZERO;
+        String promoCode = request != null ? request.getPromoCode() : null;
+
+        if (promoCode != null && "LOVE14".equalsIgnoreCase(promoCode)) {
+            // Hardcoded date check: before Feb 15, 2026 (72h from now roughly)
+            LocalDateTime expiryDate = LocalDateTime.of(2026, 2, 15, 0, 0);
+            if (LocalDateTime.now().isBefore(expiryDate)) {
+                discount = total.multiply(BigDecimal.valueOf(0.14));
+                order.setPromoCode("LOVE14");
+                order.setDiscountAmount(discount);
+                total = total.subtract(discount);
+            }
+        }
+
+        // Shipping Logic
+        BigDecimal shippingCost = BigDecimal.valueOf(50); // Default
+        String city = request != null ? request.getCity() : "";
+        String state = request != null ? request.getState() : "";
+        String address = request != null ? request.getShippingAddress() : "";
+
+        // Check for Johannesburg in address fields (case-insensitive)
+        if ((city != null && city.toLowerCase().contains("johannesburg")) ||
+                (state != null && state.toLowerCase().contains("johannesburg")) ||
+                (address != null && address.toLowerCase().contains("johannesburg"))) {
+            shippingCost = BigDecimal.ZERO;
+        }
+
+        order.setTotalAmount(total.add(shippingCost));
 
         Order savedOrder = orderRepository.save(order);
 

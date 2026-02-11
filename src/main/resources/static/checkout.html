@@ -60,6 +60,15 @@
                         <div class="spinner-border" role="status"></div>
                     </div>
                 </div>
+
+                <div class="mt-4">
+                    <label for="promoCode" class="form-label">Promo Code</label>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" id="promoCode" placeholder="Enter promo code">
+                        <button class="btn btn-outline-secondary" type="button" id="applyPromoBtn">Apply</button>
+                    </div>
+                    <div id="promoMessage" class="form-text"></div>
+                </div>
             </div>
 
             <!-- Order Total -->
@@ -71,6 +80,11 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span>Subtotal:</span>
                             <span>R <span id="subtotal">0.00</span></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-success" id="discountRow"
+                            style="display: none !important;">
+                            <span>Discount:</span>
+                            <span>-R <span id="discountAmount">0.00</span></span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span>Shipping:</span>
@@ -162,6 +176,78 @@
             }
         });
 
+        let currentPromoCode = null;
+        let discount = 0;
+
+        document.getElementById('applyPromoBtn').addEventListener('click', () => {
+            const code = document.getElementById('promoCode').value.trim();
+            const msg = document.getElementById('promoMessage');
+            const discountRow = document.getElementById('discountRow');
+            const discountSpan = document.getElementById('discountAmount');
+
+            if (code.toUpperCase() === 'LOVE14') {
+                // Check date (optional on client, strictly enforced on server)
+                const now = new Date();
+                const expiry = new Date('2026-02-15T00:00:00');
+                if (now < expiry) {
+                    currentPromoCode = 'LOVE14';
+                    // Calculate 14% of subtotal
+                    // We need to re-calculate based on cart items subtotal available in scope? 
+                    // Let's grab it from the DOM for simplicity or store it globally.
+                    // Updating global state approach:
+                    const subtotal = parseFloat(document.getElementById('subtotal').innerText);
+                    discount = subtotal * 0.14;
+
+                    discountRow.style.removeProperty('display');
+                    discountSpan.innerText = discount.toFixed(2);
+                    msg.className = 'form-text text-success';
+                    msg.innerText = 'Promo code applied: 14% off!';
+                    updateTotal();
+                } else {
+                    msg.className = 'form-text text-danger';
+                    msg.innerText = 'This promo code has expired.';
+                    currentPromoCode = null;
+                    discount = 0;
+                    discountRow.style.setProperty('display', 'none', 'important');
+                    updateTotal();
+                }
+            } else {
+                msg.className = 'form-text text-danger';
+                msg.innerText = 'Invalid promo code.';
+                currentPromoCode = null;
+                discount = 0;
+                discountRow.style.setProperty('display', 'none', 'important');
+                updateTotal();
+            }
+        });
+
+        // Update shipping based on input
+        const addressInputs = ['state', 'city', 'address'];
+        // Note: 'state' ID in HTML is for City/State input. 'address' is Address.
+
+        function checkFreeShipping() {
+            const stateVal = document.getElementById('state').value.toLowerCase();
+            const addressVal = document.getElementById('address').value.toLowerCase();
+
+            let shipping = 50;
+            if (stateVal.includes('johannesburg') || addressVal.includes('johannesburg')) {
+                shipping = 0;
+            }
+
+            document.getElementById('shipping').innerText = shipping.toFixed(2);
+            updateTotal();
+        }
+
+        document.getElementById('state').addEventListener('input', checkFreeShipping);
+        document.getElementById('address').addEventListener('input', checkFreeShipping);
+
+        function updateTotal() {
+            const subtotal = parseFloat(document.getElementById('subtotal').innerText);
+            const shipping = parseFloat(document.getElementById('shipping').innerText);
+            const total = subtotal - discount + shipping;
+            document.getElementById('total').innerText = total.toFixed(2);
+        }
+
         // Yoco Hosted Payment Handler
         document.getElementById('pay-button').addEventListener('click', async () => {
             const user = getCurrentUser();
@@ -201,7 +287,8 @@
                 country: country,
                 city: state,
                 state: state,
-                zipCode: zip
+                zipCode: zip,
+                promoCode: currentPromoCode
             };
 
             const payButton = document.getElementById('pay-button');

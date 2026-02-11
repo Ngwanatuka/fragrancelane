@@ -1,6 +1,7 @@
 package com.perfume.ecom.controller;
 
 import com.perfume.ecom.entity.Product;
+import com.perfume.ecom.repository.CategoryRepository;
 import com.perfume.ecom.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class ProductController {
 
     private final ProductService productService;
+    private final CategoryRepository categoryRepository;
 
     @GetMapping
     public ResponseEntity<Page<Product>> getAllProducts(@RequestParam(required = false) String search,
@@ -89,7 +91,24 @@ public class ProductController {
                     }
                     // Handle category update if needed - this assumes category object or ID is
                     // passed
-                    // For simplicity, skipping deep object update unless needed, usually ID is sent
+                    if (updates.containsKey("category")) {
+                        Object categoryObj = updates.get("category");
+                        if (categoryObj instanceof java.util.Map) {
+                            java.util.Map<?, ?> catMap = (java.util.Map<?, ?>) categoryObj;
+                            if (catMap.containsKey("id")) {
+                                Object idObj = catMap.get("id");
+                                if (idObj instanceof Number) {
+                                    Long catId = ((Number) idObj).longValue();
+                                    categoryRepository.findById(catId)
+                                            .ifPresent(existingProduct::setCategory);
+                                }
+                            }
+                        } else if (categoryObj instanceof Number) {
+                            Long catId = ((Number) categoryObj).longValue();
+                            categoryRepository.findById(catId)
+                                    .ifPresent(existingProduct::setCategory);
+                        }
+                    }
 
                     if (updates.containsKey("stockQuantity")) {
                         existingProduct.setStockQuantity((Integer) updates.get("stockQuantity"));
