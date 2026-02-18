@@ -292,6 +292,247 @@
         </div>
     </div>
 
+    <!-- Edit Product Modal -->
+    <div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Product Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-product-form">
+                        <input type="hidden" id="editProductId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Product Name</label>
+                                <input type="text" id="editName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Brand</label>
+                                <input type="text" id="editBrand" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Price (R)</label>
+                                <input type="number" id="editPrice" class="form-control" step="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stock Quantity</label>
+                                <input type="number" id="editStockQuantity" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Scent Notes (JSON)</label>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Top</small>
+                                    <input type="text" id="editScentTop" class="form-control"
+                                        placeholder="Comma separated">
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Heart</small>
+                                    <input type="text" id="editScentHeart" class="form-control"
+                                        placeholder="Comma separated">
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Base</small>
+                                    <input type="text" id="editScentBase" class="form-control"
+                                        placeholder="Comma separated">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea id="editDescription" class="form-control" rows="4" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Image URL</label>
+                            <input type="text" id="editImageUrl" class="form-control">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Season</label>
+                                <select id="editSeason" class="form-select">
+                                    <option value="">Select a season</option>
+                                    <option value="SPRING">Spring</option>
+                                    <option value="SUMMER">Summer</option>
+                                    <option value="FALL">Fall</option>
+                                    <option value="WINTER">Winter</option>
+                                    <option value="ALL_SEASONS">All Seasons</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" class="form-check-input" id="editSeasonal">
+                                    <label class="form-check-label" for="editSeasonal">Is Seasonal?</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="editActive">
+                                    <label class="form-check-label" for="editActive">Is Active?</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitProductEdit()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Product Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-product-form">
+                        <input type="hidden" id="editProductId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Product Name</label>
+                                <input type="text" id="editName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Brand</label>
+                                <input type="text" id="editBrand" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Price (R)</label>
+                                <input type="number" id="editPrice" class="form-control" step="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stock Quantity</label>
+                                <input type="number" id="editStockQuantity" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Scent Notes (JSON)</label>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Top</small>
+                                    <input type="text" id="editScentTop" class="form-control"
+                                        placeholder="Comma separated">
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Heart</small>
+                                    <input type="text" id="editScentHeart" class="form-control"
+                                        placeholder="Comma separated">
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">Base</small>
+                                    <input type="text" id="editScentBase" class="form-control"
+                                        placeholder="Comma separated">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea id="editDescription" class="form-control" rows="4" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Main Accords</label>
+                            <input type="text" id="editMainAccords" class="form-control"
+                                placeholder="e.g., Sweet, Warm Spicy">
+                            <small class="text-muted">Separate with commas</small>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Longevity</label>
+                                <select id="editLongevity" class="form-select">
+                                    <option value="">Select longevity</option>
+                                    <option value="2-4 hours">2-4 hours (Weak)</option>
+                                    <option value="4-6 hours">4-6 hours (Moderate)</option>
+                                    <option value="6-8 hours">6-8 hours (Long-lasting)</option>
+                                    <option value="8-12 hours">8-12 hours (Very Long-lasting)</option>
+                                    <option value="12+ hours">12+ hours (Eternal)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Sillage</label>
+                                <select id="editSillage" class="form-select">
+                                    <option value="">Select sillage</option>
+                                    <option value="Intimate">Intimate (Close to skin)</option>
+                                    <option value="Moderate">Moderate (Arm's length)</option>
+                                    <option value="Strong">Strong (Room-filling)</option>
+                                    <option value="Enormous">Enormous (Beast mode)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Best Occasions</label>
+                            <input type="text" id="editBestOccasions" class="form-control"
+                                placeholder="e.g., Date Night, Office">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Why You'll Love It</label>
+                            <textarea id="editWhyYouLoveIt" class="form-control" rows="4"
+                                placeholder="Bullet points or short text"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tags</label>
+                            <input type="text" id="editTags" class="form-control"
+                                placeholder="e.g., Summer, Citrus, Gift">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Image URL</label>
+                            <input type="text" id="editImageUrl" class="form-control">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Season</label>
+                                <select id="editSeason" class="form-select">
+                                    <option value="">Select a season</option>
+                                    <option value="SPRING">Spring</option>
+                                    <option value="SUMMER">Summer</option>
+                                    <option value="FALL">Fall</option>
+                                    <option value="WINTER">Winter</option>
+                                    <option value="ALL_SEASONS">All Seasons</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" class="form-check-input" id="editSeasonal">
+                                    <label class="form-check-label" for="editSeasonal">Is Seasonal?</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="editActive">
+                                    <label class="form-check-label" for="editActive">Is Active?</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitProductEdit()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/app.js"></script>
     <script>
@@ -618,8 +859,10 @@
                                 Actions
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow">
-                                <li><a class="dropdown-item" href="#" onclick="editProductName(${product.id}, '${product.name.replace(/'/g, "\\'")}')"><i class="bi bi-pencil me-2"></i>Edit Name</a></li>
-                                <li><a class="dropdown-item" href="#" onclick="editProductPrice(${product.id}, ${product.price})"><i class="bi bi-currency-dollar me-2"></i>Edit Price</a></li>
+                                <li><a class="dropdown-item fw-bold" href="#" onclick="openEditProductModal(${product.id})"><i class="bi bi-pencil-square me-2"></i>Full Edit</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" onclick="editProductName(${product.id}, '${product.name.replace(/'/g, "\\'")}')"><i class="bi bi-pencil me-2"></i>Quick Edit Name</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="editProductPrice(${product.id}, ${product.price})"><i class="bi bi-currency-dollar me-2"></i>Quick Edit Price</a></li>
                                 <li><a class="dropdown-item" href="#" onclick="openEditCategoryModal(${product.id}, ${product.category ? product.category.id : 'null'})"><i class="bi bi-tags me-2"></i>Edit Category</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="#" onclick="toggleProductSeasonal(${product.id}, ${!product.seasonal})"><i class="bi bi-calendar-event me-2"></i>Toggle Seasonal</a></li>
@@ -814,6 +1057,104 @@
             } catch (err) {
                 console.error(err);
                 alert('Error updating product category');
+            }
+        };
+
+        // --- Full Edit Product Logic ---
+        window.openEditProductModal = async (productId) => {
+            try {
+                const res = await fetch(`${API_BASE_URL}/products/${productId}`);
+                if (!res.ok) throw new Error('Failed to fetch product');
+                const product = await res.json();
+
+                document.getElementById('editProductId').value = product.id;
+                document.getElementById('editName').value = product.name;
+                document.getElementById('editBrand').value = product.brand;
+                document.getElementById('editPrice').value = product.price;
+                document.getElementById('editStockQuantity').value = product.stockQuantity || 0;
+                document.getElementById('editDescription').value = product.description;
+                document.getElementById('editMainAccords').value = product.mainAccords || '';
+                document.getElementById('editLongevity').value = product.longevity || '';
+                document.getElementById('editSillage').value = product.sillage || '';
+                document.getElementById('editBestOccasions').value = product.bestOccasions || '';
+                document.getElementById('editWhyYouLoveIt').value = product.whyYouLoveIt || '';
+                document.getElementById('editTags').value = product.tags || '';
+                document.getElementById('editImageUrl').value = product.imageUrl;
+                document.getElementById('editSeason').value = product.season || '';
+                document.getElementById('editSeasonal').checked = product.seasonal;
+                document.getElementById('editActive').checked = product.active;
+
+                // Parse Scent Notes
+                let notes = {};
+                try {
+                    notes = JSON.parse(product.scentNotes || '{}');
+                } catch (e) {
+                    console.warn('Error parsing scent notes', e);
+                }
+
+                document.getElementById('editScentTop').value = notes.top ? notes.top.join(', ') : '';
+                document.getElementById('editScentHeart').value = notes.heart ? notes.heart.join(', ') : '';
+                document.getElementById('editScentBase').value = notes.base ? notes.base.join(', ') : '';
+
+                const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
+                modal.show();
+
+            } catch (err) {
+                console.error(err);
+                alert('Error loading product details');
+            }
+        };
+
+        window.submitProductEdit = async () => {
+            const productId = document.getElementById('editProductId').value;
+
+            // Reconstruct Scent Notes JSON
+            const top = document.getElementById('editScentTop').value.split(',').map(s => s.trim()).filter(s => s);
+            const heart = document.getElementById('editScentHeart').value.split(',').map(s => s.trim()).filter(s => s);
+            const base = document.getElementById('editScentBase').value.split(',').map(s => s.trim()).filter(s => s);
+
+            const scentNotes = JSON.stringify({ top, heart, base });
+
+            const updates = {
+                name: document.getElementById('editName').value,
+                brand: document.getElementById('editBrand').value,
+                price: parseFloat(document.getElementById('editPrice').value),
+                stockQuantity: parseInt(document.getElementById('editStockQuantity').value),
+                description: document.getElementById('editDescription').value,
+                mainAccords: document.getElementById('editMainAccords').value || null,
+                longevity: document.getElementById('editLongevity').value || null,
+                sillage: document.getElementById('editSillage').value || null,
+                bestOccasions: document.getElementById('editBestOccasions').value || null,
+                whyYouLoveIt: document.getElementById('editWhyYouLoveIt').value || null,
+                tags: document.getElementById('editTags').value || null,
+                imageUrl: document.getElementById('editImageUrl').value,
+                season: document.getElementById('editSeason').value || null,
+                seasonal: document.getElementById('editSeasonal').checked,
+                active: document.getElementById('editActive').checked,
+                scentNotes: scentNotes
+            };
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/products/${productId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...authHeader()
+                    },
+                    body: JSON.stringify(updates)
+                });
+
+                if (res.ok) {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('editProductModal'));
+                    modal.hide();
+                    loadProducts();
+                    showToast('Product updated successfully', 'success');
+                } else {
+                    alert('Failed to update product');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error updating product');
             }
         };
 
