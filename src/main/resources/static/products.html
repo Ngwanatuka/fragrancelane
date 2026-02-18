@@ -98,14 +98,44 @@
         <script src="js/app.js"></script>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
-                loadProducts();
+                const urlParams = new URLSearchParams(window.location.search);
+                const seasonalParam = urlParams.get('seasonal');
+                const categoryParam = urlParams.get('category'); // If we ever link with category
+
+                const titleElement = document.querySelector('.col-md-9 h2');
+
+                let specificSeason = null;
+
+                if (seasonalParam) {
+                    if (seasonalParam.toLowerCase() === 'autumn') {
+                        titleElement.textContent = 'The Autumn & Winter Collection';
+                        specificSeason = 'autumn';
+                    } else if (seasonalParam.toLowerCase() === 'summer') {
+                        titleElement.textContent = 'The Endless Summer Collection';
+                        specificSeason = 'summer';
+                    } else if (seasonalParam.toLowerCase() === 'winter') {
+                        titleElement.textContent = 'The Winter Solstice Collection';
+                        specificSeason = 'winter';
+                    } else {
+                        titleElement.textContent = 'Seasonal Collection';
+                    }
+                    // Ensure checkbox matches
+                    document.getElementById('seasonalOnly').checked = true;
+                } else {
+                    // Default or if accessed directly
+                    titleElement.textContent = 'All Collections';
+                }
+
+                loadProducts(categoryParam || '', true, specificSeason);
             });
 
-            function loadProducts(categoryName = '', seasonalOnly = true) {
+            function loadProducts(categoryName = '', seasonalOnly = true, season = null) {
                 let url = API_BASE_URL + '/products';
                 const params = new URLSearchParams();
 
-                if (seasonalOnly) {
+                if (season) {
+                    params.append('season', season);
+                } else if (seasonalOnly) {
                     params.append('seasonal', 'true');
                 }
 

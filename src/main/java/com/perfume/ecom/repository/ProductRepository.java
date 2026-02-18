@@ -34,4 +34,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
         Page<Product> findByCategoryNameIgnoreCaseAndSeasonalTrueAndActiveTrue(String categoryName, Pageable pageable);
 
         Page<Product> findByCategoryNameIgnoreCaseAndActiveTrue(String categoryName, Pageable pageable);
+
+        Page<Product> findBySeasonAndActiveTrue(com.perfume.ecom.entity.Season season, Pageable pageable);
+
+        Page<Product> findBySeasonInAndActiveTrue(List<com.perfume.ecom.entity.Season> seasons, Pageable pageable);
 }

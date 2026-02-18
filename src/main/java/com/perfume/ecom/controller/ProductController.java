@@ -22,11 +22,15 @@ public class ProductController {
     public ResponseEntity<Page<Product>> getAllProducts(@RequestParam(required = false) String search,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String categoryName,
+            @RequestParam(required = false) String season,
             @RequestParam(required = false, defaultValue = "false") boolean seasonal,
             @RequestParam(required = false, defaultValue = "false") boolean includeInactive,
             Pageable pageable) {
         if (search != null && !search.isEmpty()) {
             return ResponseEntity.ok(productService.searchProducts(search, pageable));
+        }
+        if (season != null && !season.isEmpty()) {
+            return ResponseEntity.ok(productService.getProductsBySeason(season, pageable));
         }
         if (seasonal && categoryName != null && !categoryName.isEmpty()) {
             return ResponseEntity.ok(productService.getSeasonalProductsByCategory(categoryName, pageable));
@@ -112,6 +116,54 @@ public class ProductController {
 
                     if (updates.containsKey("stockQuantity")) {
                         existingProduct.setStockQuantity((Integer) updates.get("stockQuantity"));
+                    }
+
+                    if (updates.containsKey("season")) {
+                        String seasonStr = (String) updates.get("season");
+                        if (seasonStr != null && !seasonStr.isEmpty()) {
+                            try {
+                                existingProduct.setSeason(com.perfume.ecom.entity.Season.valueOf(seasonStr));
+                            } catch (IllegalArgumentException e) {
+                                // Ignore invalid value or handle error
+                            }
+                        } else {
+                            existingProduct.setSeason(null);
+                        }
+                    }
+
+                    if (updates.containsKey("timeOfDay")) {
+                        String timeOfDayStr = (String) updates.get("timeOfDay");
+                        if (timeOfDayStr != null && !timeOfDayStr.isEmpty()) {
+                            try {
+                                existingProduct.setTimeOfDay(com.perfume.ecom.entity.TimeOfDay.valueOf(timeOfDayStr));
+                            } catch (IllegalArgumentException e) {
+                                // Ignore invalid
+                            }
+                        } else {
+                            existingProduct.setTimeOfDay(null);
+                        }
+                    }
+
+                    if (updates.containsKey("fragranceType")) {
+                        existingProduct.setFragranceType((String) updates.get("fragranceType"));
+                    }
+                    if (updates.containsKey("longevity")) {
+                        existingProduct.setLongevity((String) updates.get("longevity"));
+                    }
+                    if (updates.containsKey("sillage")) {
+                        existingProduct.setSillage((String) updates.get("sillage"));
+                    }
+                    if (updates.containsKey("mainAccords")) {
+                        existingProduct.setMainAccords((String) updates.get("mainAccords"));
+                    }
+                    if (updates.containsKey("bestOccasions")) {
+                        existingProduct.setBestOccasions((String) updates.get("bestOccasions"));
+                    }
+                    if (updates.containsKey("whyYouLoveIt")) {
+                        existingProduct.setWhyYouLoveIt((String) updates.get("whyYouLoveIt"));
+                    }
+                    if (updates.containsKey("tags")) {
+                        existingProduct.setTags((String) updates.get("tags"));
                     }
 
                     Product updated = productService.saveProduct(existingProduct);

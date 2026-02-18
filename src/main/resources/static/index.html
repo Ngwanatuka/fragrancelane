@@ -37,18 +37,32 @@
     </nav>
 
     <!-- Hero -->
-    <header class="bg-dark text-white text-center py-5 position-relative"
-        style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1950&q=80') center/cover no-repeat; height: 70vh; display: flex; align-items: center;">
-        <div class="container">
-            <h1 class="display-3 fw-bold mb-3" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">The Autumn Collection
-            </h1>
-            <p class="lead mb-4 text-light"
-                style="font-size: 1.5rem; letter-spacing: 0.5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
-                Embrace the changing seasons with our curated selection of warm and spicy fragrances.<br>
-                Free delivery in Johannesburg.
-            </p>
-            <a href="products.html" class="btn btn-warning btn-lg px-5 fw-bold text-uppercase text-white">Discover
-                Now</a>
+    <!-- Seasonal Bridge Hero -->
+    <header class="seasonal-bridge-hero position-relative w-100 overflow-hidden">
+        <div class="season-panel summer d-flex align-items-center justify-content-center">
+            <div class="season-content text-center text-white z-2">
+                <h2 class="display-4 fw-bold mb-3">The Endless Summer</h2>
+                <a href="products.html?seasonal=summer" class="btn btn-outline-light hero-btn mt-3">Shop Summer</a>
+            </div>
+            <div class="season-overlay"></div>
+        </div>
+
+        <div class="season-panel autumn d-flex align-items-center justify-content-center">
+            <div class="season-content text-center text-white z-2">
+                <h2 class="display-4 fw-bold mb-3">The Autumn Harvest</h2>
+                <a href="products.html?seasonal=autumn" class="btn btn-outline-light hero-btn mt-3">Shop Autumn</a>
+            </div>
+            <div class="season-overlay"></div>
+        </div>
+
+        <!-- Center Element -->
+        <div class="bridge-centerpiece position-absolute top-50 start-50 translate-middle text-center z-3">
+            <div class="bridge-label-container mb-2">
+                <span
+                    class="badge bg-white text-dark text-uppercase px-3 py-2 rounded-pill shadow-sm animate-pulse">Cross-Season
+                    Essential</span>
+            </div>
+            <img src="images/seasonal-bridge-bottle.png" alt="Seasonal Bridge Fragrance" class="img-fluid hero-bottle">
         </div>
     </header>
 
@@ -77,7 +91,7 @@
 
     <div class="container py-5">
         <h2 class="text-center mb-5 display-5 text-uppercase" style="letter-spacing: 2px; color: var(--accent-color);">
-            The Autumn Edit</h2>
+            Our Summer & Autumn Collection</h2>
         <div id="featured-products" class="row g-4">
             <!-- Content loaded via JS -->
             <div class="text-center">
@@ -125,8 +139,8 @@
         document.addEventListener('DOMContentLoaded', () => {
 
 
-            // Initial fetch of seasonal products (Page 0, Size 8)
-            fetchProducts(API_BASE_URL + '/products?seasonal=true', 0, 8);
+            // Initial fetch of all products sorted by seasonal (seasonal=true first)
+            fetchProducts(API_BASE_URL + '/products?sort=seasonal,desc', 0, 8);
         });
 
         function searchProducts() {
@@ -136,7 +150,7 @@
         }
 
         function filterProducts(categoryName) {
-            let url = API_BASE_URL + '/products?seasonal=true';
+            let url = API_BASE_URL + '/products?sort=seasonal,desc';
             if (categoryName) {
                 url += `&categoryName=${encodeURIComponent(categoryName)}`;
             }
@@ -144,7 +158,7 @@
         }
 
         // Global state to remember current filter/url
-        let currentUrl = API_BASE_URL + '/products?seasonal=true';
+        let currentUrl = API_BASE_URL + '/products?sort=seasonal,desc';
         let currentCategory = null;
 
         function fetchProducts(url, page = 0, size = 8, filterCategory = null) {

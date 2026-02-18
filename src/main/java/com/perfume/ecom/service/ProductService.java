@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -25,6 +26,26 @@ public class ProductService {
 
     public Page<Product> getSeasonalProducts(Pageable pageable) {
         return productRepository.findBySeasonalTrueAndActiveTrue(pageable);
+    }
+
+    public Page<Product> getProductsBySeason(String seasonName, Pageable pageable) {
+        if (seasonName == null || seasonName.isEmpty()) {
+            return Page.empty();
+        }
+        try {
+            if ("autumn".equalsIgnoreCase(seasonName)) {
+                List<com.perfume.ecom.entity.Season> seasons = List.of(
+                        com.perfume.ecom.entity.Season.FALL,
+                        com.perfume.ecom.entity.Season.WINTER);
+                return productRepository.findBySeasonInAndActiveTrue(seasons, pageable);
+            } else {
+                com.perfume.ecom.entity.Season season = com.perfume.ecom.entity.Season
+                        .valueOf(seasonName.toUpperCase());
+                return productRepository.findBySeasonAndActiveTrue(season, pageable);
+            }
+        } catch (IllegalArgumentException e) {
+            return Page.empty();
+        }
     }
 
     public Page<Product> getSeasonalProductsByCategory(String categoryName, Pageable pageable) {
