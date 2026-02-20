@@ -139,8 +139,8 @@
         document.addEventListener('DOMContentLoaded', () => {
 
 
-            // Initial fetch of all products sorted by seasonal (seasonal=true first)
-            fetchProducts(API_BASE_URL + '/products?sort=seasonal,desc', 0, 8);
+            // Initial fetch of all products sorted by seasonal (seasonal=true first), then by ID for stability
+            fetchProducts(API_BASE_URL + '/products?sort=seasonal,desc&sort=id,desc', 0, 8);
         });
 
         function searchProducts() {
