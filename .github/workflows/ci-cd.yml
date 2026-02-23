@@ -48,11 +48,19 @@ jobs:
         username: ${{ secrets.SERVER_USER }}
         key: ${{ secrets.SERVER_SSH_KEY }}
         script: |
-          # Navigate to project directory (Adjust path if necessary)
-          cd ~/perfume-ecommerce
+          # Clone repository if it doesn't exist
+          if [ ! -d "$HOME/perfume-ecommerce" ]; then
+            git clone https://github.com/${{ github.repository }}.git $HOME/perfume-ecommerce
+          fi
+          
+          # Navigate to project directory
+          cd $HOME/perfume-ecommerce
           
           # Pull latest changes
           git pull origin main
+
+          # Free up port 80 if already in use
+          sudo fuser -k 80/tcp || true
           
           # Rebuild and restart containers
           docker stop perfume_db || true
@@ -63,5 +71,11 @@ jobs:
           # Set environment variables for docker compose
           export YOCO_SECRET_KEY="${{ secrets.YOCO_SECRET_KEY }}"
           export YOCO_PUBLIC_KEY="${{ secrets.YOCO_PUBLIC_KEY }}"
+          export APP_FRONTEND_URL="${{ secrets.APP_FRONTEND_URL }}"
+          export COGNITO_USER_POOL_ID="${{ secrets.COGNITO_USER_POOL_ID }}"
+          export COGNITO_CLIENT_ID="${{ secrets.COGNITO_CLIENT_ID }}"
+          export AWS_REGION="${{ secrets.AWS_REGION }}"
+          export MAIL_USERNAME="${{ secrets.MAIL_USERNAME }}"
+          export MAIL_PASSWORD="${{ secrets.MAIL_PASSWORD }}"
           
           docker compose up -d --build
