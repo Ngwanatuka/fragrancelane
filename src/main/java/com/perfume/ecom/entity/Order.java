@@ -43,6 +43,9 @@ public class Order {
     private String zipCode;
     private String country;
 
+    @Column(name = "receipt_email_sent")
+    private Boolean receiptEmailSent;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> items;
 }

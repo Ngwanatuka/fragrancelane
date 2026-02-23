@@ -1,0 +1,1 @@
+ALTER TABLE orders ADD COLUMN receipt_email_sent BOOLEAN DEFAULT FALSE;

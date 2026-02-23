@@ -12,7 +12,7 @@ public class EmailServiceFormatTest {
 
     @Test
     public void testFormat() throws Exception {
-        EmailService es = new EmailService(null);
+        EmailService es = new EmailService(null, null);
         Order o = new Order();
         o.setId(100L);
         o.setCreatedDate(LocalDateTime.now());

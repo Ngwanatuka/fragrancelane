@@ -22,6 +22,8 @@ import java.util.LinkedHashMap;
 public class OrderManagementController {
 
     private final OrderService orderService;
+    private final com.perfume.ecom.repository.OrderRepository orderRepository;
+    private final com.perfume.ecom.service.EmailService emailService;
 
     @GetMapping
     // @PreAuthorize("hasRole('ADMIN')") // Logic disabled for demo simplicity
@@ -79,10 +81,54 @@ public class OrderManagementController {
         return ResponseEntity.ok(updatedOrder);
     }
 
-    @PostMapping("/resend-today-receipts")
-    public ResponseEntity<Map<String, Object>> resendTodayReceipts(
-            @Autowired com.perfume.ecom.service.EmailService emailService) {
-        int count = orderService.resendTodayReceipts(emailService);
-        return ResponseEntity.ok(Map.of("message", "Sent " + count + " receipts successfully"));
+    @PostMapping("/resend-failed-receipts")
+    public ResponseEntity<Map<String, Object>> resendFailedReceipts() {
+        List<Order> failedOrders = orderRepository.findAll().stream()
+                .filter(o -> "PAID".equalsIgnoreCase(o.getPaymentStatus()) ||
+                        "DELIVERED".equalsIgnoreCase(o.getStatus().name()) ||
+                        "SHIPPED".equalsIgnoreCase(o.getStatus().name()))
+                .filter(o -> o.getReceiptEmailSent() == null || !o.getReceiptEmailSent())
+                .toList();
+
+        int successCount = 0;
+        for (Order order : failedOrders) {
+            try {
+                // Eagerly initialize laziness
+                order.getItems().forEach(item -> {
+                    if (item.getProduct() != null)
+                        item.getProduct().getName();
+                });
+                if (order.getUser() != null) {
+                    order.getUser().getUsername();
+                    emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
+                    emailService.sendNewOrderAdminNotification(order);
+                    successCount++;
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to resend email for order " + order.getId() + ": " + e.getMessage());
+            }
+        }
+        return ResponseEntity.ok(Map.of("message",
+                "Successfully resent " + successCount + " failed receipts out of " + failedOrders.size()));
+    }
+
+    @PostMapping("/{orderId}/resend-receipt")
+    public ResponseEntity<Map<String, Object>> resendSingleReceipt(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+        try {
+            order.getItems().forEach(item -> {
+                if (item.getProduct() != null)
+                    item.getProduct().getName();
+            });
+            if (order.getUser() != null) {
+                order.getUser().getUsername();
+                emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
+                emailService.sendNewOrderAdminNotification(order);
+                return ResponseEntity.ok(Map.of("message", "Receipt resent successfully"));
+            }
+            return ResponseEntity.badRequest().body(Map.of("error", "Order has no user"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class EmailService {
 
     private final JavaMailSender mailSender;
+    private final com.perfume.ecom.repository.OrderRepository orderRepository;
 
     @Value("${app.frontend.url}")
     private String frontendUrl;
@@ -36,10 +37,21 @@ public class EmailService {
             helper.setText(htmlContent, true);
 
             mailSender.send(message);
+
+            // Update email sent flag
+            order.setReceiptEmailSent(true);
+            orderRepository.save(order);
         } catch (Exception e) {
-            // Log error, don't throw to avoid failing the response
+            // Log error, update email sent flag to false
             System.err.println("Failed to send email: " + e.getMessage());
             e.printStackTrace();
+
+            order.setReceiptEmailSent(false);
+            try {
+                orderRepository.save(order);
+            } catch (Exception saveErr) {
+                System.err.println("Also failed to save email failure status: " + saveErr.getMessage());
+            }
         }
     }
 
@@ -125,6 +137,7 @@ public class EmailService {
                     <body>
                         <div class="container">
                             <div class="header">
+                                <img src="%s/images/fragrance-lane-logo.png" alt="Fragrance Lane Logo" style="max-height: 80px; margin-bottom: 10px;">
                                 <h1>FRAGRANCE LANE</h1>
                                 <span style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 2px;">Digital Receipt</span>
                             </div>
@@ -179,7 +192,8 @@ public class EmailService {
                     </body>
                     </html>
                 """
-                .formatted(order.getId(), orderDate, itemsHtml.toString(), subtotalStr, deliveryFeeStr, totalAmountStr);
+                .formatted(frontendUrl, order.getId(), orderDate, itemsHtml.toString(), subtotalStr, deliveryFeeStr,
+                        totalAmountStr);
     }
 
     @Async

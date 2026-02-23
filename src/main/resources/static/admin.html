@@ -306,7 +306,12 @@
 
             <!-- Orders Tab -->
             <div class="tab-pane fade" id="orders" role="tabpanel">
-                <h2 class="mb-4">Order Management</h2>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Order Management</h2>
+                    <button class="btn btn-warning" onclick="resendFailedEmails()">
+                        <i class="bi bi-envelope-x me-1"></i> Resend Failed Emails
+                    </button>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
@@ -320,6 +325,7 @@
                                 <th>Order Status</th>
                                 <th>Payment Status</th>
                                 <th>Payment ID</th>
+                                <th>Email</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -861,6 +867,9 @@
                 }
                 itemsList += '</ul>';
 
+                const emailBadgeLabel = order.receiptEmailSent ? 'SENT' : 'FAILED';
+                const emailBadgeColor = order.receiptEmailSent ? 'success' : 'danger';
+
                 tr.innerHTML = `
                     <td class="align-middle fw-bold text-secondary">#${order.id}</td>
                     <td class="align-middle">${order.user ? order.user.username : 'N/A'}</td>
@@ -871,6 +880,7 @@
                     <td class="align-middle"><span class="badge rounded-pill bg-${getStatusColor(order.status)}">${order.status}</span></td>
                     <td class="align-middle"><span class="badge rounded-pill bg-${paymentStatusColor}">${order.paymentStatus || 'PENDING'}</span></td>
                     <td class="align-middle"><small class="text-muted font-monospace">${order.paymentId ? order.paymentId.substring(0, 10) + '...' : 'N/A'}</small></td>
+                    <td class="align-middle"><span class="badge rounded-pill bg-${emailBadgeColor}">${emailBadgeLabel}</span></td>
                     <td class="align-middle text-end">
                         <div class="dropdown">
                             <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -892,6 +902,11 @@
                                 <li>
                                     <a class="dropdown-item text-danger" href="#" onclick="if(confirm('Cancel this order?')) updateStatus(${order.id}, 'CANCELLED')">
                                         <i class="bi bi-x-circle me-2"></i>Cancel Order
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="resendReceipt(${order.id})">
+                                        <i class="bi bi-envelope-arrow-up me-2"></i>Resend Receipt
                                     </a>
                                 </li>
                             </ul>
@@ -937,6 +952,59 @@
             } catch (err) {
                 console.error(err);
                 alert('Error updating status');
+            }
+        };
+
+        window.resendFailedEmails = async () => {
+            if (!confirm('Are you sure you want to resend all failed emails?')) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/admin/orders/resend-failed-receipts`, {
+                    method: 'POST',
+                    headers: authHeader()
+                });
+
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || 'Resent successfully', 'success');
+                    loadOrders();
+                } else {
+                    showToast(data.error || 'Failed to resend', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error resending emails', 'error');
+            }
+        };
+
+        window.resendReceipt = async (orderId) => {
+            try {
+                const res = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/resend-receipt`, {
+                    method: 'POST',
+                    headers: authHeader()
+                });
+
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || 'Receipt resent successfully', 'success');
+                    loadOrders();
+                } else {
+                    showToast(data.error || 'Failed to resend receipt', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error resending receipt', 'error');
             }
         };
 
