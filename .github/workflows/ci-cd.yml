@@ -62,11 +62,8 @@ jobs:
           # Free up port 80 if already in use
           sudo fuser -k 80/tcp || true
           
-          # Rebuild and restart containers
-          docker stop perfume_db || true
-          docker rm perfume_db || true
-          docker stop perfume_app || true
-          docker rm perfume_app || true
+          # Stop and remove existing containers using docker-compose
+          docker compose down || true
 
           # Set environment variables for docker compose
           export YOCO_SECRET_KEY="${{ secrets.YOCO_SECRET_KEY }}"
