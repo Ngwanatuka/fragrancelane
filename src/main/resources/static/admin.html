@@ -784,6 +784,12 @@
                     body: JSON.stringify(product)
                 });
 
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
                 if (res.ok) {
                     showToast('Product created successfully!', 'success');
                     setTimeout(() => location.reload(), 1500);
@@ -903,6 +909,12 @@
                     body: JSON.stringify({ status: newStatus })
                 });
 
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
                 if (res.ok) {
                     loadOrders(); // Reload list
                 } else {
@@ -995,6 +1007,12 @@
                     body: JSON.stringify({ name: newName.trim() })
                 });
 
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
                 if (res.ok) {
                     loadProducts();
                     showToast('Product name updated', 'success');
@@ -1029,6 +1047,12 @@
                     body: JSON.stringify({ price: newPrice })
                 });
 
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
                 if (res.ok) {
                     loadProducts();
                     showToast('Product price updated', 'success');
@@ -1054,6 +1078,12 @@
                     body: JSON.stringify({ active: newStatus })
                 });
 
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
                 if (res.ok) {
                     loadProducts();
                 } else {
@@ -1076,6 +1106,12 @@
                     body: JSON.stringify({ seasonal: newStatus })
                 });
 
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+
                 if (res.ok) {
                     loadProducts();
                 } else {
@@ -1095,6 +1131,12 @@
                     method: 'DELETE',
                     headers: authHeader()
                 });
+
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
 
                 if (res.ok) {
                     alert('Product deleted successfully');
@@ -1146,6 +1188,12 @@
                     },
                     body: JSON.stringify({ category: { id: parseInt(newCategoryId) } })
                 });
+
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
 
                 if (res.ok) {
                     // Close modal
@@ -1247,6 +1295,12 @@
                     },
                     body: JSON.stringify(updates)
                 });
+
+                if (res.status === 401) {
+                    showToast('Session expired. Please login again.', 'warning');
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
 
                 if (res.ok) {
                     const modal = bootstrap.Modal.getInstance(document.getElementById('editProductModal'));
