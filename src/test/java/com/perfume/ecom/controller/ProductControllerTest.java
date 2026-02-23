@@ -45,6 +45,9 @@ public class ProductControllerTest {
     @MockBean
     private UserRepository userRepository;
 
+    @MockBean
+    private com.perfume.ecom.repository.CategoryRepository categoryRepository;
+
     @Autowired
     private ObjectMapper objectMapper;
 
