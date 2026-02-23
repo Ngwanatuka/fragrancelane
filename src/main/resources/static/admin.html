@@ -314,6 +314,7 @@
                                 <th>Order ID</th>
                                 <th>User</th>
                                 <th>Date</th>
+                                <th>Items</th>
                                 <th>Shipping Info</th>
                                 <th>Total</th>
                                 <th>Order Status</th>
@@ -848,10 +849,23 @@
                     `;
                 }
 
+                // Format Items
+                let itemsList = '<ul class="list-unstyled mb-0 small">';
+                if (order.items && order.items.length > 0) {
+                    order.items.forEach(item => {
+                        const productName = item.product ? item.product.name : 'Unknown Product';
+                        itemsList += `<li>${item.quantity}x ${productName}</li>`;
+                    });
+                } else {
+                    itemsList += '<li>No items</li>';
+                }
+                itemsList += '</ul>';
+
                 tr.innerHTML = `
                     <td class="align-middle fw-bold text-secondary">#${order.id}</td>
                     <td class="align-middle">${order.user ? order.user.username : 'N/A'}</td>
                     <td class="align-middle">${new Date(order.createdDate).toLocaleDateString()}</td>
+                    <td class="align-middle">${itemsList}</td>
                     <td class="align-middle">${shippingInfo}</td>
                     <td class="align-middle fw-bold">R ${order.totalAmount.toFixed(2)}</td>
                     <td class="align-middle"><span class="badge rounded-pill bg-${getStatusColor(order.status)}">${order.status}</span></td>

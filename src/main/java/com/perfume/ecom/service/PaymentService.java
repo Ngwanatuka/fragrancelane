@@ -163,7 +163,14 @@ public class PaymentService {
                 // Send email confirmation
                 try {
                     // Force initialization of lazy collection before async call
-                    order.getItems().size();
+                    order.getItems().forEach(item -> {
+                        if (item.getProduct() != null) {
+                            item.getProduct().getName();
+                        }
+                    });
+                    if (order.getUser() != null) {
+                        order.getUser().getUsername();
+                    }
                     emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
                     emailService.sendNewOrderAdminNotification(order);
                 } catch (Exception e) {

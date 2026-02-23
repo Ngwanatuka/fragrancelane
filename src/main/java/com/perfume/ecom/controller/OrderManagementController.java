@@ -78,4 +78,11 @@ public class OrderManagementController {
         Order updatedOrder = orderService.updateOrderStatus(orderId, status);
         return ResponseEntity.ok(updatedOrder);
     }
+
+    @PostMapping("/resend-today-receipts")
+    public ResponseEntity<Map<String, Object>> resendTodayReceipts(
+            @Autowired com.perfume.ecom.service.EmailService emailService) {
+        int count = orderService.resendTodayReceipts(emailService);
+        return ResponseEntity.ok(Map.of("message", "Sent " + count + " receipts successfully"));
+    }
 }

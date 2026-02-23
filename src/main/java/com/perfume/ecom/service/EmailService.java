@@ -36,7 +36,7 @@ public class EmailService {
             helper.setText(htmlContent, true);
 
             mailSender.send(message);
-        } catch (MessagingException e) {
+        } catch (Exception e) {
             // Log error, don't throw to avoid failing the response
             System.err.println("Failed to send email: " + e.getMessage());
             e.printStackTrace();
@@ -63,7 +63,7 @@ public class EmailService {
 
             mailSender.send(message);
             System.out.println("Password reset email sent to " + to);
-        } catch (MessagingException e) {
+        } catch (Exception e) {
             System.err.println("Failed to send password reset email: " + e.getMessage());
             e.printStackTrace();
         }
@@ -213,7 +213,7 @@ public class EmailService {
 
             mailSender.send(message);
             System.out.println("Admin notification email sent for Order #" + order.getId());
-        } catch (MessagingException e) {
+        } catch (Exception e) {
             System.err.println("Failed to send admin notification email: " + e.getMessage());
             e.printStackTrace();
         }
@@ -240,7 +240,7 @@ public class EmailService {
 
             mailSender.send(message);
             System.out.println("Contact message sent from " + userEmail);
-        } catch (MessagingException e) {
+        } catch (Exception e) {
             System.err.println("Failed to send contact message: " + e.getMessage());
             e.printStackTrace();
         }

@@ -109,4 +109,34 @@ public class OrderService {
         order.setStatus(OrderStatus.valueOf(status));
         return orderRepository.save(order);
     }
+
+    @Transactional
+    public int resendTodayReceipts(com.perfume.ecom.service.EmailService emailService) {
+        List<Order> todayOrders = orderRepository.findAll().stream()
+                .filter(o -> "PAID".equalsIgnoreCase(o.getPaymentStatus()))
+                .filter(o -> o.getCreatedDate() != null
+                        && o.getCreatedDate().toLocalDate().isEqual(java.time.LocalDate.now()))
+                .collect(Collectors.toList());
+
+        int sentCount = 0;
+        for (Order order : todayOrders) {
+            try {
+                // Eagerly initialize lazily loaded properties
+                order.getItems().forEach(item -> {
+                    if (item.getProduct() != null) {
+                        item.getProduct().getName();
+                    }
+                });
+                if (order.getUser() != null) {
+                    order.getUser().getUsername();
+                    emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
+                    emailService.sendNewOrderAdminNotification(order);
+                    sentCount++;
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to resend email for order " + order.getId() + ": " + e.getMessage());
+            }
+        }
+        return sentCount;
+    }
 }
