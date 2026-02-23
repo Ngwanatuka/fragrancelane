@@ -75,10 +75,12 @@ public class OrderService {
         String state = request != null ? request.getState() : "";
         String address = request != null ? request.getShippingAddress() : "";
 
-        // Check for Johannesburg in address fields (case-insensitive)
+        // Check for Johannesburg in address fields (case-insensitive) or if total >=
+        // 1200
         if ((city != null && city.toLowerCase().contains("johannesburg")) ||
                 (state != null && state.toLowerCase().contains("johannesburg")) ||
-                (address != null && address.toLowerCase().contains("johannesburg"))) {
+                (address != null && address.toLowerCase().contains("johannesburg")) ||
+                (total.compareTo(BigDecimal.valueOf(1200)) >= 0)) {
             shippingCost = BigDecimal.ZERO;
         }
 

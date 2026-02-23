@@ -161,7 +161,10 @@
                 container.innerHTML = html;
 
                 // Update totals
-                const shipping = 50; // Flat rate shipping
+                let shipping = 50; // Flat rate shipping
+                if (subtotal >= 1200) {
+                    shipping = 0;
+                }
                 cartTotal = subtotal + shipping;
 
                 document.getElementById('subtotal').innerText = subtotal.toFixed(2);
@@ -228,9 +231,12 @@
         function checkFreeShipping() {
             const stateVal = document.getElementById('state').value.toLowerCase();
             const addressVal = document.getElementById('address').value.toLowerCase();
+            const subtotal = parseFloat(document.getElementById('subtotal').innerText);
 
             let shipping = 50;
             if (stateVal.includes('johannesburg') || addressVal.includes('johannesburg')) {
+                shipping = 0;
+            } else if (subtotal >= 1200) {
                 shipping = 0;
             }
 

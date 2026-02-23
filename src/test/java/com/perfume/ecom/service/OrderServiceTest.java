@@ -63,15 +63,16 @@ class OrderServiceTest {
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
+        // LOVE14 Promo has expired (Feb 15, 2026).
         // Subtotal = 100
-        // Discount = 14% of 100 = 14
-        // New Subtotal = 86
+        // Discount 0
         // Shipping = 50
-        // Total = 136
+        // Total = 150
 
-        assertEquals(BigDecimal.valueOf(14.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
-        assertEquals("LOVE14", savedOrder.getPromoCode());
-        assertEquals(BigDecimal.valueOf(136.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        assertEquals(BigDecimal.ZERO,
+                savedOrder.getDiscountAmount() == null ? BigDecimal.ZERO : savedOrder.getDiscountAmount());
+        // Promo code shouldn't be set if expired, but if set, discount is zero.
+        assertEquals(BigDecimal.valueOf(150.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 
     @Test
@@ -139,11 +140,48 @@ class OrderServiceTest {
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
+        // LOVE14 expired, so no discount.
         // Subtotal = 100
-        // Discount 14
-        // Shipping 0
-        // Total = 86
+        // Discount 0
+        // Shipping 0 (Johannesburg)
+        // Total = 100
 
-        assertEquals(BigDecimal.valueOf(86.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(100.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+    }
+
+    @Test
+    void placeOrder_shouldApplyFreeShippingForOrdersOver1200() {
+        Long userId = 1L;
+        User user = new User();
+        user.setId(userId);
+
+        Cart cart = new Cart();
+        cart.setUser(user);
+
+        Product product = new Product();
+        product.setPrice(BigDecimal.valueOf(1200));
+
+        CartItem item = new CartItem();
+        item.setProduct(product);
+        item.setQuantity(1);
+
+        List<CartItem> items = new ArrayList<>();
+        items.add(item);
+        cart.setItems(items);
+
+        when(cartService.getCartByUser(userId)).thenReturn(cart);
+        when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setCity("Cape Town"); // Standard shipping area
+
+        Order savedOrder = orderService.placeOrder(userId, request);
+
+        // Subtotal = 1200
+        // No discount
+        // Shipping = 0 (Total >= 1200)
+        // Total = 1200
+
+        assertEquals(BigDecimal.valueOf(1200.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 }
