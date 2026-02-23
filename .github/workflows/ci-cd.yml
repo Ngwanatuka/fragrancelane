@@ -55,4 +55,6 @@ jobs:
           git pull origin main
           
           # Rebuild and restart containers
+          docker stop perfume_db || true
+          docker rm perfume_db || true
           docker compose up -d --build
