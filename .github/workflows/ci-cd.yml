@@ -57,13 +57,16 @@ jobs:
           cd $HOME/perfume-ecommerce
           
           # Clean up docker artifacts to free up disk space
+          df -h
           docker system prune -af --volumes || true
+          df -h
           
           # Pull latest changes
           git pull origin main
 
           # Free up port 80 if already in use
           sudo fuser -k 80/tcp || true
+          docker ps | awk 'NR>1 {print $1}' | xargs -r docker stop || true
           
           # Stop and remove existing containers using docker-compose
           docker compose down || true
