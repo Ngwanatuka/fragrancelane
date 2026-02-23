@@ -1,0 +1,15 @@
+{
+  "name": "perfume-ecommerce",
+  "version": "1.0.0",
+  "description": "Fragrance Lane is a modern, full-stack e-commerce application specializing in perfumes. It provides a seamless shopping experience with features like user accounts, product browsing, cart management, secure checkout, and admin controls.",
+  "main": "test-autocomplete.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.58.2"
+  }
+}
