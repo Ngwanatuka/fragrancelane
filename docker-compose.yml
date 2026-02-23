@@ -17,6 +17,8 @@ services:
       MYSQL_PASSWORD: perfume_password
     ports:
       - "3306:3306"
+    networks:
+      - perfume_net
     volumes:
       - db_data:/var/lib/mysql
     logging: *logging
@@ -30,6 +32,8 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d
       - ./data/certbot/conf:/etc/letsencrypt
       - ./data/certbot/www:/var/www/certbot
+    networks:
+      - perfume_net
     depends_on:
       - app
     restart: always
@@ -40,6 +44,8 @@ services:
     volumes:
       - ./data/certbot/conf:/etc/letsencrypt
       - ./data/certbot/www:/var/www/certbot
+    networks:
+      - perfume_net
     logging: *logging
 
   app:
@@ -61,10 +67,17 @@ services:
       - MAIL_PASSWORD=${MAIL_PASSWORD}
     depends_on:
       - db
+    networks:
+      - perfume_net
     volumes:
       - ./uploads:/app/uploads
     restart: always
     logging: *logging
+
+networks:
+  perfume_net:
+    name: perfume_net
+    driver: bridge
 
 volumes:
   db_data:
