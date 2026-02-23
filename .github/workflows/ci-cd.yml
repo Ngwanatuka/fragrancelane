@@ -57,4 +57,11 @@ jobs:
           # Rebuild and restart containers
           docker stop perfume_db || true
           docker rm perfume_db || true
+          docker stop perfume_app || true
+          docker rm perfume_app || true
+
+          # Set environment variables for docker compose
+          export YOCO_SECRET_KEY="${{ secrets.YOCO_SECRET_KEY }}"
+          export YOCO_PUBLIC_KEY="${{ secrets.YOCO_PUBLIC_KEY }}"
+          
           docker compose up -d --build
