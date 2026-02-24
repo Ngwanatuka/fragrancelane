@@ -8,6 +8,9 @@ KEY_PATH="perfume-key.pem"
 echo "--> Packaging application..."
 tar -czf deploy_package.tar.gz --exclude='aws' --exclude='.git' --exclude='target' --exclude='node_modules' --exclude='.idea' --exclude='*.tar.gz' --exclude='awscliv2.zip' --exclude='./data' .
 
+echo "--> Cleaning up remote server disk space before upload..."
+ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP "sudo docker system prune -af --volumes || true"
+
 echo "--> Uploading files to $SERVER_IP..."
 scp -o StrictHostKeyChecking=no -i $KEY_PATH deploy_package.tar.gz .env setup_server.sh $SSH_USER@$SERVER_IP:~/
 
