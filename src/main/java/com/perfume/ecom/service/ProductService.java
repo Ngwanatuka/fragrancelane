@@ -60,6 +60,10 @@ public class ProductService {
         return productRepository.findByCategoryId(categoryId, pageable);
     }
 
+    public Page<Product> getProductsByCategoryName(String categoryName, Pageable pageable) {
+        return productRepository.findByCategoryNameIgnoreCaseAndActiveTrue(categoryName, pageable);
+    }
+
     public Page<Product> searchProducts(String query, Pageable pageable) {
         return productRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(query, query,
                 pageable);

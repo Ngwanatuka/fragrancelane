@@ -149,8 +149,10 @@ const updateCartBadge = async () => {
         });
 
         if (response.status === 401) {
-            console.warn("Session expired. Logging out.");
-            logout();
+            console.warn("Session expired. Clearing session quietly.");
+            localStorage.removeItem('user');
+            // Re-run for guest cart
+            updateCartBadge();
             return;
         }
 
@@ -200,10 +202,10 @@ function addToCart(productId, quantity = 1) {
     })
         .then(res => {
             if (res.status === 401) {
-                showToast("Session expired. Please login again.", 'warning');
-                setTimeout(() => {
-                    logout();
-                }, 1500);
+                showToast("Session expired. Falling back to guest bag.", 'warning');
+                localStorage.removeItem('user');
+                // Try again as guest
+                addToCart(productId, quantity);
                 return null;
             }
             if (!res.ok) throw new Error('Failed to add to cart');

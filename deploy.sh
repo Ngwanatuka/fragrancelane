@@ -22,8 +22,6 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << 'EOF'
     if ! command -v docker &> /dev/null; then
         echo "Docker not found. Running setup script..."
         chmod +x setup_server.sh
-        # Run setup script non-interactively
-        # Assuming passwordless sudo on EC2
         ./setup_server.sh
     else
         echo "Docker is already installed."
@@ -46,11 +44,10 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << 'EOF'
     # Go to app directory
     cd app
     
-    # Backup database before stopping
+    # Backup database before starting new deployment
     echo "Creating safety backup of database..."
     mkdir -p database_backups
     TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-    # Check if container exists and is running
     if sudo docker ps -q -f name=perfume_db > /dev/null; then
         sudo docker exec perfume_db mysqldump -u perfume_user -pperfume_password perfume_db > "database_backups/backup_$TIMESTAMP.sql" || echo "Warning: Database backup failed"
         echo "Database backup saved to app/database_backups/backup_$TIMESTAMP.sql"
@@ -58,18 +55,85 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << 'EOF'
         echo "Database container not running, skipping backup."
     fi
 
-    # Stop existing containers
-    echo "Stopping existing containers..."
-    sudo docker compose down || sudo docker-compose down || true
-    
-    # Force remove known containers to prevent conflicts
-    sudo docker rm -f perfume_db perfume_app || true
-    
-    # Start new containers
-    echo "Starting application..."
+    # Clean up old images to free space
     sudo docker image prune -f
-    sudo docker compose up -d --build
+
+    # Determine currently running container
+    echo "Determining current active container..."
+    OLD_CONTAINERS=$(sudo docker ps -q -f name=app-app -f status=running)
+    OLD_COUNT=$(echo "$OLD_CONTAINERS" | grep -c . || true)
     
+    # Scale to current + 1 to force a new container to be created
+    NEW_SCALE=$((OLD_COUNT + 1))
+    
+    echo "Starting new container (scaling to $NEW_SCALE)..."
+    sudo docker compose up -d --build --scale app=$NEW_SCALE --no-recreate app
+
+    # Find the newly created container
+    NEW_CONTAINERS=$(sudo docker ps -q -f name=app-app -f status=running)
+    
+    if [ -z "$OLD_CONTAINERS" ]; then
+        NEW_CONTAINER_ID=$NEW_CONTAINERS
+    else
+        NEW_CONTAINER_ID=$(echo "$NEW_CONTAINERS" | grep -vF "$OLD_CONTAINERS" | head -n 1 || true)
+    fi
+
+    if [ -z "$NEW_CONTAINER_ID" ]; then
+        if [ -z "$OLD_CONTAINER_ID" ]; then
+             echo "No containers were running. Starting app..."
+             sudo docker compose up -d --build app
+             NEW_CONTAINER_ID=$(sudo docker ps -q -f name=app-app -f status=running)
+        else
+             echo "Error: Failed to start new container"
+             exit 1
+        fi
+    fi
+    
+    echo "New container ID: $NEW_CONTAINER_ID"
+
+    # Wait for the new container to become healthy (status 200)
+    echo "Waiting for new container to become healthy..."
+    # The container port is dynamically mapped. Let's find its internal IP on the network
+    NEW_CONTAINER_IP=$(sudo docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $NEW_CONTAINER_ID)
+    
+    attempt_counter=0
+    max_attempts=30
+    until $(curl --output /dev/null --silent --head --fail http://$NEW_CONTAINER_IP:8080/actuator/health || curl --output /dev/null --silent --head --fail http://$NEW_CONTAINER_IP:8080/); do
+        if [ ${attempt_counter} -eq ${max_attempts} ];then
+          echo "Max attempts reached. Container failed to start properly."
+          sudo docker stop $NEW_CONTAINER_ID
+          sudo docker rm $NEW_CONTAINER_ID
+          exit 1
+        fi
+        printf '.'
+        attempt_counter=$(($attempt_counter+1))
+        sleep 2
+    done
+    echo -e "\nNew container is healthy!"
+
+    # Update Nginx upstream configuration dynamically
+    echo "Updating Nginx configuration to point to new container..."
+    sudo docker exec app-nginx-1 rm -f /etc/nginx/conf.d/upstream.conf
+    sudo sed -i "s/server .*:8080;/server $NEW_CONTAINER_IP:8080;/" nginx/conf.d/app.conf
+
+    echo "Reloading Nginx..."
+    sudo docker exec app-nginx-1 nginx -s reload
+
+    # Stop and remove the old container(s)
+    if [ -n "$OLD_CONTAINERS" ]; then
+        for OLD_CONTAINER_ID in $OLD_CONTAINERS; do
+            if [ "$OLD_CONTAINER_ID" != "$NEW_CONTAINER_ID" ]; then
+                echo "Stopping old container ($OLD_CONTAINER_ID)..."
+                sudo docker stop $OLD_CONTAINER_ID
+                sudo docker rm $OLD_CONTAINER_ID
+            fi
+        done
+    fi
+
+    # Scale back to 1 to update compose file state
+    # This prevents docker-compose from thinking it needs 2 containers next time
+    # Actually, running scale app=1 might kill the new one if we are not careful.
+    # Better to leave it managed manually, or clean up orphaned containers later.
     echo "Deployment tasks on server completed."
 EOF
 

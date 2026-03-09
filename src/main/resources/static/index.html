@@ -154,11 +154,11 @@
         }
 
         function filterProducts(categoryName) {
-            let url = API_BASE_URL + '/products?sort=seasonal,desc';
+            let url = 'products.html?';
             if (categoryName) {
-                url += `&categoryName=${encodeURIComponent(categoryName)}`;
+                url += `category=${encodeURIComponent(categoryName)}`;
             }
-            fetchProducts(url, 0, 8, categoryName);
+            window.location.href = url;
         }
 
         // Global state to remember current filter/url

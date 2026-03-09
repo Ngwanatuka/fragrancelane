@@ -46,7 +46,7 @@
                     </select>
                 </div>
                 <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="seasonalOnly" checked>
+                    <input class="form-check-input" type="checkbox" id="seasonalOnly">
                     <label class="form-check-label" for="seasonalOnly">
                         Seasonal Products Only
                     </label>
@@ -126,18 +126,31 @@
                     titleElement.textContent = 'All Collections';
                 }
 
-                loadProducts(categoryParam || '', true, specificSeason);
+                // Initialize correct state based on URL
+                const isSeasonal = seasonalParam === 'true';
+                if (isSeasonal) {
+                    document.getElementById('seasonalOnly').checked = true;
+                }
+
+                loadProducts(categoryParam || '', isSeasonal, specificSeason);
             });
 
-            function loadProducts(categoryName = '', seasonalOnly = true, season = null) {
+            function loadProducts(categoryName = '', seasonalOnly = false, season = null) {
                 let url = API_BASE_URL + '/products';
                 const params = new URLSearchParams();
+
+                if (categoryName) {
+                    params.append('categoryName', categoryName);
+                }
 
                 if (season) {
                     params.append('season', season);
                 } else if (seasonalOnly) {
                     params.append('seasonal', 'true');
                 }
+
+                // Adjust size to make sure we load products for the grid
+                params.append('size', '50');
 
                 if (params.toString()) {
                     url += '?' + params.toString();
@@ -150,13 +163,6 @@
                         container.innerHTML = '';
 
                         let products = data.content || [];
-
-                        // Filter by category if specified
-                        if (categoryName) {
-                            products = products.filter(p =>
-                                p.category && p.category.name === categoryName
-                            );
-                        }
 
                         if (products.length === 0) {
                             container.innerHTML = '<p class="text-center">No perfumes found.</p>';

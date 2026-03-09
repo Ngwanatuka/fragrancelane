@@ -32,8 +32,12 @@ public class ProductController {
         if (season != null && !season.isEmpty()) {
             return ResponseEntity.ok(productService.getProductsBySeason(season, pageable));
         }
-        if (seasonal && categoryName != null && !categoryName.isEmpty()) {
-            return ResponseEntity.ok(productService.getSeasonalProductsByCategory(categoryName, pageable));
+        if (categoryName != null && !categoryName.isEmpty()) {
+            if (seasonal) {
+                return ResponseEntity.ok(productService.getSeasonalProductsByCategory(categoryName, pageable));
+            } else {
+                return ResponseEntity.ok(productService.getProductsByCategoryName(categoryName, pageable));
+            }
         }
         if (categoryId != null) {
             return ResponseEntity.ok(productService.getProductsByCategory(categoryId, pageable));
