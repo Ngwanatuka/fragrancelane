@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-SERVER_IP="52.207.224.164"
+SERVER_IP="184.73.191.101"
 SSH_USER="ubuntu"
 KEY_PATH="perfume-key.pem"
 
