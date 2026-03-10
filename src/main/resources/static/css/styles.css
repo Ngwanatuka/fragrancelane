@@ -299,7 +299,8 @@ h6,
    ========================================= */
 
 .seasonal-bridge-hero {
-    height: 85vh; /* Dominant viewport height */
+    height: 85vh;
+    /* Dominant viewport height */
     min-height: 600px;
     display: flex;
     flex-direction: row;
@@ -320,24 +321,26 @@ h6,
 
 /* Summer Side (Left) */
 .season-panel.summer {
-    background-color: #E6AA68; /* Warm Sand/Gold for Summer */
+    background-color: #E6AA68;
+    /* Warm Sand/Gold for Summer */
     background: linear-gradient(135deg, #F4C430 0%, #D4AF37 100%);
 }
 
 .season-panel.summer h2 {
     color: #fff;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* Autumn Side (Right) */
 .season-panel.autumn {
-    background-color: #A0522D; /* Terracotta/Sienna for Autumn */
+    background-color: #A0522D;
+    /* Terracotta/Sienna for Autumn */
     background: linear-gradient(135deg, #A0522D 0%, #8B4513 100%);
 }
 
 .season-panel.autumn h2 {
     color: #fff;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* Overlays for Dimming Effect - pseudo elements */
@@ -420,13 +423,13 @@ h6,
 
 .hero-bottle {
     max-height: 55vh;
-    filter: drop-shadow(0 15px 30px rgba(0,0,0,0.4));
+    filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.4));
     transition: all 0.5s ease;
     cursor: pointer;
 }
 
 .bridge-centerpiece:hover .hero-bottle {
-    filter: drop-shadow(0 0 40px rgba(255, 215, 0, 0.4)) drop-shadow(0 20px 50px rgba(0,0,0,0.5));
+    filter: drop-shadow(0 0 40px rgba(255, 215, 0, 0.4)) drop-shadow(0 20px 50px rgba(0, 0, 0, 0.5));
     transform: scale(1.08) rotate(2deg);
 }
 
@@ -436,7 +439,7 @@ h6,
 
 /* Prevent dimming when hovering center */
 .seasonal-bridge-hero:has(.bridge-centerpiece:hover) .season-panel::before {
-    background-color: rgba(0,0,0,0) !important;
+    background-color: rgba(0, 0, 0, 0) !important;
 }
 
 /* Mobile Responsiveness */
@@ -459,38 +462,502 @@ h6,
         left: 50%;
         transform: translate(-50%, -50%);
         width: 160px;
-        pointer-events: none; /* Let clicks pass through on mobile usually, or better Z-index handling */
+        pointer-events: none;
+        /* Let clicks pass through on mobile usually, or better Z-index handling */
     }
-    
+
     .hero-btn {
-        opacity: 1; /* Always show buttons on mobile */
+        opacity: 1;
+        /* Always show buttons on mobile */
         transform: translateY(0);
         margin-top: 1rem;
-        background-color: rgba(255,255,255,0.2);
+        background-color: rgba(255, 255, 255, 0.2);
     }
-    
+
     .display-4 {
         font-size: 2.5rem;
     }
-    
+
     .hero-bottle {
         max-height: 250px;
     }
-    
+
     .bridge-label-container {
-        display: none; /* Hide label on small screens to reduce clutter */
+        display: none;
+        /* Hide label on small screens to reduce clutter */
     }
-    
+
     /* Adjust stacking order */
     .season-panel.summer {
         order: 1;
     }
-    
+
     .bridge-centerpiece {
-        order: 2; /* It's absolute anyway */
+        order: 2;
+        /* It's absolute anyway */
     }
 
     .season-panel.autumn {
         order: 3;
+    }
+}
+
+/* =========================================
+   Bundle Feature Design System
+   Opulent Oriental — Burgundy / Navy / Gold
+   ========================================= */
+
+:root {
+    --bundle-burgundy: #6B1F2A;
+    --bundle-navy: #1B2A4A;
+    --bundle-gold: #D4AF37;
+    --bundle-gold-light: #F0D060;
+    --bundle-price: #899;
+}
+
+/* --- Bundle Hero Banner --- */
+.bundle-hero {
+    background: linear-gradient(135deg, var(--bundle-navy) 0%, #0d1a2e 60%, var(--bundle-burgundy) 100%);
+    padding: 80px 0 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.bundle-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(107, 31, 42, 0.2) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.bundle-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--bundle-gold);
+    letter-spacing: 3px;
+    text-shadow: 0 2px 20px rgba(212, 175, 55, 0.3);
+    margin-bottom: 1rem;
+}
+
+.bundle-hero p {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* --- Bundle Card --- */
+.bundle-card {
+    background: #fff;
+    border: 2px solid var(--bundle-navy);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.35s ease;
+    position: relative;
+}
+
+.bundle-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--bundle-gold);
+    box-shadow: 0 12px 40px rgba(27, 42, 74, 0.18), 0 0 0 1px rgba(212, 175, 55, 0.3);
+}
+
+.bundle-card-header {
+    background: linear-gradient(135deg, var(--bundle-navy) 0%, #243560 100%);
+    color: #fff;
+    padding: 20px 24px 16px;
+    text-align: center;
+    position: relative;
+}
+
+.bundle-card-header h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--bundle-gold);
+    margin-bottom: 4px;
+}
+
+.bundle-card-header .bundle-subtitle {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* --- Save Badge --- */
+.bundle-save-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--bundle-gold) 0%, #C5A028 100%);
+    color: #1a1a1a;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 5px 14px;
+    border-radius: 50px;
+    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
+}
+
+.bundle-save-callout {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(212, 175, 55, 0.06) 100%);
+    border: 1.5px solid var(--bundle-gold);
+    border-radius: 6px;
+    padding: 12px 18px;
+    text-align: center;
+    margin: 16px 0;
+}
+
+.bundle-save-callout .save-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--bundle-burgundy);
+}
+
+.bundle-save-callout small {
+    display: block;
+    color: #555;
+    font-size: 0.78rem;
+    margin-top: 2px;
+}
+
+/* --- Bundle Product Mini Cards --- */
+.bundle-products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 16px;
+}
+
+.bundle-product-mini {
+    text-align: center;
+}
+
+.bundle-product-mini img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    object-fit: contain;
+    background: #f9f9f9;
+    border-radius: 4px;
+    margin-bottom: 6px;
+}
+
+.bundle-product-mini .mini-name {
+    font-size: 0.72rem;
+    color: #444;
+    line-height: 1.3;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.bundle-product-mini .mini-price {
+    font-size: 0.7rem;
+    color: #888;
+    text-decoration: line-through;
+}
+
+/* --- Bundle CTA Button --- */
+.btn-bundle-cta {
+    background: linear-gradient(135deg, var(--bundle-gold) 0%, #C5A028 100%);
+    border: none;
+    color: #1a1a1a !important;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 13px 30px;
+    border-radius: 4px;
+    width: 100%;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    cursor: pointer;
+}
+
+.btn-bundle-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.45);
+    background: linear-gradient(135deg, var(--bundle-gold-light) 0%, var(--bundle-gold) 100%);
+}
+
+.btn-bundle-cta:disabled {
+    background: #ccc !important;
+    color: #888 !important;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+}
+
+/* --- Bundle Upsell Nudge (on product detail page) --- */
+.bundle-upsell-nudge {
+    background: linear-gradient(135deg, #1B2A4A 0%, #0f1d35 100%);
+    border-left: 4px solid var(--bundle-gold);
+    border-radius: 0 6px 6px 0;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bundle-upsell-nudge .nudge-text {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.88rem;
+    flex: 1;
+    line-height: 1.5;
+}
+
+.bundle-upsell-nudge .nudge-text strong {
+    color: var(--bundle-gold);
+}
+
+.bundle-nudge-link {
+    color: var(--bundle-gold) !important;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid var(--bundle-gold);
+    padding: 5px 12px;
+    border-radius: 4px;
+    transition: all 0.25s ease;
+}
+
+.bundle-nudge-link:hover {
+    background: var(--bundle-gold);
+    color: #1a1a1a !important;
+}
+
+/* --- Custom Trio Page --- */
+.trio-hero {
+    background: linear-gradient(160deg, var(--bundle-navy) 0%, #10203a 50%, #1a0d12 100%);
+    padding: 60px 0 50px;
+    text-align: center;
+}
+
+.trio-hero h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--bundle-gold);
+    font-size: 2.6rem;
+    letter-spacing: 2px;
+}
+
+.trio-hero p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1rem;
+}
+
+.trio-price-display {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 10px;
+    padding: 20px 32px;
+    display: inline-block;
+    margin-top: 20px;
+}
+
+.trio-price-display .bundle-price-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.trio-price-display .bundle-price-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    color: var(--bundle-gold);
+    font-weight: 700;
+}
+
+/* --- Selection Counter --- */
+.trio-selection-bar {
+    position: sticky;
+    top: 70px;
+    z-index: 100;
+    background: rgba(27, 42, 74, 0.97);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 14px 0;
+}
+
+.trio-counter {
+    font-family: 'Playfair Display', serif;
+    color: #fff;
+    font-size: 1rem;
+}
+
+.trio-counter .count-num {
+    color: var(--bundle-gold);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.trio-progress {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    flex: 1;
+    max-width: 200px;
+    overflow: hidden;
+}
+
+.trio-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--bundle-gold) 0%, var(--bundle-gold-light) 100%);
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+}
+
+/* --- Scent Selector Grid --- */
+.scent-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 30px 0;
+}
+
+.scent-option {
+    background: #fff;
+    border: 2px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    position: relative;
+    user-select: none;
+}
+
+.scent-option:hover {
+    border-color: var(--bundle-navy);
+    box-shadow: 0 4px 15px rgba(27, 42, 74, 0.12);
+    transform: translateY(-2px);
+}
+
+.scent-option.selected {
+    border-color: var(--bundle-gold);
+    background: rgba(212, 175, 55, 0.04);
+    box-shadow: 0 0 0 1px var(--bundle-gold), 0 4px 20px rgba(212, 175, 55, 0.2);
+}
+
+.scent-option.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: var(--bundle-gold);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.7rem;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.scent-option.maxed:not(.selected) {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.scent-option img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    object-fit: contain;
+    background: #f5f5f5;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.scent-option .scent-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.88rem;
+    color: #222;
+    font-weight: 700;
+    margin-bottom: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.3;
+}
+
+.scent-option .scent-price {
+    font-size: 0.78rem;
+    color: #777;
+}
+
+/* --- Bundle Page Section Divider --- */
+.bundle-section-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.bundle-section-title h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--bundle-navy);
+    position: relative;
+    display: inline-block;
+    padding-bottom: 14px;
+}
+
+.bundle-section-title h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--bundle-gold), transparent);
+}
+
+.bundle-section-title p {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+/* --- Mobile Responsiveness for Bundle Pages --- */
+@media (max-width: 768px) {
+    .bundle-hero h1 {
+        font-size: 2rem;
+    }
+
+    .scent-selector-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .bundle-products-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .trio-price-display .bundle-price-value {
+        font-size: 1.8rem;
+    }
+
+    .trio-selection-bar {
+        top: 56px;
+    }
+
+    .trio-hero h1 {
+        font-size: 1.8rem;
     }
 }

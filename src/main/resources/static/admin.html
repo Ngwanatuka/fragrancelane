@@ -286,6 +286,7 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
+                                <th style="width:60px;">ID</th>
                                 <th>Image</th>
                                 <th>Name</th>
                                 <th>Brand</th>
@@ -1043,6 +1044,9 @@
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
+                    <td class="align-middle">
+                        <span class="badge bg-light text-secondary border font-monospace" style="font-size:0.75rem; letter-spacing:0.5px;">#${product.id}</span>
+                    </td>
                     <td class="align-middle"><img src="${product.imageUrl || 'https://via.placeholder.com/50'}" alt="${product.name}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;"></td>
                     <td class="align-middle fw-medium">${product.name}</td>
                     <td class="align-middle">${product.brand}</td>

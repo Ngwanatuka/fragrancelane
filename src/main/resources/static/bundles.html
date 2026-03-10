@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fragrance Lane | The Curated Bundle Collections</title>
+    <meta name="description"
+        content="Discover our curated perfume bundles. Get 3 fragrances for one exceptional price. The Signature Trio, Day-to-Night Set, and Golden Oud Collection.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="css/styles.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Top Banner -->
+    <div class="bg-dark text-white text-center py-2 fs-6 fw-bold" style="letter-spacing: 1px;">
+        FREE SHIPPING ON BUNDLES &amp; ORDERS OVER R900
+    </div>
+
+    <nav class="navbar navbar-light bg-white sticky-top shadow-sm">
+        <div class="container-fluid px-4 position-relative d-flex justify-content-between align-items-center">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" class="navbar-logo">
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="bundles.html" class="text-decoration-none"
+                    style="font-family: 'Playfair Display', serif; font-size:0.85rem; color: var(--bundle-gold); letter-spacing:1px; font-weight:700;">BUNDLES</a>
+                <a href="profile.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
+                <a href="cart.html" class="text-dark fs-5 position-relative">
+                    <i class="bi bi-bag"></i>
+                    <span
+                        class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle cart-badge"
+                        style="display: none;"></span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="bundle-hero">
+        <div class="container">
+            <p
+                style="font-size:0.75rem; text-transform:uppercase; letter-spacing:3px; color: rgba(212,175,55,0.6); margin-bottom:12px;">
+                The Collection</p>
+            <h1>The Curated Trio Collection</h1>
+            <p>Three fragrances. One extraordinary price. Each bundle is crafted to tell a complete olfactory story —
+                from morning ritual to evening statement.</p>
+            <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+                <span
+                    style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,55,0.3); color:rgba(255,255,255,0.8); padding:6px 18px; border-radius:50px; font-size:0.8rem; letter-spacing:1px;">✦
+                    Save up to R250</span>
+                <span
+                    style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,55,0.3); color:rgba(255,255,255,0.8); padding:6px 18px; border-radius:50px; font-size:0.8rem; letter-spacing:1px;">✦
+                    Free Shipping Included</span>
+                <span
+                    style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,55,0.3); color:rgba(255,255,255,0.8); padding:6px 18px; border-radius:50px; font-size:0.8rem; letter-spacing:1px;">✦
+                    Premium Gift Wrapping</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Static Bundles Section -->
+    <section class="py-5" style="background: #fafafa;">
+        <div class="container">
+            <div class="bundle-section-title">
+                <h2>Curated Collections</h2>
+                <p>Hand-selected by our fragrance experts for a perfect scent journey</p>
+            </div>
+
+            <!-- Bundle Cards Row -->
+            <div class="row g-4" id="static-bundles-container">
+                <!-- JS filled -->
+                <div class="text-center py-5">
+                    <div class="spinner-border" style="color: var(--bundle-gold);" role="status"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Trio CTA -->
+    <section style="background: linear-gradient(135deg, var(--bundle-navy) 0%, #0d1a2e 100%); padding: 70px 0;">
+        <div class="container text-center">
+            <p
+                style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px; color: rgba(212,175,55,0.6); margin-bottom: 12px;">
+                Your Signature</p>
+            <h2 style="font-family: 'Playfair Display', serif; color: #fff; font-size: 2.2rem; margin-bottom: 16px;">
+                Build Your Own Trio</h2>
+            <p style="color: rgba(255,255,255,0.65); max-width: 500px; margin: 0 auto 30px; font-size: 0.95rem;">
+                Can't find your perfect bundle? Mix and match any 3 fragrances from our entire collection at one fixed
+                bundle price.
+            </p>
+            <div
+                style="background:rgba(212,175,55,0.1); border:1.5px solid var(--bundle-gold); border-radius:8px; display:inline-block; padding:14px 32px; margin-bottom:28px;">
+                <div
+                    style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:rgba(255,255,255,0.5);">
+                    Any 3 Fragrances</div>
+                <div
+                    style="font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--bundle-gold); font-weight:700;">
+                    R899</div>
+                <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Save up to R250 vs. buying separately
+                </div>
+            </div>
+            <br>
+            <a href="custom-trio.html" class="btn-bundle-cta d-inline-block"
+                style="width:auto; padding:14px 40px; text-decoration:none;">
+                Start Building Your Trio &rarr;
+            </a>
+        </div>
+    </section>
+
+    <!-- Why Bundle Section -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <div class="bundle-section-title">
+                <h2>Why Bundle?</h2>
+            </div>
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div style="font-size:2.5rem; margin-bottom:12px;">💰</div>
+                    <h5 style="font-family:'Playfair Display',serif; color:var(--bundle-navy);">Exceptional Value</h5>
+                    <p class="text-muted small">Save up to R250 compared to buying each fragrance individually. Premium
+                        scents at an unbeatable price point.</p>
+                </div>
+                <div class="col-md-4">
+                    <div style="font-size:2.5rem; margin-bottom:12px;">🎁</div>
+                    <h5 style="font-family:'Playfair Display',serif; color:var(--bundle-navy);">Gift-Ready Packaging
+                    </h5>
+                    <p class="text-muted small">Every bundle ships in our signature Fragrance Lane gift box — no
+                        additional wrapping needed.</p>
+                </div>
+                <div class="col-md-4">
+                    <div style="font-size:2.5rem; margin-bottom:12px;">✨</div>
+                    <h5 style="font-family:'Playfair Display',serif; color:var(--bundle-navy);">Expert Curation</h5>
+                    <p class="text-muted small">Our fragrance specialists have composed each trio to complement one
+                        another beautifully throughout the day.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-white py-5 mt-0">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Fragrance Lane</h5>
+                    <p class="text-white-50">Crafting memories through scent. Discover your signature fragrance with us.
+                    </p>
+                    <p>&copy; 2026 Fragrance Lane. All rights reserved.</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Collections</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="bundles.html" class="text-white-50 text-decoration-none">Curated Bundles</a></li>
+                        <li><a href="custom-trio.html" class="text-white-50 text-decoration-none">Build Your Trio</a>
+                        </li>
+                        <li><a href="products.html" class="text-white-50 text-decoration-none">All Fragrances</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="mb-3">Company</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="about.html" class="text-white-50 text-decoration-none">About Us</a></li>
+                        <li><a href="contact.html" class="text-white-50 text-decoration-none">Contact Us</a></li>
+                        <li><a href="faq.html" class="text-white-50 text-decoration-none">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        // ================================================
+        // BUNDLE CONFIGURATION
+        // Update product IDs here to match your inventory.
+        // ================================================
+        const BUNDLE_PRICE = 849;  // Price for each static curated bundle
+
+        const STATIC_BUNDLES = [
+            {
+                id: 'signature-trio',
+                name: 'The Signature Trio',
+                subtitle: 'Top Sellers — Most Loved',
+                icon: '🏆',
+                productIds: [1, 2, 3],   // ← replace with your top seller product IDs
+                description: 'Our three best-selling fragrances, chosen by our customers. A perfect introduction to Fragrance Lane.'
+            },
+            {
+                id: 'day-night-set',
+                name: 'The Day-to-Night Set',
+                subtitle: 'Versatile — All Occasions',
+                icon: '🌅',
+                productIds: [4, 5, 6],   // ← replace with day/evening versatile product IDs
+                description: 'From a crisp morning spritz to a captivating evening statement. Three fragrances that transition seamlessly.'
+            },
+            {
+                id: 'golden-oud',
+                name: 'The Golden Oud Collection',
+                subtitle: 'Deep & Oriental — Signature Scents',
+                icon: '🪔',
+                productIds: [7, 8, 9],   // ← replace with oud/deep oriental product IDs
+                description: 'Warm resins, sacred oud, and rich amber. A collection that evokes the grandeur of the Middle East.'
+            }
+        ];
+
+        // Fetch a single product by ID
+        async function fetchProduct(id) {
+            try {
+                const res = await fetch(`${API_BASE_URL}/products/${id}`);
+                if (!res.ok) return null;
+                return await res.json();
+            } catch {
+                return null;
+            }
+        }
+
+        // Render a bundle card
+        async function renderBundleCard(bundle, container) {
+            // Fetch all 3 products in parallel
+            const products = await Promise.all(bundle.productIds.map(id => fetchProduct(id)));
+            const validProducts = products.filter(Boolean);
+
+            // Calculate individual total & savings
+            const individualTotal = validProducts.reduce((sum, p) => sum + parseFloat(p.price), 0);
+            const savings = Math.round(individualTotal - BUNDLE_PRICE);
+
+            const col = document.createElement('div');
+            col.className = 'col-md-4';
+
+            col.innerHTML = `
+                <div class="bundle-card h-100 d-flex flex-column">
+                    <div class="bundle-card-header">
+                        <div style="font-size:2rem; margin-bottom:8px;">${bundle.icon}</div>
+                        <h4>${bundle.name}</h4>
+                        <span class="bundle-subtitle">${bundle.subtitle}</span>
+                    </div>
+
+                    <!-- Product Mini Grid -->
+                    <div class="bundle-products-grid">
+                        ${validProducts.map(p => `
+                            <div class="bundle-product-mini">
+                                <img src="${p.imageUrl || 'https://via.placeholder.com/100'}" 
+                                     alt="${p.name}" 
+                                     loading="lazy"
+                                     onerror="this.src='https://via.placeholder.com/100'">
+                                <div class="mini-name">${p.name}</div>
+                                <div class="mini-price">R${parseFloat(p.price).toFixed(0)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="px-3 pb-2" style="flex:1;">
+                        <p style="font-size:0.82rem; color:#666; line-height:1.5;">${bundle.description}</p>
+                    </div>
+
+                    <!-- Save Callout -->
+                    <div class="px-3">
+                        <div class="bundle-save-callout">
+                            <span class="save-amount">✦ Save R${savings > 0 ? savings : 150}</span>
+                            <small>vs. buying individually (R${individualTotal > 0 ? individualTotal.toFixed(0) : '---'})</small>
+                        </div>
+                    </div>
+
+                    <!-- Price & CTA -->
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:#999;">Bundle Price</div>
+                                <div style="font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--bundle-navy); font-weight:700;">R${BUNDLE_PRICE}</div>
+                            </div>
+                            <span class="bundle-save-badge">Save R${savings > 0 ? savings : 150}</span>
+                        </div>
+                        <button class="btn-bundle-cta" onclick="addBundleToCart(${JSON.stringify(validProducts.map(p => p.id))}, '${bundle.name}')">
+                            Add Bundle to Cart
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(col);
+        }
+
+        // Add all bundle products to cart
+        async function addBundleToCart(productIds, bundleName) {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = 'Adding to cart...';
+
+            try {
+                for (const id of productIds) {
+                    await new Promise((resolve) => {
+                        const original = window.addToCart;
+                        addToCart(id, 1);
+                        setTimeout(resolve, 200); // small delay between adds
+                    });
+                }
+                showToast(`"${bundleName}" added to your bag ✦`, 'success');
+                btn.textContent = '✓ Added to Cart';
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.textContent = 'Add Bundle to Cart';
+                }, 2500);
+            } catch (err) {
+                console.error(err);
+                showToast('Could not add bundle. Please try again.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Add Bundle to Cart';
+            }
+        }
+
+        // Init: render all bundle cards
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('static-bundles-container');
+            container.innerHTML = ''; // clear spinner
+
+            for (const bundle of STATIC_BUNDLES) {
+                await renderBundleCard(bundle, container);
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
