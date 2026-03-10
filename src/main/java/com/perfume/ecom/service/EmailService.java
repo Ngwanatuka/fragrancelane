@@ -104,12 +104,32 @@ public class EmailService {
                     """.formatted(item.getProduct().getName(), item.getQuantity(), price));
         }
 
-        java.math.BigDecimal deliveryFee = order.getTotalAmount().subtract(subtotal);
+        // Correctly derive shipping: total = subtotal - discount + shipping
+        java.math.BigDecimal discountAmount = order.getDiscountAmount() != null
+                ? order.getDiscountAmount()
+                : java.math.BigDecimal.ZERO;
+        java.math.BigDecimal deliveryFee = order.getTotalAmount()
+                .subtract(subtotal)
+                .add(discountAmount); // shipping = total - subtotal + discount
 
         // Format amounts
         String subtotalStr = currencyFormatter.format(subtotal);
         String deliveryFeeStr = currencyFormatter.format(deliveryFee);
         String totalAmountStr = currencyFormatter.format(order.getTotalAmount());
+
+        // Build optional discount row for the receipt
+        String discountRowHtml = "";
+        if (discountAmount.compareTo(java.math.BigDecimal.ZERO) > 0) {
+            String promoLabel = "BUNDLE15".equals(order.getPromoCode())
+                    ? "Bundle Discount (15% off)"
+                    : ("LOVE14".equals(order.getPromoCode()) ? "Promo Code (LOVE14)" : "Discount");
+            discountRowHtml = """
+                                    <tr class="totals-row" style="color: #198754;">
+                                        <td colspan="2">%s:</td>
+                                        <td>-%s</td>
+                                    </tr>
+                    """.formatted(promoLabel, currencyFormatter.format(discountAmount));
+        }
 
         String orderDate = order.getCreatedDate() != null
                 ? order.getCreatedDate().format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm"))
@@ -168,6 +188,7 @@ public class EmailService {
                                             <td colspan="2" style="border-top: 2px solid #333; font-weight: bold;">Subtotal:</td>
                                             <td style="border-top: 2px solid #333;">%s</td>
                                         </tr>
+                                        %s
                                         <tr class="totals-row">
                                             <td colspan="2">Delivery Fee:</td>
                                             <td>%s</td>
@@ -192,8 +213,8 @@ public class EmailService {
                     </body>
                     </html>
                 """
-                .formatted(frontendUrl, order.getId(), orderDate, itemsHtml.toString(), subtotalStr, deliveryFeeStr,
-                        totalAmountStr);
+                .formatted(frontendUrl, order.getId(), orderDate, itemsHtml.toString(),
+                        subtotalStr, discountRowHtml, deliveryFeeStr, totalAmountStr);
     }
 
     @Async

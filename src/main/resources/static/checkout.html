@@ -164,12 +164,25 @@
                 html += '</ul>';
                 container.innerHTML = html;
 
-                // Update totals
-                let shipping = 50; // Flat rate shipping
-                if (subtotal >= 1200) {
+                // Bundle Discount: 15% off automatically when 3+ distinct products
+                let bundleDiscount = 0;
+                const distinctProductIds = new Set(cart.items.map(item => item.product.id));
+                if (distinctProductIds.size >= 3) {
+                    bundleDiscount = subtotal * 0.15;
+                    const discountRow = document.getElementById('discountRow');
+                    const discountSpan = document.getElementById('discountAmount');
+                    discountRow.style.removeProperty('display');
+                    discountSpan.innerHTML = `<strong style="color:#198754;">-R ${bundleDiscount.toFixed(2)}</strong> <small class="text-muted">(15% Bundle Discount ✦)</small>`;
+                    discount = bundleDiscount; // set the global so updateTotal() uses it
+                }
+
+                // Shipping: free if post-discount subtotal >= R1000 or Johannesburg
+                const discountedSubtotal = subtotal - bundleDiscount;
+                let shipping = 50;
+                if (discountedSubtotal >= 1000) {
                     shipping = 0;
                 }
-                cartTotal = subtotal + shipping;
+                cartTotal = discountedSubtotal + shipping;
 
                 document.getElementById('subtotal').innerText = subtotal.toFixed(2);
                 document.getElementById('shipping').innerText = shipping.toFixed(2);
@@ -236,11 +249,12 @@
             const stateVal = document.getElementById('state').value.toLowerCase();
             const addressVal = document.getElementById('address').value.toLowerCase();
             const subtotal = parseFloat(document.getElementById('subtotal').innerText);
+            const discountedSubtotal = subtotal - discount; // account for any active discount
 
             let shipping = 50;
             if (stateVal.includes('johannesburg') || addressVal.includes('johannesburg')) {
                 shipping = 0;
-            } else if (subtotal >= 1200) {
+            } else if (discountedSubtotal >= 1000) {
                 shipping = 0;
             }
 
