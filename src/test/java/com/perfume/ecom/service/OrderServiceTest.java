@@ -150,7 +150,8 @@ class OrderServiceTest {
     }
 
     @Test
-    void placeOrder_shouldApplyFreeShippingForOrdersOver1200() {
+    void placeOrder_shouldApplyFreeShippingForOrdersOver900AfterDiscount() {
+        // Previously tested at R1200; now testing at the new R1000 threshold
         Long userId = 1L;
         User user = new User();
         user.setId(userId);
@@ -159,7 +160,7 @@ class OrderServiceTest {
         cart.setUser(user);
 
         Product product = new Product();
-        product.setPrice(BigDecimal.valueOf(1200));
+        product.setPrice(BigDecimal.valueOf(1000));
 
         CartItem item = new CartItem();
         item.setProduct(product);
@@ -173,15 +174,131 @@ class OrderServiceTest {
         when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArguments()[0]);
 
         CreateOrderRequest request = new CreateOrderRequest();
-        request.setCity("Cape Town"); // Standard shipping area
+        request.setCity("Cape Town");
+
+        Order savedOrder = orderService.placeOrder(userId, request);
+
+        // Subtotal = 1000, no bundle discount (only 1 product)
+        // Shipping = 0 (total >= 1000)
+        // Total = 1000
+        assertEquals(BigDecimal.valueOf(1000.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+    }
+
+    // ----------------------------------------------------------------
+    // Bundle Discount Tests (15% off when 3+ distinct products in cart)
+    // ----------------------------------------------------------------
+
+    @Test
+    void placeOrder_shouldApply15PercentDiscountForThreeDistinctProducts() {
+        Long userId = 1L;
+        User user = new User();
+        user.setId(userId);
+
+        Cart cart = new Cart();
+        cart.setUser(user);
+
+        // 3 distinct products at R400 each — subtotal = R1200
+        List<CartItem> items = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            Product p = new Product();
+            p.setId((long) i);
+            p.setPrice(BigDecimal.valueOf(400));
+            CartItem ci = new CartItem();
+            ci.setProduct(p);
+            ci.setQuantity(1);
+            items.add(ci);
+        }
+        cart.setItems(items);
+
+        when(cartService.getCartByUser(userId)).thenReturn(cart);
+        when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setCity("Cape Town");
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
         // Subtotal = 1200
-        // No discount
-        // Shipping = 0 (Total >= 1200)
-        // Total = 1200
+        // Bundle discount = 15% of 1200 = 180 → discounted subtotal = 1020
+        // Shipping = 0 (1020 >= 1000)
+        // Total = 1020
+        assertEquals(BigDecimal.valueOf(180.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(1020.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+    }
 
-        assertEquals(BigDecimal.valueOf(1200.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+    @Test
+    void placeOrder_shouldNotApplyBundleDiscountForTwoDistinctProducts() {
+        Long userId = 1L;
+        User user = new User();
+        user.setId(userId);
+
+        Cart cart = new Cart();
+        cart.setUser(user);
+
+        // 2 distinct products at R400 each — subtotal = R800
+        List<CartItem> items = new ArrayList<>();
+        for (int i = 1; i <= 2; i++) {
+            Product p = new Product();
+            p.setId((long) i);
+            p.setPrice(BigDecimal.valueOf(400));
+            CartItem ci = new CartItem();
+            ci.setProduct(p);
+            ci.setQuantity(1);
+            items.add(ci);
+        }
+        cart.setItems(items);
+
+        when(cartService.getCartByUser(userId)).thenReturn(cart);
+        when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setCity("Cape Town");
+
+        Order savedOrder = orderService.placeOrder(userId, request);
+
+        // Subtotal = 800, no bundle discount (only 2 distinct products)
+        // Shipping = 50 (800 < 1000)
+        // Total = 850
+        assertEquals(BigDecimal.ZERO,
+                savedOrder.getDiscountAmount() == null ? BigDecimal.ZERO : savedOrder.getDiscountAmount());
+        assertEquals(BigDecimal.valueOf(850.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+    }
+
+    @Test
+    void placeOrder_shouldApplyBundleDiscountAndFreeShippingTogether() {
+        Long userId = 1L;
+        User user = new User();
+        user.setId(userId);
+
+        Cart cart = new Cart();
+        cart.setUser(user);
+
+        // 3 distinct products at R400 each — subtotal = R1200
+        // After 15% discount → R1020 which is >= R1000, so free shipping too
+        List<CartItem> items = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            Product p = new Product();
+            p.setId((long) i);
+            p.setPrice(BigDecimal.valueOf(400));
+            CartItem ci = new CartItem();
+            ci.setProduct(p);
+            ci.setQuantity(1);
+            items.add(ci);
+        }
+        cart.setItems(items);
+
+        when(cartService.getCartByUser(userId)).thenReturn(cart);
+        when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setCity("Cape Town");
+
+        Order savedOrder = orderService.placeOrder(userId, request);
+
+        // Bundle discount applies first (15% of 1200 = 180) → 1020
+        // 1020 >= 1000 → free shipping
+        // Total = 1020
+        assertEquals(BigDecimal.valueOf(180.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(1020.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 }

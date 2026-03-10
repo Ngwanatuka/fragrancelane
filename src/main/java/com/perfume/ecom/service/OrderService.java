@@ -54,33 +54,44 @@ public class OrderService {
                 .map(item -> item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // Valentine's Day Promotion (LOVE14)
+        // --- Bundle Discount (15% off when 3+ distinct products in cart) ---
         BigDecimal discount = BigDecimal.ZERO;
         String promoCode = request != null ? request.getPromoCode() : null;
 
+        long distinctProductCount = cart.getItems().stream()
+                .map(item -> item.getProduct().getId())
+                .distinct()
+                .count();
+
+        if (distinctProductCount >= 3) {
+            discount = total.multiply(BigDecimal.valueOf(0.15));
+            order.setPromoCode("BUNDLE15");
+            order.setDiscountAmount(discount);
+            total = total.subtract(discount);
+        }
+
+        // --- Promo Code Discounts ---
         if (promoCode != null && "LOVE14".equalsIgnoreCase(promoCode)) {
-            // Hardcoded date check: before Feb 15, 2026 (72h from now roughly)
             LocalDateTime expiryDate = LocalDateTime.of(2026, 2, 15, 0, 0);
             if (LocalDateTime.now().isBefore(expiryDate)) {
-                discount = total.multiply(BigDecimal.valueOf(0.14));
+                BigDecimal promoDiscount = total.multiply(BigDecimal.valueOf(0.14));
+                discount = discount.add(promoDiscount);
                 order.setPromoCode("LOVE14");
                 order.setDiscountAmount(discount);
-                total = total.subtract(discount);
+                total = total.subtract(promoDiscount);
             }
         }
 
-        // Shipping Logic
-        BigDecimal shippingCost = BigDecimal.valueOf(50); // Default
+        // --- Shipping Logic (free over R1000, or Johannesburg) ---
+        BigDecimal shippingCost = BigDecimal.valueOf(50);
         String city = request != null ? request.getCity() : "";
         String state = request != null ? request.getState() : "";
         String address = request != null ? request.getShippingAddress() : "";
 
-        // Check for Johannesburg in address fields (case-insensitive) or if total >=
-        // 1200
         if ((city != null && city.toLowerCase().contains("johannesburg")) ||
                 (state != null && state.toLowerCase().contains("johannesburg")) ||
                 (address != null && address.toLowerCase().contains("johannesburg")) ||
-                (total.compareTo(BigDecimal.valueOf(1200)) >= 0)) {
+                (total.compareTo(BigDecimal.valueOf(1000)) >= 0)) {
             shippingCost = BigDecimal.ZERO;
         }
 

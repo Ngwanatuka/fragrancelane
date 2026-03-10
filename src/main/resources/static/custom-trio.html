@@ -17,7 +17,7 @@
 
     <!-- Top Banner -->
     <div class="bg-dark text-white text-center py-2 fs-6 fw-bold" style="letter-spacing: 1px;">
-        FREE SHIPPING ON BUNDLES &amp; ORDERS OVER R900
+        FREE SHIPPING ON BUNDLES &amp; ORDERS OVER R1000
     </div>
 
     <nav class="navbar navbar-light bg-white sticky-top shadow-sm">
@@ -48,15 +48,14 @@
                 &nbsp;›&nbsp; Build Yours
             </p>
             <h1>Build Your Custom Trio</h1>
-            <p>Choose any 3 fragrances from our collection.<br>Mix moods, occasions, and seasons — the selection is
-                yours.</p>
+            <p>Choose any 3 fragrances from our collection.<br>Pick your 3, get 15% off automatically.</p>
 
             <!-- Price Display -->
             <div class="trio-price-display">
-                <div class="bundle-price-label">Any 3 Fragrances for</div>
-                <div class="bundle-price-value">R899</div>
+                <div class="bundle-price-label">Bundle Discount</div>
+                <div class="bundle-price-value">15% Off</div>
                 <div style="font-size:0.75rem; color:rgba(212,175,55,0.6); margin-top:4px;" id="savings-display">Select
-                    your 3 scents below</div>
+                    3 scents to see your price</div>
             </div>
         </div>
     </header>
@@ -151,9 +150,9 @@
     <script src="js/app.js"></script>
     <script>
         // ================================================
-        // CUSTOM TRIO CONFIG
+        // CUSTOM TRIO CONFIG — 15% off any 3
         // ================================================
-        const TRIO_BUNDLE_PRICE = 899;
+        const BUNDLE_DISCOUNT_PCT = 15;
         const MAX_SELECTION = 3;
 
         let allProducts = [];
@@ -249,6 +248,12 @@
         // ------------------------------------------------
         function updateSelectionUI() {
             const count = selectedProducts.size;
+            const selectedArr = Array.from(selectedProducts.values());
+
+            // Calculate dynamic 15% discounted price
+            const individualTotal = selectedArr.reduce((s, p) => s + parseFloat(p.price), 0);
+            const bundlePrice = individualTotal * (1 - BUNDLE_DISCOUNT_PCT / 100);
+            const savings = individualTotal * (BUNDLE_DISCOUNT_PCT / 100);
 
             // Counter
             document.getElementById('selection-count').textContent = count;
@@ -260,14 +265,13 @@
             const addBtn = document.getElementById('add-trio-btn');
             addBtn.disabled = count < MAX_SELECTION;
             if (count === MAX_SELECTION) {
-                addBtn.textContent = `Add Trio to Cart ✦`;
+                addBtn.textContent = `Add Trio to Cart — R${bundlePrice.toFixed(0)} ✦`;
             } else {
                 addBtn.textContent = `Add Trio to Cart (${MAX_SELECTION - count} more needed)`;
             }
 
             // Selected preview
             const previewContainer = document.getElementById('selected-preview');
-            const selectedArr = Array.from(selectedProducts.values());
             previewContainer.innerHTML = selectedArr.map(p => `
                 <div style="position:relative; cursor:pointer;" onclick="toggleProduct(${p.id})" title="Remove ${p.name}">
                     <img src="${p.imageUrl || 'https://via.placeholder.com/40'}" 
@@ -280,20 +284,18 @@
             // Savings callout
             const calloutContainer = document.getElementById('save-callout-container');
             if (count === MAX_SELECTION) {
-                const individualTotal = selectedArr.reduce((s, p) => s + parseFloat(p.price), 0);
-                const savings = Math.round(individualTotal - TRIO_BUNDLE_PRICE);
                 document.getElementById('dynamic-savings').textContent =
-                    savings > 0 ? `✦ You Save R${savings}` : '✦ Bundle Savings Applied';
+                    `✦ You Save R${savings.toFixed(0)} — 15% off your total`;
                 calloutContainer.style.display = 'block';
 
                 // Update hero savings display
                 document.getElementById('savings-display').textContent =
-                    savings > 0 ? `You save R${savings} with this bundle!` : 'Great value bundle!';
+                    `Your price: R${bundlePrice.toFixed(0)} (was R${individualTotal.toFixed(0)})`;
             } else {
                 calloutContainer.style.display = 'none';
                 const remaining = MAX_SELECTION - count;
                 document.getElementById('savings-display').textContent =
-                    count === 0 ? 'Select your 3 scents below' : `${remaining} more to complete your trio`;
+                    count === 0 ? 'Select 3 scents to see your price' : `${remaining} more to unlock your 15% discount`;
             }
         }
 
