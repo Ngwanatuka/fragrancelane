@@ -19,20 +19,21 @@ public class AdminSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        String adminEmail = "ngwanatuka@fragrancelane.online";
-        Optional<User> userOpt = userRepository.findByEmail(adminEmail);
-
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
-            if (user.getRole() != Role.ADMIN) {
-                user.setRole(Role.ADMIN);
-                userRepository.save(user);
-                System.out.println("Successfully granted ADMIN role to " + adminEmail);
+        for (String adminEmail : new String[] { "ngwanatuka@gmail.com", "ngwanatuka@fragrancelane.online" }) {
+            Optional<User> userOpt = userRepository.findByEmail(adminEmail);
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                if (user.getRole() != Role.ADMIN) {
+                    user.setRole(Role.ADMIN);
+                    userRepository.save(user);
+                    System.out.println("Successfully granted ADMIN role to " + adminEmail);
+                } else {
+                    System.out.println("User " + adminEmail + " is already an ADMIN.");
+                }
             } else {
-                System.out.println("User " + adminEmail + " is already an ADMIN.");
+                System.out.println(
+                        "Could not find user " + adminEmail + " to grant ADMIN role. They must sign up first.");
             }
-        } else {
-            System.out.println("Could not find user " + adminEmail + " to grant ADMIN role. They must sign up first.");
         }
     }
 }

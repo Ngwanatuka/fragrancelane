@@ -547,6 +547,9 @@
             window.location.href = 'login.html';
         }
 
+        // Logout button
+        document.getElementById('logout-btn').addEventListener('click', logout);
+
         // --- Product Tab Logic ---
         // Load categories from API
         async function loadCategories() {

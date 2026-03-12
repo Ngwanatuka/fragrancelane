@@ -37,7 +37,8 @@ public class CustomJwtAuthenticationConverter implements Converter<Jwt, Abstract
             // Fallback: Check for email claim if available (mainly for ID tokens or custom
             // configured Access Tokens)
             String email = jwt.getClaimAsString("email");
-            if ("ngwanatuka@fragrancelane.online".equalsIgnoreCase(email)) {
+            if ("ngwanatuka@gmail.com".equalsIgnoreCase(email)
+                    || "ngwanatuka@fragrancelane.online".equalsIgnoreCase(email)) {
                 authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
             } else {
                 authorities.add(new SimpleGrantedAuthority("ROLE_USER"));

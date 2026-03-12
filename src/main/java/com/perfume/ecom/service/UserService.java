@@ -35,7 +35,8 @@ public class UserService {
             existingUser = userRepository.findByUsername(username);
         }
 
-        Role role = "ngwanatuka@gmail.com".equalsIgnoreCase(email) ? Role.ADMIN : Role.USER;
+        Role role = ("ngwanatuka@gmail.com".equalsIgnoreCase(email)
+                || "ngwanatuka@fragrancelane.online".equalsIgnoreCase(email)) ? Role.ADMIN : Role.USER;
 
         if (existingUser.isPresent()) {
             User user = existingUser.get();

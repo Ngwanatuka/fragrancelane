@@ -102,6 +102,8 @@ public class OrderManagementController {
                     order.getUser().getUsername();
                     emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
                     emailService.sendNewOrderAdminNotification(order);
+                    order.setReceiptEmailSent(true);
+                    orderRepository.save(order);
                     successCount++;
                 }
             } catch (Exception e) {
@@ -124,6 +126,8 @@ public class OrderManagementController {
                 order.getUser().getUsername();
                 emailService.sendOrderConfirmation(order.getUser().getEmail(), order);
                 emailService.sendNewOrderAdminNotification(order);
+                order.setReceiptEmailSent(true);
+                orderRepository.save(order);
                 return ResponseEntity.ok(Map.of("message", "Receipt resent successfully"));
             }
             return ResponseEntity.badRequest().body(Map.of("error", "Order has no user"));
