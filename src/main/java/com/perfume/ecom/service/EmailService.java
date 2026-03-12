@@ -29,7 +29,7 @@ public class EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
-            helper.setFrom(fromEmail);
+            helper.setFrom("orders@fragrancelane.online", "Fragrance Lane");
             helper.setTo(to);
             helper.setSubject("Order Confirmation - Order #" + order.getId());
 

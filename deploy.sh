@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-SERVER_IP="184.73.191.101"
+SERVER_IP="184.72.76.127"
 SSH_USER="ubuntu"
 KEY_PATH="perfume-key.pem"
 
@@ -97,10 +97,11 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << 'EOF'
     NEW_CONTAINER_IP=$(sudo docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $NEW_CONTAINER_ID)
     
     attempt_counter=0
-    max_attempts=30
-    until $(curl --output /dev/null --silent --head --fail http://$NEW_CONTAINER_IP:8080/actuator/health || curl --output /dev/null --silent --head --fail http://$NEW_CONTAINER_IP:8080/); do
+    max_attempts=60
+    until curl --output /dev/null --silent --fail http://$NEW_CONTAINER_IP:8080/actuator/health || curl --output /dev/null --silent --fail http://$NEW_CONTAINER_IP:8080/; do
         if [ ${attempt_counter} -eq ${max_attempts} ];then
           echo "Max attempts reached. Container failed to start properly."
+          sudo docker logs $NEW_CONTAINER_ID --tail 50
           sudo docker stop $NEW_CONTAINER_ID
           sudo docker rm $NEW_CONTAINER_ID
           exit 1
