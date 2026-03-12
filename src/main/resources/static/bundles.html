@@ -276,7 +276,7 @@
                             </div>
                             <span class="bundle-save-badge">-15%</span>
                         </div>
-                        <button class="btn-bundle-cta" onclick="addBundleToCart(${JSON.stringify(validProducts.map(p => p.id))}, '${bundle.name}')">
+                        <button class="btn-bundle-cta" onclick="addBundleToCart(${JSON.stringify(validProducts.map(p => p.id))}, ${JSON.stringify(bundle.name).replace(/\"/g, '&quot;')})">
                             Add Bundle to Cart
                         </button>
                     </div>
