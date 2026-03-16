@@ -1,14 +1,7 @@
-# Build Stage
-FROM maven:3.9-eclipse-temurin-17 AS build
-WORKDIR /app
-COPY pom.xml .
-COPY src ./src
-RUN MAVEN_OPTS="-Xmx512m" mvn clean package -Dmaven.test.skip=true
-
 # Run Stage
 FROM eclipse-temurin:17-jdk-alpine
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY ./target/*.jar /app/app.jar
 
 EXPOSE 8080
 
