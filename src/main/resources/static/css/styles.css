@@ -273,6 +273,29 @@ h6,
     .navbar-brand {
         font-size: 1.4rem;
     }
+
+    /* Scrollable Tabs for Mobile */
+    .nav-tabs-wrapper {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -15px 1.5rem;
+        padding: 0 15px;
+    }
+
+    .nav-tabs-wrapper::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-tabs {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        border-bottom: 2px solid #f8f9fa !important;
+    }
+
+    .nav-tabs .nav-link {
+        padding: 10px 20px;
+    }
 }
 
 /* Cart Badge Styling - Orange Circle */

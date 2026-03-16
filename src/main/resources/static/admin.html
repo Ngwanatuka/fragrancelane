@@ -29,24 +29,26 @@
     </nav>
 
     <div class="container py-5">
-        <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard"
-                    type="button" role="tab">Dashboard</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="add-product-tab" data-bs-toggle="tab" data-bs-target="#add-product"
-                    type="button" role="tab">Add Product</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="manage-products-tab" data-bs-toggle="tab" data-bs-target="#manage-products"
-                    type="button" role="tab">Manage Products</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button"
-                    role="tab">Manage Orders</button>
-            </li>
-        </ul>
+        <div class="nav-tabs-wrapper mb-4">
+            <ul class="nav nav-tabs border-0" id="adminTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard"
+                        type="button" role="tab">Dashboard</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="add-product-tab" data-bs-toggle="tab" data-bs-target="#add-product"
+                        type="button" role="tab">Add Product</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="manage-products-tab" data-bs-toggle="tab"
+                        data-bs-target="#manage-products" type="button" role="tab">Manage Products</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button"
+                        role="tab">Manage Orders</button>
+                </li>
+            </ul>
+        </div>
 
         <div class="tab-content" id="adminTabsContent">
             <!-- Dashboard Tab -->
@@ -285,17 +287,17 @@
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
-                            <tr>
-                                <th style="width:60px;">ID</th>
+                            <tr class="text-nowrap">
+                                <th style="width:60px;" class="d-none d-lg-table-cell">ID</th>
                                 <th>Image</th>
                                 <th>Name</th>
-                                <th>Brand</th>
+                                <th class="d-none d-md-table-cell">Brand</th>
                                 <th>Price</th>
-                                <th>Category</th>
-                                <th>Status</th>
-                                <th>Seasonal</th>
-                                <th>Season</th>
-                                <th>Actions</th>
+                                <th class="d-none d-lg-table-cell">Category</th>
+                                <th class="d-none d-md-table-cell">Status</th>
+                                <th class="d-none d-xl-table-cell">Seasonal</th>
+                                <th class="d-none d-xl-table-cell">Season</th>
+                                <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="products-table-body">
@@ -316,18 +318,18 @@
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
-                            <tr>
+                            <tr class="text-nowrap">
                                 <th>Order ID</th>
-                                <th>User</th>
+                                <th class="d-none d-lg-table-cell">User</th>
                                 <th>Date</th>
-                                <th>Items</th>
-                                <th>Shipping Info</th>
+                                <th class="d-none d-md-table-cell">Items</th>
+                                <th class="d-none d-xl-table-cell">Shipping Info</th>
                                 <th>Total</th>
-                                <th>Order Status</th>
-                                <th>Payment Status</th>
-                                <th>Payment ID</th>
-                                <th>Email</th>
-                                <th>Actions</th>
+                                <th>Status</th>
+                                <th class="d-none d-md-table-cell">Payment</th>
+                                <th class="d-none d-xxl-table-cell">Payment ID</th>
+                                <th class="d-none d-lg-table-cell">Email</th>
+                                <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="orders-table-body">
@@ -919,16 +921,16 @@
                 const emailBadgeColor = order.receiptEmailSent ? 'success' : 'danger';
 
                 tr.innerHTML = `
-                    <td class="align-middle fw-bold text-secondary">#${order.id}</td>
-                    <td class="align-middle">${order.user ? order.user.username : 'N/A'}</td>
-                    <td class="align-middle">${new Date(order.createdDate).toLocaleDateString()}</td>
-                    <td class="align-middle">${itemsList}</td>
-                    <td class="align-middle">${shippingInfo}</td>
-                    <td class="align-middle fw-bold">R ${order.totalAmount.toFixed(2)}</td>
+                    <td class="align-middle fw-bold text-secondary text-nowrap">#${order.id}</td>
+                    <td class="align-middle d-none d-lg-table-cell">${order.user ? order.user.username : 'N/A'}</td>
+                    <td class="align-middle text-nowrap">${new Date(order.createdDate).toLocaleDateString()}</td>
+                    <td class="align-middle d-none d-md-table-cell">${itemsList}</td>
+                    <td class="align-middle d-none d-xl-table-cell">${shippingInfo}</td>
+                    <td class="align-middle fw-bold text-nowrap">R ${order.totalAmount.toFixed(2)}</td>
                     <td class="align-middle"><span class="badge rounded-pill bg-${getStatusColor(order.status)}">${order.status}</span></td>
-                    <td class="align-middle"><span class="badge rounded-pill bg-${paymentStatusColor}">${order.paymentStatus || 'PENDING'}</span></td>
-                    <td class="align-middle"><small class="text-muted font-monospace">${order.paymentId ? order.paymentId.substring(0, 10) + '...' : 'N/A'}</small></td>
-                    <td class="align-middle"><span class="badge rounded-pill bg-${emailBadgeColor}">${emailBadgeLabel}</span></td>
+                    <td class="align-middle d-none d-md-table-cell"><span class="badge rounded-pill bg-${paymentStatusColor}">${order.paymentStatus || 'PENDING'}</span></td>
+                    <td class="align-middle d-none d-xxl-table-cell"><small class="text-muted font-monospace">${order.paymentId ? order.paymentId.substring(0, 10) + '...' : 'N/A'}</small></td>
+                    <td class="align-middle d-none d-lg-table-cell"><span class="badge rounded-pill bg-${emailBadgeColor}">${emailBadgeLabel}</span></td>
                     <td class="align-middle text-end">
                         <div class="dropdown">
                             <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -1091,17 +1093,17 @@
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="align-middle">
+                    <td class="align-middle d-none d-lg-table-cell">
                         <span class="badge bg-light text-secondary border font-monospace" style="font-size:0.75rem; letter-spacing:0.5px;">#${product.id}</span>
                     </td>
                     <td class="align-middle"><img src="${product.imageUrl || 'https://via.placeholder.com/50'}" alt="${product.name}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;"></td>
                     <td class="align-middle fw-medium">${product.name}</td>
-                    <td class="align-middle">${product.brand}</td>
-                    <td class="align-middle">R ${product.price.toFixed(2)}</td>
-                    <td class="align-middle">${product.category?.name || 'N/A'}</td>
-                    <td class="align-middle"><span class="badge rounded-pill bg-${product.active ? 'success' : 'secondary'}">${product.active ? 'Active' : 'Inactive'}</span></td>
-                    <td class="align-middle"><span class="badge rounded-pill bg-${product.seasonal ? 'info' : 'light text-dark'}">${product.seasonal ? 'Yes' : 'No'}</span></td>
-                    <td class="align-middle">${seasonBadge}</td>
+                    <td class="align-middle d-none d-md-table-cell">${product.brand}</td>
+                    <td class="align-middle text-nowrap">R ${product.price.toFixed(2)}</td>
+                    <td class="align-middle d-none d-lg-table-cell">${product.category?.name || 'N/A'}</td>
+                    <td class="align-middle d-none d-md-table-cell"><span class="badge rounded-pill bg-${product.active ? 'success' : 'secondary'}">${product.active ? 'Active' : 'Inactive'}</span></td>
+                    <td class="align-middle d-none d-xl-table-cell"><span class="badge rounded-pill bg-${product.seasonal ? 'info' : 'light text-dark'}">${product.seasonal ? 'Yes' : 'No'}</span></td>
+                    <td class="align-middle d-none d-xl-table-cell">${seasonBadge}</td>
                     <td class="align-middle text-end">
                         <div class="dropdown">
                             <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
