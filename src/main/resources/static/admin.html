@@ -498,6 +498,14 @@
                         </div>
 
                         <div class="mb-3">
+                            <label class="form-label">Product Image</label>
+                            <input type="file" id="editImageInput" class="form-control" accept="image/*">
+                            <div class="mt-2 text-center">
+                                <img id="editPreview" src="" class="img-fluid d-none" style="max-height: 200px;">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label">Image URL</label>
                             <input type="text" id="editImageUrl" class="form-control">
                         </div>
@@ -598,7 +606,7 @@
         // Load categories on page load
         loadCategories();
 
-        // Image Upload
+        // Image Upload for Add Product
         document.getElementById('imageInput').addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -630,6 +638,42 @@
             } catch (err) {
                 console.error(err);
                 alert('Image upload error');
+            }
+        });
+
+        // Image Upload for Edit Product
+        document.getElementById('editImageInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = document.getElementById('editPreview');
+                img.src = e.target.result;
+                img.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/upload`, {
+                    method: 'POST',
+                    headers: authHeader(true),
+                    body: formData
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('editImageUrl').value = data.fileUrl;
+                    showToast('Image uploaded successfully', 'success');
+                } else {
+                    showToast('Image upload failed', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Image upload error', 'error');
             }
         });
 
@@ -1336,6 +1380,16 @@
                 document.getElementById('editScentTop').value = notes.top ? notes.top.join(', ') : '';
                 document.getElementById('editScentHeart').value = notes.heart ? notes.heart.join(', ') : '';
                 document.getElementById('editScentBase').value = notes.base ? notes.base.join(', ') : '';
+
+                // Set preview image if URL exists
+                const editPreview = document.getElementById('editPreview');
+                if (product.imageUrl) {
+                    editPreview.src = product.imageUrl;
+                    editPreview.classList.remove('d-none');
+                } else {
+                    editPreview.src = '';
+                    editPreview.classList.add('d-none');
+                }
 
                 const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
                 modal.show();
