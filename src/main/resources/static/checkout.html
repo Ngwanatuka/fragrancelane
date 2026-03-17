@@ -226,26 +226,26 @@
             } else if (code.toUpperCase() === 'BIRTHDAY20') {
                 const user = await refreshUser();
                 if (!user || !user.dateOfBirth) {
-                    msg.className = 'form-text text-warning';
-                    msg.innerText = 'Please set your birthday in your profile first.';
+                    const birthdayModal = new bootstrap.Modal(document.getElementById('birthdayModal'));
+                    birthdayModal.show();
                     resetPromo();
                     return;
                 }
 
                 const dob = new Date(user.dateOfBirth);
                 const today = new Date();
-                
+
                 if (dob.getMonth() === today.getMonth() && dob.getDate() === today.getDate()) {
                     currentPromoCode = 'BIRTHDAY20';
-                    
+
                     // Logic to calculate discount: 
                     // 1. Get cart items to identify most expensive if bundle
                     const cartResponse = await fetch(`${API_BASE_URL}/cart/${user.id}`, { headers: authHeader() });
                     const cart = await cartResponse.json();
-                    
+
                     const subtotal = parseFloat(document.getElementById('subtotal').innerText);
                     const distinctProductIds = new Set(cart.items.map(item => item.product.id));
-                    
+
                     if (distinctProductIds.size >= 3) {
                         // Bundle rule: 20% off most expensive
                         const maxPrice = Math.max(...cart.items.map(item => item.product.price));
@@ -491,6 +491,77 @@
                 alert('Error initiating payment: ' + error.message);
                 payButton.innerText = "Pay with Yoco";
                 payButton.disabled = false;
+            }
+        });
+    </script>
+
+    <!-- Birthday Modal -->
+    <div class="modal fade" id="birthdayModal" tabindex="-1" aria-labelledby="birthdayModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                <div class="modal-header border-0 bg-light" style="border-radius: 15px 15px 0 0;">
+                    <h5 class="modal-title fw-bold" id="birthdayModalLabel">🎊 Happy Almost Birthday!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="mb-4">To unlock your <strong>BIRTHDAY20</strong> discount, we just need to know your
+                        special day! ✨</p>
+                    <div class="mb-3">
+                        <label for="modalDobInput" class="form-label">When is your birthday?</label>
+                        <input type="date" class="form-control form-control-lg" id="modalDobInput" required>
+                        <small class="text-muted mt-2 d-block">This can only be set once! 🔒</small>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pb-4 justify-content-center">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Later</button>
+                    <button type="button" id="saveBirthdayBtn" class="btn btn-primary px-4 fw-bold">Save & Apply
+                        Discount!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById('saveBirthdayBtn').addEventListener('click', async () => {
+            const dob = document.getElementById('modalDobInput').value;
+            if (!dob) {
+                alert('Please select your birthday!');
+                return;
+            }
+
+            const btn = document.getElementById('saveBirthdayBtn');
+            btn.disabled = true;
+            btn.innerText = 'Saving...';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/user/profile`, {
+                    method: 'PUT',
+                    headers: authHeader(),
+                    body: JSON.stringify({ dateOfBirth: dob })
+                });
+
+                if (res.ok) {
+                    // Hide modal
+                    const modalEl = document.getElementById('birthdayModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+
+                    // Refresh user and re-apply promo
+                    await refreshUser();
+                    document.getElementById('applyPromoBtn').click();
+                } else {
+                    const err = await res.json();
+                    alert('Error: ' + (err.message || 'Failed to save birthday'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Save & Apply Discount!';
             }
         });
     </script>
