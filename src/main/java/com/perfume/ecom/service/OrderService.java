@@ -63,7 +63,34 @@ public class OrderService {
                 .distinct()
                 .count();
 
-        if (distinctProductCount >= 3) {
+        // --- Birthday Promo Code Logic ---
+        boolean isBirthdayApplied = false;
+        if (promoCode != null && "BIRTHDAY20".equalsIgnoreCase(promoCode)) {
+            User user = cart.getUser();
+            java.time.LocalDate today = java.time.LocalDate.now();
+            if (user.getDateOfBirth() != null &&
+                    user.getDateOfBirth().getMonth() == today.getMonth() &&
+                    user.getDateOfBirth().getDayOfMonth() == today.getDayOfMonth()) {
+
+                if (distinctProductCount >= 3) {
+                    // Bundle: 20% off most expensive item
+                    BigDecimal maxPrice = cart.getItems().stream()
+                            .map(item -> item.getProduct().getPrice())
+                            .max(BigDecimal::compareTo)
+                            .orElse(BigDecimal.ZERO);
+                    discount = maxPrice.multiply(BigDecimal.valueOf(0.20));
+                } else {
+                    // Single/Few items: 20% off total
+                    discount = total.multiply(BigDecimal.valueOf(0.20));
+                }
+                order.setPromoCode("BIRTHDAY20");
+                order.setDiscountAmount(discount);
+                total = total.subtract(discount);
+                isBirthdayApplied = true;
+            }
+        }
+
+        if (!isBirthdayApplied && distinctProductCount >= 3) {
             discount = total.multiply(BigDecimal.valueOf(0.15));
             order.setPromoCode("BUNDLE15");
             order.setDiscountAmount(discount);
@@ -71,7 +98,7 @@ public class OrderService {
         }
 
         // --- Promo Code Discounts ---
-        if (promoCode != null && "LOVE14".equalsIgnoreCase(promoCode)) {
+        if (!isBirthdayApplied && promoCode != null && "LOVE14".equalsIgnoreCase(promoCode)) {
             LocalDateTime expiryDate = LocalDateTime.of(2026, 2, 15, 0, 0);
             if (LocalDateTime.now().isBefore(expiryDate)) {
                 BigDecimal promoDiscount = total.multiply(BigDecimal.valueOf(0.14));

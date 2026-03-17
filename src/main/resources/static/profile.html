@@ -35,6 +35,13 @@
                     <h3 id="username-display">User</h3>
                     <p id="email-display" class="text-muted">Loading...</p>
                     <hr>
+                    <div class="mb-3">
+                        <label for="dob-input" class="form-label">Birthday</label>
+                        <input type="date" class="form-control" id="dob-input">
+                        <div id="dob-message" class="form-text mt-1">Set your birthday to use special promo codes!</div>
+                        <button id="save-profile-btn" class="btn btn-primary btn-sm mt-3 w-100">Save Profile</button>
+                    </div>
+                    <hr>
                     <p>Total Orders: <span id="order-count">0</span></p>
                     <button id="logout-btn" class="btn btn-outline-danger w-100 mt-3">Logout</button>
                 </div>
@@ -60,8 +67,53 @@
 
         document.getElementById('logout-btn').addEventListener('click', logout);
 
-        document.getElementById('username-display').textContent = user.username;
-        document.getElementById('email-display').textContent = user.email;
+        async function loadProfile() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/user/me`, {
+                    headers: authHeader()
+                });
+                if (res.ok) {
+                    const freshUser = await res.json();
+                    document.getElementById('username-display').textContent = freshUser.username;
+                    document.getElementById('email-display').textContent = freshUser.email;
+                    if (freshUser.dateOfBirth) {
+                        const dobInput = document.getElementById('dob-input');
+                        dobInput.value = freshUser.dateOfBirth;
+                        dobInput.disabled = true;
+
+                        document.getElementById('save-profile-btn').style.display = 'none';
+                        const msgDiv = document.getElementById('dob-message');
+                        msgDiv.className = 'form-text text-danger mt-1';
+                        msgDiv.innerHTML = 'Birthday is locked. For changes, contact <a href="mailto:ngwanatuka@fragrancelane.online">ngwanatuka@fragrancelane.online</a>';
+                    }
+                    localStorage.setItem('user', JSON.stringify({ ...user, ...freshUser }));
+                }
+            } catch (err) {
+                console.error("Failed to load profile:", err);
+            }
+        }
+
+        document.getElementById('save-profile-btn').addEventListener('click', async () => {
+            const dob = document.getElementById('dob-input').value;
+            try {
+                const res = await fetch(`${API_BASE_URL}/user/profile`, {
+                    method: 'PUT',
+                    headers: authHeader(),
+                    body: JSON.stringify({ dateOfBirth: dob })
+                });
+                if (res.ok) {
+                    showToast('Profile updated!', 'success');
+                    loadProfile();
+                } else {
+                    showToast('Failed to update profile.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error updating profile.', 'error');
+            }
+        });
+
+        loadProfile();
 
         async function loadUserOrders() {
             try {

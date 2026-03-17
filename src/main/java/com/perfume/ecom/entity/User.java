@@ -26,4 +26,7 @@ public class User {
     @Column(nullable = false)
     private Role role = Role.USER;
 
+    @Column
+    private java.time.LocalDate dateOfBirth;
+
 }

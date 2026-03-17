@@ -199,22 +199,17 @@
         let currentPromoCode = null;
         let discount = 0;
 
-        document.getElementById('applyPromoBtn').addEventListener('click', () => {
+        document.getElementById('applyPromoBtn').addEventListener('click', async () => {
             const code = document.getElementById('promoCode').value.trim();
             const msg = document.getElementById('promoMessage');
             const discountRow = document.getElementById('discountRow');
             const discountSpan = document.getElementById('discountAmount');
 
             if (code.toUpperCase() === 'LOVE14') {
-                // Check date (optional on client, strictly enforced on server)
                 const now = new Date();
                 const expiry = new Date('2026-02-15T00:00:00');
                 if (now < expiry) {
                     currentPromoCode = 'LOVE14';
-                    // Calculate 14% of subtotal
-                    // We need to re-calculate based on cart items subtotal available in scope? 
-                    // Let's grab it from the DOM for simplicity or store it globally.
-                    // Updating global state approach:
                     const subtotal = parseFloat(document.getElementById('subtotal').innerText);
                     discount = subtotal * 0.14;
 
@@ -226,20 +221,84 @@
                 } else {
                     msg.className = 'form-text text-danger';
                     msg.innerText = 'This promo code has expired.';
-                    currentPromoCode = null;
-                    discount = 0;
-                    discountRow.style.setProperty('display', 'none', 'important');
+                    resetPromo();
+                }
+            } else if (code.toUpperCase() === 'BIRTHDAY20') {
+                const user = await refreshUser();
+                if (!user || !user.dateOfBirth) {
+                    msg.className = 'form-text text-warning';
+                    msg.innerText = 'Please set your birthday in your profile first.';
+                    resetPromo();
+                    return;
+                }
+
+                const dob = new Date(user.dateOfBirth);
+                const today = new Date();
+                
+                if (dob.getMonth() === today.getMonth() && dob.getDate() === today.getDate()) {
+                    currentPromoCode = 'BIRTHDAY20';
+                    
+                    // Logic to calculate discount: 
+                    // 1. Get cart items to identify most expensive if bundle
+                    const cartResponse = await fetch(`${API_BASE_URL}/cart/${user.id}`, { headers: authHeader() });
+                    const cart = await cartResponse.json();
+                    
+                    const subtotal = parseFloat(document.getElementById('subtotal').innerText);
+                    const distinctProductIds = new Set(cart.items.map(item => item.product.id));
+                    
+                    if (distinctProductIds.size >= 3) {
+                        // Bundle rule: 20% off most expensive
+                        const maxPrice = Math.max(...cart.items.map(item => item.product.price));
+                        discount = maxPrice * 0.20;
+                        discountSpan.innerHTML = `<strong style="color:#198754;">-R ${discount.toFixed(2)}</strong> <small class="text-muted">(Birthday 20% on Top Perfume ✦)</small>`;
+                    } else {
+                        // Single rule: 20% off total
+                        discount = subtotal * 0.20;
+                        discountSpan.innerHTML = `<strong style="color:#198754;">-R ${discount.toFixed(2)}</strong> <small class="text-muted">(Birthday 20% off Total ✦)</small>`;
+                    }
+
+                    discountRow.style.removeProperty('display');
+                    msg.className = 'form-text text-success';
+                    msg.innerText = 'Happy Birthday! 20% discount applied.';
                     updateTotal();
+                } else {
+                    msg.className = 'form-text text-danger';
+                    msg.innerText = "It's not your birthday yet! This code only works on your special day.";
+                    resetPromo();
                 }
             } else {
                 msg.className = 'form-text text-danger';
                 msg.innerText = 'Invalid promo code.';
-                currentPromoCode = null;
-                discount = 0;
-                discountRow.style.setProperty('display', 'none', 'important');
-                updateTotal();
+                resetPromo();
             }
         });
+
+        function resetPromo() {
+            const discountRow = document.getElementById('discountRow');
+            currentPromoCode = null;
+            discount = 0;
+            // Re-apply bundle discount if it was there before? 
+            // Actually, updateTotal handles total, but we need to reset the UI row.
+            // Let's just trigger a reload of the cart totals to be safe, or hide it.
+            discountRow.style.setProperty('display', 'none', 'important');
+            updateTotal();
+        }
+
+        async function refreshUser() {
+            const user = getCurrentUser();
+            if (!user) return null;
+            try {
+                const res = await fetch(`${API_BASE_URL}/user/me`, { headers: authHeader() });
+                if (res.ok) {
+                    const freshUser = await res.json();
+                    localStorage.setItem('user', JSON.stringify({ ...user, ...freshUser }));
+                    return freshUser;
+                }
+            } catch (e) {
+                console.error("Failed to refresh user:", e);
+            }
+            return user;
+        }
 
         // Update shipping based on input
         const addressInputs = ['state', 'city', 'address'];

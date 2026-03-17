@@ -23,6 +23,25 @@ public class UserService {
         return userRepository.findByUsername(username);
     }
 
+    public Optional<User> findByCognitoSub(String sub) {
+        return userRepository.findByCognitoSub(sub);
+    }
+
+    public User updateProfile(String sub, User profileData) {
+        User user = userRepository.findByCognitoSub(sub)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (profileData.getDateOfBirth() != null) {
+            if (user.getDateOfBirth() != null && !user.getDateOfBirth().equals(profileData.getDateOfBirth())) {
+                throw new RuntimeException(
+                        "Birthday is already set and cannot be changed. Please contact support at ngwanatuka@fragrancelane.online for assistance.");
+            }
+            user.setDateOfBirth(profileData.getDateOfBirth());
+        }
+        // Add other fields if necessary
+        return userRepository.save(user);
+    }
+
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(email);
     }

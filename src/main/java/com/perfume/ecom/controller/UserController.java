@@ -32,16 +32,15 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<User> getCurrentUser(@AuthenticationPrincipal Jwt jwt) {
         String sub = jwt.getClaimAsString("sub");
-        // We assume user is already synced if calling /me, but we can try to find by
-        // sub
-        // For now, let's use the same sync logic if we have the info, or just
-        // findByCognitoSub
-        // But userService.findByCognitoSub is not exposed yet (only in Repo).
-        // Let's just use syncUser but we might miss email if not provided.
-        // Actually, easiest is to force frontend to call /sync on login.
-        // So /me might be less critical if /sync does the job.
-        // Let's implement /sync primarily.
-        return ResponseEntity.notFound().build();
+        return userService.findByCognitoSub(sub)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<User> updateProfile(@RequestBody User profileData, @AuthenticationPrincipal Jwt jwt) {
+        String sub = jwt.getClaimAsString("sub");
+        return ResponseEntity.ok(userService.updateProfile(sub, profileData));
     }
 
     @PostMapping("/contact")
