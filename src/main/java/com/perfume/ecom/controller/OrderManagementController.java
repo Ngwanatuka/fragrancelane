@@ -135,4 +135,10 @@ public class OrderManagementController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+    @DeleteMapping("/{orderId}")
+    public ResponseEntity<?> deleteOrder(@PathVariable Long orderId) {
+        orderService.deleteOrder(orderId);
+        return ResponseEntity.ok(Map.of("message", "Order " + orderId + " deleted successfully"));
+    }
 }

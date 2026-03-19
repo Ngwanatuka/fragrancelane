@@ -7,6 +7,20 @@ x-logging: &logging
     max-file: "3"
 
 services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-perfume_db}
+      MYSQL_USER: ${MYSQL_USER:-perfume_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-perfume_password}
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    networks:
+      - perfume_net
 
   nginx:
     image: nginx:1.27

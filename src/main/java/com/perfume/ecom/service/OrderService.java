@@ -149,6 +149,13 @@ public class OrderService {
     }
 
     @Transactional
+    public void deleteOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        orderRepository.delete(order);
+    }
+
+    @Transactional
     public int resendTodayReceipts(com.perfume.ecom.service.EmailService emailService) {
         List<Order> todayOrders = orderRepository.findAll().stream()
                 .filter(o -> "PAID".equalsIgnoreCase(o.getPaymentStatus()))
