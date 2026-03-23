@@ -226,6 +226,35 @@ function addToCart(productId, quantity = 1) {
         });
 }
 
+// Merge Guest Cart into Member Cart after login
+async function mergeGuestCartIntoMemberCart(userId) {
+    const guestCart = getGuestCart();
+    if (guestCart.length === 0) return;
+
+    console.log(`Merging ${guestCart.length} guest items for user ${userId}`);
+
+    const mergePromises = guestCart.map(item => {
+        return fetch(`${API_BASE_URL}/cart/add`, {
+            method: 'POST',
+            headers: authHeader(),
+            body: JSON.stringify({
+                userId: userId,
+                productId: item.product.id,
+                quantity: item.quantity
+            })
+        });
+    });
+
+    try {
+        await Promise.all(mergePromises);
+        localStorage.removeItem('guestCart');
+        console.log("Guest cart successfully merged and cleared.");
+        updateCartBadge();
+    } catch (error) {
+        console.error("Error merging guest cart:", error);
+    }
+}
+
 // Initialize cart badge and profile link on page load
 document.addEventListener('DOMContentLoaded', () => {
     updateCartBadge();

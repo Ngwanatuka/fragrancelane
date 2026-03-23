@@ -61,8 +61,11 @@
             const password = document.getElementById('password').value;
 
             CognitoService.signIn(username, password)
-                .then(data => {
+                .then(async data => {
                     localStorage.setItem('user', JSON.stringify(data));
+
+                    // Merge guest cart items into the newly logged in account
+                    await mergeGuestCartIntoMemberCart(data.id);
 
                     // Handle redirect if present
                     const urlParams = new URLSearchParams(window.location.search);
