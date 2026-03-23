@@ -63,7 +63,11 @@
             CognitoService.signIn(username, password)
                 .then(data => {
                     localStorage.setItem('user', JSON.stringify(data));
-                    window.location.href = 'index.html';
+
+                    // Handle redirect if present
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const redirectUrl = urlParams.get('redirect');
+                    window.location.href = redirectUrl || 'index.html';
                 })
                 .catch(err => {
                     console.error(err);

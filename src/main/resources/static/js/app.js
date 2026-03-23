@@ -54,12 +54,13 @@ const addToGuestCart = (product, quantity) => {
     let cart = getGuestCart();
     const existingItem = cart.find(item => item.product.id === product.id);
 
+    const qty = Number(quantity);
     if (existingItem) {
-        existingItem.quantity += quantity;
+        existingItem.quantity += qty;
     } else {
         cart.push({
             product: product,
-            quantity: quantity
+            quantity: qty
         });
     }
 
@@ -138,7 +139,7 @@ const updateCartBadge = async () => {
     const user = getCurrentUser();
     if (!user) {
         const guestCart = getGuestCart();
-        const itemCount = guestCart.reduce((sum, item) => sum + item.quantity, 0);
+        const itemCount = guestCart.reduce((sum, item) => sum + Number(item.quantity), 0);
         setCartBadge(itemCount);
         return;
     }
