@@ -179,7 +179,19 @@
                     document.getElementById('product-price').innerText = `R${product.price}`;
                     document.getElementById('product-desc').innerText = product.description;
 
-                    const notes = product.scentNotes ? JSON.parse(product.scentNotes) : {};
+                    let notes = {};
+                    try {
+                        if (product.scentNotes) {
+                            if (product.scentNotes.startsWith('{')) {
+                                notes = JSON.parse(product.scentNotes);
+                            } else {
+                                // Fallback for plain text: treat as top notes
+                                notes = { top: product.scentNotes.split(',').map(n => n.trim()) };
+                            }
+                        }
+                    } catch (e) {
+                        console.warn("Could not parse scent notes for product detail:", e);
+                    }
 
                     // Function to get emoji for a note
                     const getEmojiForNote = (noteText) => {

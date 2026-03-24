@@ -1,7 +1,7 @@
 package com.perfume.ecom.service;
 
 import com.perfume.ecom.entity.Product;
-import com.perfume.ecom.repository.ProductRepository;
+import com.perfume.ecom.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +15,10 @@ import java.util.Optional;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final OrderItemRepository orderItemRepository;
+    private final CartItemRepository cartItemRepository;
+    private final ReviewRepository reviewRepository;
+    private final WishlistRepository wishlistRepository;
 
     public Page<Product> getAllProducts(Pageable pageable) {
         return productRepository.findByActiveTrue(pageable);
@@ -73,12 +77,26 @@ public class ProductService {
         return productRepository.save(product);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void deleteProduct(Long id) {
-        // Soft delete: Mark as inactive instead of deleting from DB to preserve order
-        // history
-        productRepository.findById(id).ifPresent(product -> {
-            product.setActive(false);
-            productRepository.save(product);
-        });
+        // Check if product has been ordered
+        if (orderItemRepository.existsByProductId(id)) {
+            // Soft delete if ordered to preserve order history
+            productRepository.findById(id).ifPresent(product -> {
+                product.setActive(false);
+                productRepository.save(product);
+            });
+        } else {
+            // Hard delete if never ordered
+            // 1. Clear reviews
+            reviewRepository.deleteByProductId(id);
+            // 2. Clear cart items
+            cartItemRepository.deleteByProductId(id);
+            // 3. Clear from wishlists (disabled because table wishlist_items doesn't exist
+            // yet)
+            // wishlistRepository.deleteProductFromAllWishlists(id);
+            // 4. Finally delete the product
+            productRepository.deleteById(id);
+        }
     }
 }

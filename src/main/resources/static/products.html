@@ -56,8 +56,7 @@
 
             <!-- Product Grid -->
             <div class="col-md-9">
-                <h2 class="mb-4" style="font-family: 'Playfair Display', serif;">Summer Collection: Mediterranean Edit
-                </h2>
+                <h2 class="mb-4" style="font-family: 'Playfair Display', serif;">All Collections</h2>
                 <div id="product-list" class="row g-4">
                     <div class="text-center">
                         <div class="spinner-border" role="status"></div>
@@ -65,112 +64,126 @@
                 </div>
             </div>
         </div>
-        <footer class="bg-dark text-white py-5 mt-5">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-4 mb-4 mb-md-0">
-                        <h5 class="mb-3">Fragrance Lane</h5>
-                        <p class="text-white-50">Crafting memories through scent. Discover your signature fragrance with
-                            us.</p>
-                        <p>&copy; 2026 Fragrance Lane. All rights reserved.</p>
-                    </div>
-                    <div class="col-md-4 mb-4 mb-md-0">
-                        <h5 class="mb-3">Company</h5>
-                        <ul class="list-unstyled">
-                            <li><a href="about.html" class="text-white-50 text-decoration-none">About Us</a></li>
-                            <li><a href="contact.html" class="text-white-50 text-decoration-none">Contact Us</a></li>
-                            <li><a href="faq.html" class="text-white-50 text-decoration-none">FAQ</a></li>
-                        </ul>
-                    </div>
-                    <div class="col-md-4">
-                        <h5 class="mb-3">Legal</h5>
-                        <ul class="list-unstyled">
-                            <li><a href="terms.html" class="text-white-50 text-decoration-none">Terms of Service</a>
-                            </li>
-                            <li><a href="privacy.html" class="text-white-50 text-decoration-none">Privacy Policy</a>
-                            </li>
-                        </ul>
-                    </div>
+    </div>
+
+    <footer class="bg-dark text-white py-5 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Fragrance Lane</h5>
+                    <p class="text-white-50">Crafting memories through scent. Discover your signature fragrance with
+                        us.</p>
+                    <p>&copy; 2026 Fragrance Lane. All rights reserved.</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Company</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="about.html" class="text-white-50 text-decoration-none">About Us</a></li>
+                        <li><a href="contact.html" class="text-white-50 text-decoration-none">Contact Us</a></li>
+                        <li><a href="faq.html" class="text-white-50 text-decoration-none">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="mb-3">Legal</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="terms.html" class="text-white-50 text-decoration-none">Terms of Service</a>
+                        </li>
+                        <li><a href="privacy.html" class="text-white-50 text-decoration-none">Privacy Policy</a>
+                        </li>
+                    </ul>
                 </div>
             </div>
-        </footer>
+        </div>
+    </footer>
 
-        <script src="js/app.js"></script>
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const urlParams = new URLSearchParams(window.location.search);
-                const seasonalParam = urlParams.get('seasonal');
-                const categoryParam = urlParams.get('category'); // If we ever link with category
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const seasonalParam = urlParams.get('seasonal');
+            const categoryParam = urlParams.get('category');
 
-                const titleElement = document.querySelector('.col-md-9 h2');
+            const titleElement = document.querySelector('.col-md-9 h2');
 
-                let specificSeason = null;
+            let specificSeason = null;
 
-                if (seasonalParam) {
-                    if (seasonalParam.toLowerCase() === 'autumn') {
-                        titleElement.textContent = 'The Autumn & Winter Collection';
-                        specificSeason = 'autumn';
-                    } else if (seasonalParam.toLowerCase() === 'summer') {
-                        titleElement.textContent = 'The Endless Summer Collection';
-                        specificSeason = 'summer';
-                    } else if (seasonalParam.toLowerCase() === 'winter') {
-                        titleElement.textContent = 'The Winter Solstice Collection';
-                        specificSeason = 'winter';
-                    } else {
-                        titleElement.textContent = 'Seasonal Collection';
-                    }
-                    // Ensure checkbox matches
-                    document.getElementById('seasonalOnly').checked = true;
+            if (seasonalParam) {
+                if (seasonalParam.toLowerCase() === 'autumn') {
+                    titleElement.textContent = 'The Autumn & Winter Collection';
+                    specificSeason = 'autumn';
+                } else if (seasonalParam.toLowerCase() === 'summer') {
+                    titleElement.textContent = 'The Endless Summer Collection';
+                    specificSeason = 'summer';
+                } else if (seasonalParam.toLowerCase() === 'winter') {
+                    titleElement.textContent = 'The Winter Solstice Collection';
+                    specificSeason = 'winter';
                 } else {
-                    // Default or if accessed directly
-                    titleElement.textContent = 'All Collections';
+                    titleElement.textContent = 'Seasonal Collection';
                 }
+                document.getElementById('seasonalOnly').checked = true;
+            } else {
+                titleElement.textContent = 'All Collections';
+            }
 
-                // Initialize correct state based on URL
-                const isSeasonal = seasonalParam === 'true';
-                if (isSeasonal) {
-                    document.getElementById('seasonalOnly').checked = true;
-                }
+            const isSeasonal = seasonalParam === 'true';
+            if (isSeasonal) {
+                document.getElementById('seasonalOnly').checked = true;
+            }
 
-                loadProducts(categoryParam || '', isSeasonal, specificSeason);
-            });
+            loadProducts(categoryParam || '', isSeasonal, specificSeason);
+        });
 
-            function loadProducts(categoryName = '', seasonalOnly = false, season = null) {
-                let url = API_BASE_URL + '/products';
-                const params = new URLSearchParams();
+        function loadProducts(categoryName = '', seasonalOnly = false, season = null) {
+            let url = API_BASE_URL + '/products';
+            const params = new URLSearchParams();
 
-                if (categoryName) {
-                    params.append('categoryName', categoryName);
-                }
+            if (categoryName) {
+                params.append('categoryName', categoryName);
+            }
 
-                if (season) {
-                    params.append('season', season);
-                } else if (seasonalOnly) {
-                    params.append('seasonal', 'true');
-                }
+            if (season) {
+                params.append('season', season);
+            } else if (seasonalOnly) {
+                params.append('seasonal', 'true');
+            }
 
-                // Adjust size to make sure we load products for the grid
-                params.append('size', '50');
+            params.append('size', '50');
 
-                if (params.toString()) {
-                    url += '?' + params.toString();
-                }
+            if (params.toString()) {
+                url += '?' + params.toString();
+            }
 
-                fetch(url)
-                    .then(res => res.json())
-                    .then(data => {
-                        const container = document.getElementById('product-list');
-                        container.innerHTML = '';
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('product-list');
+                    container.innerHTML = '';
 
-                        let products = data.content || [];
+                    let products = data.content || [];
 
-                        if (products.length === 0) {
-                            container.innerHTML = '<p class="text-center">No perfumes found.</p>';
-                            return;
+                    if (products.length === 0) {
+                        container.innerHTML = '<p class="text-center">No perfumes found.</p>';
+                        return;
+                    }
+
+                    products.forEach(product => {
+                        let displayScent = 'Fresh';
+                        try {
+                            if (product.scentNotes) {
+                                // Try to parse as JSON first
+                                if (product.scentNotes.startsWith('{')) {
+                                    const parsed = JSON.parse(product.scentNotes);
+                                    displayScent = parsed.top ? parsed.top[0] : (parsed.notes ? parsed.notes[0] : 'Fresh');
+                                } else {
+                                    // Treat as plain comma-separated string
+                                    displayScent = product.scentNotes.split(',')[0].trim();
+                                }
+                            }
+                        } catch (e) {
+                            console.warn("Could not parse scent notes for product:", product.name, e);
                         }
 
-                        products.forEach(product => {
-                            container.innerHTML += `
+                        container.innerHTML += `
                         <div class="col-12 col-md-4">
                             <div class="card card-product h-100">
                                 <a href="product-detail.html?id=${product.id}">
@@ -183,29 +196,33 @@
                                     </a>
                                     
                                     <div class="mb-3">
-                                        <span class="scent-badge">${product.scentNotes ? JSON.parse(product.scentNotes).top[0] : 'Fresh'}</span>
+                                        <span class="scent-badge">${displayScent}</span>
                                         ${product.seasonal ? '<span class="scent-badge">Seasonal</span>' : ''}
                                     </div>
 
-                                    <div class="d-flex flex-column justify-content-center align-items-center mt-3">
-                                        <span class="price-tag">R ${product.price}</span>
-                                        <button class="btn btn-add-cart" onclick="addToCart(${product.id}, 1)">Add to Cart</button>
+                                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                                        <span class="price-tag">R ${product.price.toFixed(2)}</span>
+                                        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="addToCart(${product.id}, 1)">Add to Cart</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     `;
-                        });
-                    })
-                    .catch(err => console.error(err));
-            }
+                    });
+                })
+                .catch(err => {
+                    console.error("Error loading products:", err);
+                    const container = document.getElementById('product-list');
+                    container.innerHTML = '<p class="text-center">Error loading products. Please try again later.</p>';
+                });
+        }
 
-            function applyFilters() {
-                const category = document.getElementById('categoryFilter').value;
-                const seasonalOnly = document.getElementById('seasonalOnly').checked;
-                loadProducts(category, seasonalOnly);
-            }
-        </script>
+        function applyFilters() {
+            const category = document.getElementById('categoryFilter').value;
+            const seasonalOnly = document.getElementById('seasonalOnly').checked;
+            loadProducts(category, seasonalOnly);
+        }
+    </script>
 </body>
 
 </html>
