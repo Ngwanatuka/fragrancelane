@@ -63,3 +63,7 @@ Thumbs.db
 *.iml
 *.swp
 local.env
+.env.dev
+.env.local
+.gitignore
+.env.prod

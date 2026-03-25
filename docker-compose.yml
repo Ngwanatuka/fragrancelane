@@ -21,6 +21,7 @@ services:
       - ./data/mysql:/var/lib/mysql
     networks:
       - perfume_net
+    logging: *logging
 
   nginx:
     image: nginx:1.27
@@ -49,8 +50,8 @@ services:
 
   app:
     build: .
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     environment:
       - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
       - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
@@ -65,7 +66,8 @@ services:
       - MAIL_PORT=${MAIL_PORT}
       - MAIL_USERNAME=${MAIL_USERNAME}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
-    depends_on: []
+    depends_on:
+      - db
     networks:
       - perfume_net
     volumes:

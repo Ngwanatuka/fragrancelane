@@ -18,7 +18,6 @@ public class ProductService {
     private final OrderItemRepository orderItemRepository;
     private final CartItemRepository cartItemRepository;
     private final ReviewRepository reviewRepository;
-    private final WishlistRepository wishlistRepository;
 
     public Page<Product> getAllProducts(Pageable pageable) {
         return productRepository.findByActiveTrue(pageable);
