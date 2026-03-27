@@ -79,10 +79,11 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << EOF
     TIMESTAMP=$(date +%Y%m%d_%H%M%S)
     # Try to find the database container (service 'db' in project 'app' or current directory)
     DB_CONTAINER=$(sudo docker ps -q -f name=db -f status=running | head -n 1)
+    BACKUP_FILE="database_backups/backup_$TIMESTAMP.sql"
     if [ -n "$DB_CONTAINER" ]; then
         echo "Creating backup from container: $DB_CONTAINER"
-        sudo docker exec $DB_CONTAINER mysqldump -u perfume_user -pperfume_password perfume_db > "database_backups/backup_$TIMESTAMP.sql" || echo "Warning: Database backup failed"
-        echo "Database backup saved to app/database_backups/backup_$TIMESTAMP.sql"
+        sudo docker exec $DB_CONTAINER mysqldump -u perfume_user -pperfume_password perfume_db > "$BACKUP_FILE" || echo "Warning: Database backup failed"
+        echo "Database backup saved to $BACKUP_FILE"
     else
         echo "Database container not running or not found, starting services first..."
         sudo docker compose -f \$COMPOSE_FILE up -d db
@@ -92,6 +93,12 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << EOF
              sudo docker exec $DB_CONTAINER mysqldump -u perfume_user -pperfume_password perfume_db > "database_backups/backup_$TIMESTAMP.sql" || echo "Warning: Database backup failed"
         fi
     fi
+
+    # Apply retention on safety backups (keep 30 most recent)
+    find database_backups -maxdepth 1 -name 'backup_*.sql' -type f -printf '%T@ %p\n' \
+      | sort -n -r \
+      | awk 'NR>30 {print $2}' \
+      | xargs -r rm -f
 
     # Clean up old images to free space
     sudo docker image prune -f

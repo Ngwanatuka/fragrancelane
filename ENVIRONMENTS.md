@@ -83,6 +83,11 @@ docker-compose -f docker-compose.prod.yml up --build
 - `COGNITO_CLIENT_ID` - Cognito Client ID
 - `AWS_REGION` - AWS region
 
+### AWS Backups
+- `S3_BUCKET` - S3 bucket name for database backups
+- `AWS_ACCESS_KEY_ID` - AWS access key ID for S3 access
+- `AWS_SECRET_ACCESS_KEY` - AWS secret access key for S3 access
+
 ## Notes
 
 - Local environment uses `create-drop` for Hibernate DDL to recreate schema on each run

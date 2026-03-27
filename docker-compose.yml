@@ -23,6 +23,26 @@ services:
       - perfume_net
     logging: *logging
 
+  db-backup:
+    image: alpine:3.18
+    container_name: db-backup
+    depends_on:
+      - db
+    volumes:
+      - ./database_backups:/backups
+      - ./scripts/db-backup.sh:/usr/local/bin/db-backup.sh:ro
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: perfume_user
+      DB_PASSWORD: perfume_password
+      DB_NAME: perfume_db
+    entrypoint: ["/bin/sh", "-c"]
+    command: "chmod +x /usr/local/bin/db-backup.sh && while true; do /usr/local/bin/db-backup.sh; sleep 86400; done"
+    restart: unless-stopped
+    networks:
+      - perfume_net
+
   nginx:
     image: nginx:1.27
     ports:
