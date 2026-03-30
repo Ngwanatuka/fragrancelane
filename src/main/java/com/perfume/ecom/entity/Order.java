@@ -46,6 +46,6 @@ public class Order {
     @Column(name = "receipt_email_sent")
     private Boolean receiptEmailSent;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<OrderItem> items;
 }

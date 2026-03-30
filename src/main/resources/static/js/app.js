@@ -71,55 +71,52 @@ const addToGuestCart = (product, quantity) => {
 
 // Toast notification system
 const showToast = (message, type = 'success') => {
-    // Fallback to alert if Bootstrap is not loaded
-    if (typeof bootstrap === 'undefined' || !bootstrap.Toast) {
-        alert(message);
-        return;
-    }
-
-    // Create toast container if it doesn't exist
     let toastContainer = document.getElementById('toast-container');
     if (!toastContainer) {
         toastContainer = document.createElement('div');
         toastContainer.id = 'toast-container';
-        toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
-        toastContainer.style.zIndex = '9999';
+        Object.assign(toastContainer.style, {
+            position: 'fixed', bottom: '2rem', right: '2rem',
+            zIndex: '9999', display: 'flex', flexDirection: 'column', gap: '0.5rem'
+        });
         document.body.appendChild(toastContainer);
     }
 
-    // Create toast element
-    const toastId = 'toast-' + Date.now();
-    const bgClass = type === 'success' ? 'bg-success' : type === 'error' ? 'bg-danger' : 'bg-info';
-    const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+    const icons = { success: 'bi-bag-check-fill', error: 'bi-x-circle-fill', info: 'bi-info-circle-fill' };
+    const colors = { success: '#2d6a4f', error: '#c0392b', info: '#1a6496' };
+    const icon = icons[type] || icons.info;
+    const color = colors[type] || colors.info;
 
-    const toastHTML = `
-        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body">
-                    <strong>${icon}</strong> ${message}
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-        </div>
+    const toast = document.createElement('div');
+    Object.assign(toast.style, {
+        display: 'flex', alignItems: 'center', gap: '0.75rem',
+        background: '#fff', color: '#222',
+        padding: '0.75rem 1.25rem', borderRadius: '12px',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.12)',
+        borderLeft: `4px solid ${color}`,
+        fontSize: '0.9rem', fontWeight: '500',
+        opacity: '0', transform: 'translateY(10px)',
+        transition: 'opacity 0.3s ease, transform 0.3s ease',
+        minWidth: '220px', maxWidth: '320px'
+    });
+
+    toast.innerHTML = `
+        <i class="bi ${icon}" style="font-size:1.3rem;color:${color};flex-shrink:0"></i>
+        <span>${message}</span>
     `;
 
-    toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+    toastContainer.appendChild(toast);
 
-    const toastElement = document.getElementById(toastId);
+    requestAnimationFrame(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+    });
 
-    try {
-        const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
-        toast.show();
-
-        // Remove toast element after it's hidden
-        toastElement.addEventListener('hidden.bs.toast', () => {
-            toastElement.remove();
-        });
-    } catch (error) {
-        console.error('Error showing toast:', error);
-        alert(message); // Fallback to alert
-        toastElement.remove();
-    }
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.addEventListener('transitionend', () => toast.remove());
+    }, 2000);
 };
 
 const setCartBadge = (count) => {
@@ -231,10 +228,8 @@ async function mergeGuestCartIntoMemberCart(userId) {
     const guestCart = getGuestCart();
     if (guestCart.length === 0) return;
 
-    console.log(`Merging ${guestCart.length} guest items for user ${userId}`);
-
-    const mergePromises = guestCart.map(item => {
-        return fetch(`${API_BASE_URL}/cart/add`, {
+    const mergePromises = guestCart.map(item =>
+        fetch(`${API_BASE_URL}/cart/add`, {
             method: 'POST',
             headers: authHeader(),
             body: JSON.stringify({
@@ -242,16 +237,20 @@ async function mergeGuestCartIntoMemberCart(userId) {
                 productId: item.product.id,
                 quantity: item.quantity
             })
-        });
-    });
+        })
+    );
 
     try {
-        await Promise.all(mergePromises);
-        localStorage.removeItem('guestCart');
-        console.log("Guest cart successfully merged and cleared.");
-        updateCartBadge();
+        const results = await Promise.all(mergePromises);
+        const allOk = results.every(r => r.ok);
+        if (allOk) {
+            localStorage.removeItem('guestCart');
+            updateCartBadge();
+        } else {
+            console.warn('Some guest cart items failed to merge');
+        }
     } catch (error) {
-        console.error("Error merging guest cart:", error);
+        console.error('Error merging guest cart:', error);
     }
 }
 
