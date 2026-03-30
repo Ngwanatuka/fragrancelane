@@ -63,6 +63,20 @@ public class CartService {
     }
 
     @Transactional
+    public Cart updateQuantity(Long userId, Long productId, int quantity) {
+        Cart cart = getCartByUser(userId);
+        if (quantity <= 0) {
+            cart.getItems().removeIf(item -> item.getProduct().getId().equals(productId));
+        } else {
+            cart.getItems().stream()
+                    .filter(item -> item.getProduct().getId().equals(productId))
+                    .findFirst()
+                    .ifPresent(item -> item.setQuantity(quantity));
+        }
+        return cartRepository.save(cart);
+    }
+
+    @Transactional
     public void clearCart(Long userId) {
         Cart cart = getCartByUser(userId);
         cart.getItems().clear();

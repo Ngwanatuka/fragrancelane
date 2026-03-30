@@ -272,3 +272,49 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
+
+// Cart Quantity Management
+function removeMemberItem(productId) {
+    const user = getCurrentUser();
+    fetch(`${API_BASE_URL}/cart/${user.id}/remove/${productId}`, {
+        method: 'DELETE',
+        headers: authHeader()
+    }).then(() => location.reload());
+}
+
+function removeGuestItem(productId) {
+    let cart = getGuestCart();
+    cart = cart.filter(item => item.product.id !== productId);
+    localStorage.setItem('guestCart', JSON.stringify(cart));
+    location.reload();
+}
+
+function updateMemberQuantity(productId, quantity) {
+    if (quantity <= 0) {
+        removeMemberItem(productId);
+        return;
+    }
+    const user = getCurrentUser();
+    fetch(`${API_BASE_URL}/cart/${user.id}/update`, {
+        method: 'PUT',
+        headers: authHeader(),
+        body: JSON.stringify({
+            productId: productId,
+            quantity: quantity
+        })
+    }).then(() => location.reload());
+}
+
+function updateGuestQuantity(productId, quantity) {
+    if (quantity <= 0) {
+        removeGuestItem(productId);
+        return;
+    }
+    let cart = getGuestCart();
+    const item = cart.find(i => i.product.id === productId);
+    if (item) {
+        item.quantity = quantity;
+        localStorage.setItem('guestCart', JSON.stringify(cart));
+    }
+    location.reload();
+}

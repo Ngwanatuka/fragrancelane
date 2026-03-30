@@ -154,10 +154,20 @@
                                 <div>
                                     <h6 class="mb-0">${item.product.name}</h6>
                                     <small class="text-muted">${item.product.brand}</small><br>
-                                    <small>R ${item.product.price} x ${item.quantity}</small>
+                                    <small>R ${item.product.price}</small>
+                                    <div class="input-group input-group-sm mt-2" style="width: 100px;">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="updateMemberQuantity(${item.product.id}, ${item.quantity - 1})"><i class="bi bi-dash"></i></button>
+                                        <input type="text" class="form-control text-center bg-white" value="${item.quantity}" readonly>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="updateMemberQuantity(${item.product.id}, ${item.quantity + 1})"><i class="bi bi-plus"></i></button>
+                                    </div>
                                 </div>
                             </div>
-                            <span class="fw-bold">R ${itemTotal.toFixed(2)}</span>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold me-3">R ${itemTotal.toFixed(2)}</span>
+                                <button class="btn btn-sm btn-outline-danger" onclick="removeMemberItem(${item.product.id})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
                         </li>
                     `;
                 });

@@ -41,6 +41,11 @@ public class CartController {
         return cartService.removeFromCart(userId, productId);
     }
 
+    @PutMapping("/{userId}/update")
+    public Cart updateCartItemQuantity(@PathVariable Long userId, @RequestBody UpdateQuantityRequest request) {
+        return cartService.updateQuantity(userId, request.getProductId(), request.getQuantity());
+    }
+
     @DeleteMapping("/{userId}/clear")
     public ResponseEntity<?> clearCart(@PathVariable Long userId) {
         cartService.clearCart(userId);
@@ -50,6 +55,12 @@ public class CartController {
     @Data
     static class AddCartRequest {
         private Long userId;
+        private Long productId;
+        private int quantity;
+    }
+
+    @Data
+    static class UpdateQuantityRequest {
         private Long productId;
         private int quantity;
     }

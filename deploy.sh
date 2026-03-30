@@ -26,7 +26,7 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP " \
         sudo journalctl --vacuum-time=1d && \
         sudo rm -rf /var/lib/snapd/cache/* && \
         sudo apt-get clean && \
-        sudo docker system prune -af --volumes && \
+        sudo docker system prune -af && \
         sudo docker builder prune -af && \
         rm -rf ~/perfume-ecommerce/.git || true
     fi
@@ -36,11 +36,10 @@ echo "--> Uploading files to $SERVER_IP..."
 scp -o StrictHostKeyChecking=no -i $KEY_PATH deploy_package.tar.gz .env.$ENV setup_server.sh $SSH_USER@$SERVER_IP:~/
 
 echo "--> Connecting to server to run setup and deploy for $ENV environment..."
-ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << EOF
+ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP ENV=$ENV bash -s << 'EOF'
     set -e
     
-    # Set environment variable
-    ENV="$ENV"
+    # Environment variable is passed in via SSH command
     
     # Check if Docker is installed
     if ! command -v docker &> /dev/null; then
@@ -63,35 +62,44 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << EOF
     rm deploy_package.tar.gz
     
     # Move .env to app directory
-    mv .env.\$ENV app/.env
+    mv .env.$ENV app/.env
+
+    # Change to application directory
+    cd app
     
     # Set compose file based on environment
-    if [ "\$ENV" = "prod" ]; then
+    if [ "$ENV" = "prod" ]; then
         COMPOSE_FILE="docker-compose.prod.yml"
     else
         COMPOSE_FILE="docker-compose.yml"
     fi
-    echo "Using compose file: \$COMPOSE_FILE"
+    echo "Using compose file: $COMPOSE_FILE"
     
-    # Backup database before starting new deployment
+    # Ensure DB is running and healthy before anything else
+    echo "Ensuring database is running..."
+    sudo docker compose -f $COMPOSE_FILE up -d db
+    echo "Waiting for database to be healthy..."
+    db_attempts=0
+    until sudo docker compose -f $COMPOSE_FILE ps db | grep -q "healthy"; do
+        if [ $db_attempts -eq 30 ]; then
+            echo "Database failed to become healthy. Aborting."
+            sudo docker compose -f $COMPOSE_FILE logs --tail=30 db
+            exit 1
+        fi
+        printf '.'
+        db_attempts=$((db_attempts+1))
+        sleep 5
+    done
+    echo -e "\nDatabase is healthy!"
+
+    # Backup database
     echo "Creating safety backup of database..."
     mkdir -p database_backups
     TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-    # Try to find the database container (service 'db' in project 'app' or current directory)
-    DB_CONTAINER=$(sudo docker ps -q -f name=db -f status=running | head -n 1)
-    BACKUP_FILE="database_backups/backup_$TIMESTAMP.sql"
+    DB_CONTAINER=$(sudo docker ps -q -f name=app-db -f status=running | head -n 1)
     if [ -n "$DB_CONTAINER" ]; then
-        echo "Creating backup from container: $DB_CONTAINER"
-        sudo docker exec $DB_CONTAINER mysqldump -u perfume_user -pperfume_password perfume_db > "$BACKUP_FILE" || echo "Warning: Database backup failed"
-        echo "Database backup saved to $BACKUP_FILE"
-    else
-        echo "Database container not running or not found, starting services first..."
-        sudo docker compose -f \$COMPOSE_FILE up -d db
-        sleep 5
-        DB_CONTAINER=$(sudo docker ps -q -f name=db -f status=running | head -n 1)
-        if [ -n "$DB_CONTAINER" ]; then
-             sudo docker exec $DB_CONTAINER mysqldump -u perfume_user -pperfume_password perfume_db > "database_backups/backup_$TIMESTAMP.sql" || echo "Warning: Database backup failed"
-        fi
+        sudo docker exec $DB_CONTAINER mysqldump --no-tablespaces -u perfume_user -pperfume_password perfume_db > "database_backups/backup_$TIMESTAMP.sql" || echo "Warning: Database backup failed"
+        echo "Database backup saved to database_backups/backup_$TIMESTAMP.sql"
     fi
 
     # Apply retention on safety backups (keep 30 most recent)
@@ -103,65 +111,61 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP << EOF
     # Clean up old images to free space
     sudo docker image prune -f
 
-    # Blue-Green zero-downtime deployment
-    # Since the app no longer binds to a host port, two containers can run simultaneously.
-    echo "Determining current active container..."
-    OLD_CONTAINERS=$(sudo docker ps -q -f name=app-app -f status=running)
-    OLD_COUNT=$(echo "$OLD_CONTAINERS" | grep -c . || true)
+    # Zero-downtime deployment
+    echo "Starting zero-downtime deployment..."
 
-    # Scale to current + 1 to start a new container alongside the old one
-    NEW_SCALE=$((OLD_COUNT + 1))
-    echo "Starting new container alongside old one (scaling to $NEW_SCALE)..."
-    sudo docker compose -f \$COMPOSE_FILE up -d --build --scale app=\$NEW_SCALE --no-recreate app
+    # Kill any extra containers from previous failed deploys (keep only 1 old)
+    RUNNING=$(sudo docker ps -q -f name=app-app -f status=running)
+    RUNNING_COUNT=$(echo "$RUNNING" | grep -c . || true)
+    if [ "$RUNNING_COUNT" -gt 1 ]; then
+        echo "Cleaning up $((RUNNING_COUNT - 1)) extra containers from previous deploys..."
+        echo "$RUNNING" | tail -n +2 | xargs -r sudo docker stop | xargs -r sudo docker rm
+    fi
+    OLD_CONTAINER=$(sudo docker ps -q -f name=app-app -f status=running | head -n 1)
 
-    # Find the newly created container ID
+    # Build new image and start new container alongside old one
+    echo "Building new image..."
+    sudo docker compose -f $COMPOSE_FILE build app
+    sudo docker compose -f $COMPOSE_FILE up -d --scale app=2 --no-recreate app
+
+    # Identify the new container
     sleep 2
-    NEW_CONTAINERS=$(sudo docker ps -q -f name=app-app -f status=running)
-    if [ -z "$OLD_CONTAINERS" ]; then
-        NEW_CONTAINER_ID=$NEW_CONTAINERS
-    else
-        NEW_CONTAINER_ID=$(comm -13 <(echo "$OLD_CONTAINERS" | sort) <(echo "$NEW_CONTAINERS" | sort) | head -n 1)
+    NEW_CONTAINER=$(sudo docker ps -q -f name=app-app -f status=running | grep -v "$OLD_CONTAINER" | head -n 1)
+    if [ -z "$NEW_CONTAINER" ]; then
+        NEW_CONTAINER=$(sudo docker ps -q -f name=app-app -f status=running | head -n 1)
     fi
+    echo "New container: $NEW_CONTAINER"
 
-    if [ -z "$NEW_CONTAINER_ID" ]; then
-        echo "Falling back to standard restart..."
-        sudo docker compose -f \$COMPOSE_FILE up -d --build app
-        NEW_CONTAINER_ID=$(sudo docker ps -q -f name=app-app -f status=running | head -n 1)
-    fi
-
-    echo "New container ID: $NEW_CONTAINER_ID"
-
-    # Wait for new container to be healthy via its internal Docker IP
-    echo "Waiting for new container to become healthy..."
-    NEW_CONTAINER_IP=$(sudo docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $NEW_CONTAINER_ID)
+    # Wait for new container Docker healthcheck to pass
+    echo "Waiting for new container to be healthy..."
     attempt_counter=0
-    max_attempts=90
-    until curl --output /dev/null --silent --fail "http://$NEW_CONTAINER_IP:8080/actuator/health" || \
-          curl --output /dev/null --silent --fail "http://$NEW_CONTAINER_IP:8080/"; do
-        if [ ${attempt_counter} -eq ${max_attempts} ]; then
-            echo "Max attempts reached. New container failed to start. Rolling back..."
-            sudo docker logs $NEW_CONTAINER_ID --tail 100
-            sudo docker stop $NEW_CONTAINER_ID && sudo docker rm $NEW_CONTAINER_ID
+    max_attempts=40
+    until sudo docker inspect --format='{{.State.Health.Status}}' $NEW_CONTAINER 2>/dev/null | grep -q 'healthy'; do
+        if [ $attempt_counter -eq $max_attempts ]; then
+            echo "New container failed to become healthy. Rolling back..."
+            sudo docker logs $NEW_CONTAINER --tail 50
+            sudo docker stop $NEW_CONTAINER && sudo docker rm $NEW_CONTAINER
             exit 1
         fi
         printf '.'
-        attempt_counter=$(($attempt_counter+1))
-        sleep 3
+        attempt_counter=$((attempt_counter+1))
+        sleep 5
     done
     echo -e "\nNew container is healthy!"
 
-    # Atomically switch Nginx to point to the new container
-    echo "Switching Nginx to new container ($NEW_CONTAINER_IP)..."
-    sudo sed -i "s|server .*:8080;|server $NEW_CONTAINER_IP:8080;|g" nginx/conf.d/app.conf
-    sudo docker exec app-nginx-1 nginx -s reload
+    # Stop old container (Nginx DNS now routes only to new container)
+    if [ -n "$OLD_CONTAINER" ] && [ "$OLD_CONTAINER" != "$NEW_CONTAINER" ]; then
+        echo "Stopping old container ($OLD_CONTAINER)..."
+        sudo docker stop $OLD_CONTAINER && sudo docker rm $OLD_CONTAINER
+    fi
 
-    # Stop and remove old containers
-    if [ -n "$OLD_CONTAINERS" ]; then
-        for OLD_CONTAINER_ID in $OLD_CONTAINERS; do
-            echo "Stopping old container ($OLD_CONTAINER_ID)..."
-            sudo docker stop $OLD_CONTAINER_ID
-            sudo docker rm $OLD_CONTAINER_ID
-        done
+    # Reload Nginx
+    NGINX_CONTAINER=$(sudo docker ps -q -f name=nginx -f status=running | head -n 1)
+    if [ -n "$NGINX_CONTAINER" ]; then
+        sudo docker exec $NGINX_CONTAINER nginx -t && sudo docker exec $NGINX_CONTAINER nginx -s reload
+        echo "Nginx reloaded successfully."
+    else
+        sudo docker compose -f $COMPOSE_FILE restart nginx
     fi
 
     echo "Deployment tasks on server completed."

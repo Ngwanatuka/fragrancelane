@@ -19,7 +19,7 @@ DB_PORT=${DB_PORT:-3306}
 
 echo "[db-backup] Creating backup $BACKUP_FILE"
 
-mysqldump -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME" > "$BACKUP_FILE" \
+mysqldump --no-tablespaces -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME" > "$BACKUP_FILE" \
   && echo "[db-backup] Backup created successfully" \
   || (echo "[db-backup] mysqldump failed" && exit 1)
 
