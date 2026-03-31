@@ -150,8 +150,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void placeOrder_shouldApplyFreeShippingForOrdersOver900AfterDiscount() {
-        // Previously tested at R1200; now testing at the new R1000 threshold
+    void placeOrder_shouldApplyFreeShippingForOrdersOver1200AfterDiscount() {
         Long userId = 1L;
         User user = new User();
         user.setId(userId);
@@ -160,7 +159,7 @@ class OrderServiceTest {
         cart.setUser(user);
 
         Product product = new Product();
-        product.setPrice(BigDecimal.valueOf(1000));
+        product.setPrice(BigDecimal.valueOf(1200));
 
         CartItem item = new CartItem();
         item.setProduct(product);
@@ -178,10 +177,10 @@ class OrderServiceTest {
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
-        // Subtotal = 1000, no bundle discount (only 1 product)
-        // Shipping = 0 (total >= 1000)
-        // Total = 1000
-        assertEquals(BigDecimal.valueOf(1000.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        // Subtotal = 1200, no bundle discount (only 1 product)
+        // Shipping = 0 (total >= 1200)
+        // Total = 1200
+        assertEquals(BigDecimal.valueOf(1200.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 
     // ----------------------------------------------------------------
@@ -197,12 +196,12 @@ class OrderServiceTest {
         Cart cart = new Cart();
         cart.setUser(user);
 
-        // 3 distinct products at R400 each — subtotal = R1200
+        // 3 distinct products at R500 each — subtotal = R1500
         List<CartItem> items = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
             Product p = new Product();
             p.setId((long) i);
-            p.setPrice(BigDecimal.valueOf(400));
+            p.setPrice(BigDecimal.valueOf(500));
             CartItem ci = new CartItem();
             ci.setProduct(p);
             ci.setQuantity(1);
@@ -218,12 +217,12 @@ class OrderServiceTest {
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
-        // Subtotal = 1200
-        // Bundle discount = 15% of 1200 = 180 → discounted subtotal = 1020
-        // Shipping = 0 (1020 >= 1000)
-        // Total = 1020
-        assertEquals(BigDecimal.valueOf(180.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
-        assertEquals(BigDecimal.valueOf(1020.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        // Subtotal = 1500
+        // Bundle discount = 15% of 1500 = 225 → discounted subtotal = 1275
+        // Shipping = 0 (1275 >= 1200)
+        // Total = 1275
+        assertEquals(BigDecimal.valueOf(225.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(1275.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 
     @Test
@@ -257,7 +256,7 @@ class OrderServiceTest {
         Order savedOrder = orderService.placeOrder(userId, request);
 
         // Subtotal = 800, no bundle discount (only 2 distinct products)
-        // Shipping = 50 (800 < 1000)
+        // Shipping = 50 (800 < 1200)
         // Total = 850
         assertEquals(BigDecimal.ZERO,
                 savedOrder.getDiscountAmount() == null ? BigDecimal.ZERO : savedOrder.getDiscountAmount());
@@ -273,13 +272,13 @@ class OrderServiceTest {
         Cart cart = new Cart();
         cart.setUser(user);
 
-        // 3 distinct products at R400 each — subtotal = R1200
-        // After 15% discount → R1020 which is >= R1000, so free shipping too
+        // 3 distinct products at R500 each — subtotal = R1500
+        // After 15% discount → R1275 which is >= R1200, so free shipping too
         List<CartItem> items = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
             Product p = new Product();
             p.setId((long) i);
-            p.setPrice(BigDecimal.valueOf(400));
+            p.setPrice(BigDecimal.valueOf(500));
             CartItem ci = new CartItem();
             ci.setProduct(p);
             ci.setQuantity(1);
@@ -295,11 +294,11 @@ class OrderServiceTest {
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
-        // Bundle discount applies first (15% of 1200 = 180) → 1020
-        // 1020 >= 1000 → free shipping
-        // Total = 1020
-        assertEquals(BigDecimal.valueOf(180.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
-        assertEquals(BigDecimal.valueOf(1020.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        // Bundle discount applies first (15% of 1500 = 225) → 1275
+        // 1275 >= 1200 → free shipping
+        // Total = 1275
+        assertEquals(BigDecimal.valueOf(225.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(1275.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 
     @Test
@@ -387,7 +386,7 @@ class OrderServiceTest {
         // Subtotal = 2000
         // Bundle rule for birthday: 20% off R1000 = 200
         // Discounted Subtotal = 1800
-        // Shipping = 0 (1800 >= 1000)
+        // Shipping = 0 (1800 >= 1200)
         // Total = 1800
         assertEquals(BigDecimal.valueOf(200.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
         assertEquals(BigDecimal.valueOf(1800.0).setScale(1), savedOrder.getTotalAmount().setScale(1));

@@ -197,10 +197,10 @@
                     discount = bundleDiscount; // set the global so updateTotal() uses it
                 }
 
-                // Shipping: free if post-discount subtotal >= R1000 or Johannesburg
+                // Shipping: free if post-discount subtotal >= R1200 or Johannesburg
                 const discountedSubtotal = subtotal - bundleDiscount;
                 let shipping = 50;
-                if (discountedSubtotal >= 1000) {
+                if (discountedSubtotal >= 1200) {
                     shipping = 0;
                 }
                 cartTotal = discountedSubtotal + shipping;
@@ -334,7 +334,7 @@
             let shipping = 50;
             if (stateVal.includes('johannesburg') || addressVal.includes('johannesburg')) {
                 shipping = 0;
-            } else if (discountedSubtotal >= 1000) {
+            } else if (discountedSubtotal >= 1200) {
                 shipping = 0;
             }
 

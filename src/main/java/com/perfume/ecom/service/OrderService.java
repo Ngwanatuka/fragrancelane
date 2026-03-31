@@ -109,7 +109,7 @@ public class OrderService {
             }
         }
 
-        // --- Shipping Logic (free over R1000, or Johannesburg) ---
+        // --- Shipping Logic (free over R1200, or Johannesburg) ---
         BigDecimal shippingCost = BigDecimal.valueOf(50);
         String city = request != null ? request.getCity() : "";
         String state = request != null ? request.getState() : "";
@@ -118,7 +118,7 @@ public class OrderService {
         if ((city != null && city.toLowerCase().contains("johannesburg")) ||
                 (state != null && state.toLowerCase().contains("johannesburg")) ||
                 (address != null && address.toLowerCase().contains("johannesburg")) ||
-                (total.compareTo(BigDecimal.valueOf(1000)) >= 0)) {
+                (total.compareTo(BigDecimal.valueOf(1200)) >= 0)) {
             shippingCost = BigDecimal.ZERO;
         }
 
