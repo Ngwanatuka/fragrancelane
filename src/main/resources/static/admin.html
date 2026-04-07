@@ -675,7 +675,28 @@
                 if (res.ok) {
                     const data = await res.json();
                     document.getElementById('editImageUrl').value = data.fileUrl;
-                    showToast('Image uploaded successfully', 'success');
+
+                    // Auto-save the image to the product to avoid confusion
+                    const productId = document.getElementById('editProductId').value;
+                    if (productId) {
+                        const updateRes = await fetch(`${API_BASE_URL}/products/${productId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                ...authHeader()
+                            },
+                            body: JSON.stringify({ imageUrl: data.fileUrl })
+                        });
+
+                        if (updateRes.ok) {
+                            showToast('Picture successfully changed!', 'success');
+                            loadProducts(); // Refresh the product list in the background
+                        } else {
+                            showToast('Image uploaded, but failed to update product', 'warning');
+                        }
+                    } else {
+                        showToast('Image uploaded successfully', 'success');
+                    }
                 } else {
                     showToast('Image upload failed', 'error');
                 }

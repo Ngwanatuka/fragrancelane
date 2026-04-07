@@ -367,25 +367,26 @@
 
                     // Seasonal / Waitlist Logic
                     const actionContainer = document.getElementById('action-container');
-                    
-                    // Add responsive flex classes
-                    actionContainer.classList.remove('align-items-center');
-                    actionContainer.classList.add('flex-column', 'flex-sm-row', 'align-items-stretch', 'align-items-sm-center', 'gap-3', 'gap-sm-0');
+
+                    // Use a column layout container to hold the button row and the message below it
+                    actionContainer.className = 'd-flex flex-column gap-2 mb-4';
 
                     // Always enable add to cart
                     actionContainer.innerHTML = `
-                        <div class="input-group me-sm-3" style="width: 150px;">
-                            <button class="btn btn-outline-secondary" type="button" onclick="decrementQuantity()">-</button>
-                            <input type="number" id="quantity" class="form-control text-center" value="1" min="1" readonly>
-                            <button class="btn btn-outline-secondary" type="button" onclick="incrementQuantity()">+</button>
+                        <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-3">
+                            <div class="input-group" style="width: 150px; flex-shrink: 0;">
+                                <button class="btn btn-outline-secondary" type="button" onclick="decrementQuantity()">-</button>
+                                <input type="number" id="quantity" class="form-control text-center" value="1" min="1" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="incrementQuantity()">+</button>
+                            </div>
+                            <button class="btn btn-primary btn-lg flex-grow-1" onclick="addToCart(productId, document.getElementById('quantity').value)">Add to Cart</button>
                         </div>
-                        <button class="btn btn-primary btn-lg flex-grow-1 w-100" onclick="addToCart(productId, document.getElementById('quantity').value)">Add to Cart</button>
                     `;
 
                     // Show out of season message if not seasonal
                     if (!product.seasonal) {
                         actionContainer.innerHTML += `
-                            <p class="text-muted fst-italic mt-2 mb-0" style="font-size: 0.85rem;">This item is currently out of season.</p>
+                            <p class="text-muted fst-italic mb-0" style="font-size: 0.85rem;">This item is currently out of season.</p>
                         `;
                     }
                 });
