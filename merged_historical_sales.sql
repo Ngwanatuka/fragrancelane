@@ -1,0 +1,60 @@
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+INSERT IGNORE INTO `users` VALUES
+(1,'moses','mosesn.molepo@gmail.com','$2a$10$FmjlZV9xmsMR9DwPyunaiORTKIgi/hWBqaCiV8Ja5rCN54ZfpHpZ2','USER','faa84783-15cf-4676-930c-1728c15ecc0d','2026-01-24 10:17:35.614546',NULL,NULL),
+(2,'admin','admin@example.com','$2a$10$cF7ded5jBCTefD9gt9be1umcJdgW.7HUMOYmZyTUZ2McjuTEO5G02','USER',NULL,NULL,NULL,NULL),
+(3,'testuser','test@example.com','$2a$10$qXIZNUFaYplR/rf9a4ovq.ajJPu7mwZJo/pQsskxPtjLV4b3ZAbdK','USER','0ccd0029-470f-4d13-a339-ccf05e9835ba','2026-01-24 10:04:24.987528',NULL,NULL),
+(4,'testadmin','testadmin@example.com','$2a$10$zx/bL8eJKxarZBv8lAVXtun35AHoGkEZ0OtSjuZVTOyb1rudUkn1W','USER',NULL,NULL,NULL,NULL),
+(5,'Ngwanatuka','ngwanatuka@gmail.com',NULL,'ADMIN',NULL,NULL,'44f89408-80a1-70b8-20aa-09ed417cc66e',NULL),
+(1,'moses','mosesn.molepo@gmail.com','$2a$10$FmjlZV9xmsMR9DwPyunaiORTKIgi/hWBqaCiV8Ja5rCN54ZfpHpZ2','USER','faa84783-15cf-4676-930c-1728c15ecc0d','2026-01-24 10:17:35.614546',NULL,NULL),
+(2,'admin','admin@example.com','$2a$10$cF7ded5jBCTefD9gt9be1umcJdgW.7HUMOYmZyTUZ2McjuTEO5G02','USER',NULL,NULL,NULL,NULL),
+(3,'testuser','test@example.com','$2a$10$qXIZNUFaYplR/rf9a4ovq.ajJPu7mwZJo/pQsskxPtjLV4b3ZAbdK','USER','0ccd0029-470f-4d13-a339-ccf05e9835ba','2026-01-24 10:04:24.987528',NULL,NULL),
+(4,'testadmin','testadmin@example.com','$2a$10$zx/bL8eJKxarZBv8lAVXtun35AHoGkEZ0OtSjuZVTOyb1rudUkn1W','USER',NULL,NULL,NULL,NULL),
+(5,'Ngwanatuka','ngwanatuka@gmail.com',NULL,'ADMIN',NULL,NULL,'44f89408-80a1-70b8-20aa-09ed417cc66e',NULL),
+(7,'Akim','akimjmolepo@gmail.com',NULL,'USER',NULL,NULL,'b47884e8-e0e1-7013-05b8-09871a350a78',NULL),
+(8,'Tshepo','tshepomothopela303@gmail.com',NULL,'USER',NULL,NULL,'04e8f408-0011-7071-8fe1-ff9a326cd409',NULL),
+(9,'Khomotšo','molepo85@gmail.com',NULL,'USER',NULL,NULL,'24b824d8-a0c1-708f-dfa6-ac8e5aba700a',NULL),
+(10,'Botshelo','botshelodiphoko02@gmail.com',NULL,'USER',NULL,NULL,'34e80498-6031-7076-74cc-7cf04d4119f9',NULL),
+(11,'motibanep@gmail.com','motibanep@gmail.com',NULL,'USER',NULL,NULL,'b41864f8-e051-7081-07fb-dfe94741b34b',NULL),
+(12,'Hlogi97','Labram484@gmail.com',NULL,'USER',NULL,NULL,'449834a8-f041-70ef-9d3e-42e49d38b9f3',NULL),
+(13,'edwinmkm','edwinmkm@gmail.com',NULL,'USER',NULL,NULL,'548854d8-f021-7061-3d90-c31d77efe837',NULL),
+(2,'Moses','ngwanatuka@fragrancelane.online',NULL,'ADMIN',NULL,NULL,'b4c8c438-8021-7028-8828-04ca36d8e5f0',NULL),
+(3,'Ngwanatuka','ngwanatuka@gmail.com',NULL,'ADMIN',NULL,NULL,'44f89408-80a1-70b8-20aa-09ed417cc66e',NULL),
+(4,'10bar','themba.mkhabela@tuks.co.za',NULL,'USER',NULL,NULL,'74586428-f091-70b2-f3ab-ff2d48c1a98f',NULL),
+(6,'phutibaloyi5@gmail.com','phutibaloyi5@gmail.com',NULL,'USER',NULL,NULL,'d4584408-4071-7013-41c7-07cf865fe6de',NULL);
+
+INSERT IGNORE INTO `orders` VALUES
+(1000,4,960.00,'PENDING','2026-01-16 11:11:43','yoco_test_1768554703772','YOCO','PAID',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
+(1001,4,320.00,'PENDING','2026-01-23 11:21:40','yoco_test_1769160102022','YOCO','PAID','Moses','442 Mzilikazi Rd, Umfayaneni, Tembisa, 1632','Gauteng','Gauteng','1632','South Africa',NULL,NULL,NULL),
+(1002,5,1840.00,'PENDING','2026-01-30 14:45:30',NULL,NULL,NULL,'Moses','442 Mzilikazi Rd, Umfayaneni, Tembisa, 1632','Ekurleni','Ekurleni','1632','South Africa',NULL,NULL,NULL),
+(1003,7,370.00,'DELIVERED','2026-02-07 11:03:17','ch_XEwOJWJ9dD5FbRFXNbc302EK','YOCO_CHECKOUT','PAID','James Molepo','45 Candican Rd, Barbeque Downs, Midrand, 1684, 45 Candican Rd','Midrand ','Midrand ','1684','South Africa',NULL,NULL,0),
+(1004,5,370.00,'CANCELLED','2026-02-07 18:29:04','ch_0Ll16OXjVGPfldptw73I7AmE','YOCO_CHECKOUT','PENDING','Ngwanatuka Molepo','132 Jan Smuts Avenue','Gauteng','Gauteng','1685','South Africa',NULL,NULL,1),
+(1005,9,370.00,'DELIVERED','2026-02-10 07:20:03','ch_ngop7dMXreKCJZWSXGDS9rxB','YOCO_CHECKOUT','PAID','William Molepo ','Unit 901 Prelude Apartments, 54 Mozart lane, sagewood, midrand','Midrand','Midrand','1685','South Africa',NULL,NULL,0),
+(1006,5,368.20,'CANCELLED','2026-02-11 16:33:25','ch_agJk0APrXvwcpbpi3ATrNAx2','YOCO_CHECKOUT','PENDING','Moses','442 Mzilikazi Rd, Umfayaneni, Tembisa, 1632','Ekurleni','Ekurleni','1632','South Africa','LOVE14',51.80,0),
+(1007,11,669.20,'DELIVERED','2026-02-11 16:35:14','ch_DLzA0lVvVrdTpe3Ie7ujpyxa','YOCO_CHECKOUT','PAID','Motibane KP ','Unit 108','Vanderbijlpark ','Vanderbijlpark ','1911','South Africa','LOVE14',100.80,0),
+(1008,13,575.00,'PENDING','2026-02-23 15:18:09','ch_PEPbp0KKza0FKGPsXVphMe0x','YOCO_CHECKOUT','PAID','Edwin','28 bronco drive','Gauteng','Gauteng','2066','South Africa',NULL,NULL,1),
+(1009,2,1721.25,'CANCELLED','2026-03-25 08:15:37','ch_4xbqr2r916nClpwUoZqc4d6g','YOCO_CHECKOUT','PENDING','Moses','442 Mzilikazi Rd, Umfayaneni, Tembisa, 1632','Ekurleni','Ekurleni','1632','South Africa','BUNDLE15',303.75,NULL),
+(1010,4,1027.50,'PENDING','2026-03-25 12:45:24','ch_yL8YmM6vZKaI2ret1eNc47RE','YOCO_CHECKOUT','PAID','THEMBA MKHABELA','Munyaka South ','Waterfall City','Waterfall City','2090','South Africa','BUNDLE15',172.50,1);
+
+INSERT IGNORE INTO `order_items` VALUES
+(1000,1000,98,2,320.00),
+(1001,1000,100,1,320.00),
+(1002,1001,100,1,320.00),
+(1003,1002,99,1,600.00),
+(1004,1002,100,1,320.00),
+(1005,1002,98,1,320.00),
+(1006,1002,97,1,600.00),
+(1007,1003,103,1,320.00),
+(1008,1004,98,1,320.00),
+(1009,1005,98,1,320.00),
+(1010,1006,107,1,370.00),
+(1011,1007,104,1,350.00),
+(1012,1007,108,1,370.00),
+(1013,1008,104,1,525.00),
+(1014,1009,125,1,675.00),
+(1015,1009,127,1,900.00),
+(1016,1009,129,1,450.00),
+(1017,1010,129,1,450.00),
+(1018,1010,135,1,350.00),
+(1019,1010,102,1,350.00);
+
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

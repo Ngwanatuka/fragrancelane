@@ -28,6 +28,7 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP " \
         sudo apt-get clean && \
         sudo docker system prune -af && \
         sudo docker builder prune -af && \
+        sudo sh -c 'truncate -s 0 /var/lib/docker/containers/*/*-json.log' || true && \
         rm -rf ~/perfume-ecommerce/.git || true
     fi
 "
@@ -102,49 +103,37 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP ENV=$ENV bash 
         echo "Database backup saved to database_backups/backup_$TIMESTAMP.sql"
     fi
 
-    # Apply retention on safety backups (keep 30 most recent)
+    # Apply retention on safety backups (keep 5 most recent)
     find database_backups -maxdepth 1 -name 'backup_*.sql' -type f -printf '%T@ %p\n' \
       | sort -n -r \
-      | awk 'NR>30 {print $2}' \
+      | awk 'NR>5 {print $2}' \
       | xargs -r rm -f
 
     # Clean up old images to free space
     sudo docker image prune -f
 
-    # Zero-downtime deployment
-    echo "Starting zero-downtime deployment..."
-
-    # Kill any extra containers from previous failed deploys (keep only 1 old)
-    RUNNING=$(sudo docker ps -q -f name=app-app -f status=running)
-    RUNNING_COUNT=$(echo "$RUNNING" | grep -c . || true)
-    if [ "$RUNNING_COUNT" -gt 1 ]; then
-        echo "Cleaning up $((RUNNING_COUNT - 1)) extra containers from previous deploys..."
-        echo "$RUNNING" | tail -n +2 | xargs -r sudo docker stop | xargs -r sudo docker rm
-    fi
-    OLD_CONTAINER=$(sudo docker ps -q -f name=app-app -f status=running | head -n 1)
-
-    # Build new image and start new container alongside old one
+    # Standard deployment (stops old container to save disk space before building)
+    echo "Stopping old application container to free up disk space for the build..."
+    sudo docker compose -f $COMPOSE_FILE stop app || true
+    sudo docker compose -f $COMPOSE_FILE rm -f app || true
+    
+    # Prune system to clear the old image
+    sudo docker system prune -af
+    
+    # Build new image and start container
     echo "Building new image..."
     sudo docker compose -f $COMPOSE_FILE build app
-    sudo docker compose -f $COMPOSE_FILE up -d --scale app=2 --no-recreate app
-
-    # Identify the new container
-    sleep 2
-    NEW_CONTAINER=$(sudo docker ps -q -f name=app-app -f status=running | grep -v "$OLD_CONTAINER" | head -n 1)
-    if [ -z "$NEW_CONTAINER" ]; then
-        NEW_CONTAINER=$(sudo docker ps -q -f name=app-app -f status=running | head -n 1)
-    fi
-    echo "New container: $NEW_CONTAINER"
-
-    # Wait for new container Docker healthcheck to pass
+    sudo docker compose -f $COMPOSE_FILE up -d app
+    
+    # Wait for container to be healthy
     echo "Waiting for new container to be healthy..."
+    APP_CONTAINER=$(sudo docker ps -q -f name=app-app -f status=running | head -n 1)
     attempt_counter=0
     max_attempts=40
-    until sudo docker inspect --format='{{.State.Health.Status}}' $NEW_CONTAINER 2>/dev/null | grep -q 'healthy'; do
+    until sudo docker inspect --format='{{.State.Health.Status}}' $APP_CONTAINER 2>/dev/null | grep -q 'healthy'; do
         if [ $attempt_counter -eq $max_attempts ]; then
-            echo "New container failed to become healthy. Rolling back..."
-            sudo docker logs $NEW_CONTAINER --tail 50
-            sudo docker stop $NEW_CONTAINER && sudo docker rm $NEW_CONTAINER
+            echo "New container failed to become healthy."
+            sudo docker logs $APP_CONTAINER --tail 50
             exit 1
         fi
         printf '.'
@@ -152,12 +141,6 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP ENV=$ENV bash 
         sleep 5
     done
     echo -e "\nNew container is healthy!"
-
-    # Stop old container (Nginx DNS now routes only to new container)
-    if [ -n "$OLD_CONTAINER" ] && [ "$OLD_CONTAINER" != "$NEW_CONTAINER" ]; then
-        echo "Stopping old container ($OLD_CONTAINER)..."
-        sudo docker stop $OLD_CONTAINER && sudo docker rm $OLD_CONTAINER
-    fi
 
     # Reload Nginx
     NGINX_CONTAINER=$(sudo docker ps -q -f name=nginx -f status=running | head -n 1)
