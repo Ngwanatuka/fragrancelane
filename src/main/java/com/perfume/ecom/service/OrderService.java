@@ -17,6 +17,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CartService cartService;
+    private final CourierGuyService courierGuyService;
 
     @Transactional
     public Order placeOrder(Long userId, com.perfume.ecom.payload.CreateOrderRequest request) {
@@ -109,7 +110,7 @@ public class OrderService {
             }
         }
 
-        // --- Shipping Logic (free over R1200, or Johannesburg) ---
+        // --- Shipping Logic (free over R1200, Johannesburg, or CourierGuy realtime rates) ---
         BigDecimal shippingCost = BigDecimal.valueOf(50);
         String city = request != null ? request.getCity() : "";
         String state = request != null ? request.getState() : "";
@@ -120,6 +121,12 @@ public class OrderService {
                 (address != null && address.toLowerCase().contains("johannesburg")) ||
                 (total.compareTo(BigDecimal.valueOf(1200)) >= 0)) {
             shippingCost = BigDecimal.ZERO;
+        } else {
+            // Fetch live rate from Courier Guy
+            BigDecimal apiRate = courierGuyService.getShippingRate(city, state, address);
+            if (apiRate != null) {
+                shippingCost = apiRate;
+            }
         }
 
         order.setTotalAmount(total.add(shippingCost));

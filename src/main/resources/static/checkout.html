@@ -40,15 +40,19 @@
                                 style="z-index: 1050; display: none; max-height: 200px; overflow-y: auto; left: 0;">
                             </div>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-3">
                             <label for="country" class="form-label">Country</label>
                             <select class="form-select" id="country" required>
                                 <option value="">Choose...</option>
                                 <option>South Africa</option>
                             </select>
                         </div>
-                        <div class="col-md-4">
-                            <label for="state" class="form-label">City/State</label>
+                        <div class="col-md-3">
+                            <label for="city" class="form-label">City/Suburb</label>
+                            <input type="text" class="form-control" id="city" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="state" class="form-label">Province</label>
                             <input type="text" class="form-control" id="state" required>
                         </div>
                         <div class="col-md-3">
@@ -94,6 +98,7 @@
                             <span>Shipping:</span>
                             <span>R <span id="shipping">0.00</span></span>
                         </div>
+                        <div id="shipping-error" class="text-danger small mb-2" style="display: none;"></div>
                         <hr>
                         <div class="d-flex justify-content-between mb-3">
                             <strong>Total:</strong>
@@ -325,33 +330,76 @@
         const addressInputs = ['state', 'city', 'address'];
         // Note: 'state' ID in HTML is for City/State input. 'address' is Address.
 
-        function checkFreeShipping() {
-            const stateVal = document.getElementById('state').value.toLowerCase();
-            const addressVal = document.getElementById('address').value.toLowerCase();
+        // Debounce state
+        let rateDebounceTimer;
+        let lastRateQuery = '';
+
+        function isValidAddress(addr) {
+            if (!addr) return false;
+            const t = addr.trim();
+            return t.length > 10 && /\s/.test(t) && /\d/.test(t);
+        }
+
+        async function checkFreeShipping() {
+            const stateVal = document.getElementById('state').value.trim();
+            const cityVal = document.getElementById('city').value.trim();
+            const addressVal = document.getElementById('address').value.trim();
             const subtotal = parseFloat(document.getElementById('subtotal').innerText);
-            const discountedSubtotal = subtotal - discount; // account for any active discount
+            const discountedSubtotal = subtotal - discount;
 
-            let shipping = 50;
-            if (stateVal.includes('johannesburg') || addressVal.includes('johannesburg')) {
-                shipping = 0;
-            } else if (discountedSubtotal >= 1200) {
-                shipping = 0;
-            }
+            const currentQuery = `${addressVal}|${cityVal}|${stateVal}|${discountedSubtotal}`;
+            if (currentQuery === lastRateQuery) return;
 
-            document.getElementById('shipping').innerText = shipping.toFixed(2);
-            updateTotal();
+            clearTimeout(rateDebounceTimer);
+            
+            rateDebounceTimer = setTimeout(async () => {
+                const errEl = document.getElementById('shipping-error');
+                errEl.style.display = 'none';
+
+                if (!isValidAddress(addressVal) || !cityVal || !stateVal) {
+                    errEl.innerText = 'Please enter a complete address (with numbers, street, and city) to calculate shipping.';
+                    errEl.style.display = 'block';
+                    document.getElementById('shipping').innerText = '0.00';
+                    updateTotal();
+                    return;
+                }
+
+                lastRateQuery = currentQuery;
+                document.getElementById('shipping').innerText = '...';
+                try {
+                    const response = await fetch(`${API_BASE_URL}/orders/shipping-rate?city=${encodeURIComponent(cityVal)}&state=${encodeURIComponent(stateVal)}&address=${encodeURIComponent(addressVal)}&subtotal=${discountedSubtotal}`, {
+                        headers: authHeader()
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.rate === null || data.rate === undefined) {
+                            errEl.innerText = 'Please enter a complete address. Delivery unavailable to this location.';
+                            errEl.style.display = 'block';
+                            document.getElementById('shipping').innerText = '0.00';
+                        } else {
+                            document.getElementById('shipping').innerText = data.rate.toFixed(2);
+                        }
+                    } else {
+                        document.getElementById('shipping').innerText = '50.00';
+                    }
+                } catch (err) {
+                    document.getElementById('shipping').innerText = '50.00';
+                }
+                updateTotal();
+            }, 800);
         }
 
         document.getElementById('state').addEventListener('input', checkFreeShipping);
+        document.getElementById('city').addEventListener('input', checkFreeShipping);
 
         const addressInput = document.getElementById('address');
         const suggestionsContainer = document.getElementById('address-suggestions');
-        let debounceTimer;
+        let autocompleteDebounceTimer;
 
         addressInput.addEventListener('input', function () {
-            checkFreeShipping(); // Existing check
+            checkFreeShipping(); // This will trigger our debounced shipping calc
 
-            clearTimeout(debounceTimer);
+            clearTimeout(autocompleteDebounceTimer);
             const query = this.value.trim();
 
             if (query.length < 3) {
@@ -359,7 +407,7 @@
                 return;
             }
 
-            debounceTimer = setTimeout(async () => {
+            autocompleteDebounceTimer = setTimeout(async () => {
                 try {
                     const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&addressdetails=1&countrycodes=za&limit=5`);
                     if (!response.ok) throw new Error('Network response was not ok');
@@ -384,8 +432,10 @@
 
                                 addressInput.value = streetAddress.join(' ');
 
-                                const cityState = addr.city || addr.town || addr.village || addr.state || '';
-                                document.getElementById('state').value = cityState;
+                                const cityName = addr.city || addr.town || addr.village || '';
+                                const stateName = addr.state || '';
+                                document.getElementById('city').value = cityName;
+                                document.getElementById('state').value = stateName;
 
                                 if (addr.postcode) {
                                     document.getElementById('zip').value = addr.postcode;
@@ -429,6 +479,7 @@
             const recipientName = document.getElementById('recipientName').value;
             const address = document.getElementById('address').value;
             const country = document.getElementById('country').value;
+            const city = document.getElementById('city').value;
             const state = document.getElementById('state').value;
             const zip = document.getElementById('zip').value;
 
@@ -444,8 +495,12 @@
                 alert("Please select a Country.");
                 return;
             }
+            if (!city || city.length < 2) {
+                alert("Please enter a valid City.");
+                return;
+            }
             if (!state || state.length < 2) {
-                alert("Please enter a valid City/State.");
+                alert("Please enter a valid Province.");
                 return;
             }
             const zipRegex = /^\d{4}$/;
@@ -458,7 +513,7 @@
                 recipientName: recipientName,
                 shippingAddress: address,
                 country: country,
-                city: state,
+                city: city,
                 state: state,
                 zipCode: zip,
                 promoCode: currentPromoCode
