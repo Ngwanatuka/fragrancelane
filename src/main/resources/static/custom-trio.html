@@ -48,12 +48,12 @@
                 &nbsp;›&nbsp; Build Yours
             </p>
             <h1>Build Your Custom Trio</h1>
-            <p>Choose any 3 fragrances from our collection.<br>Pick your 3, get 15% off automatically.</p>
+            <p>Choose any 3 fragrances from our collection.<br>Pick your 3, get 10% off automatically.</p>
 
             <!-- Price Display -->
             <div class="trio-price-display">
                 <div class="bundle-price-label">Bundle Discount</div>
-                <div class="bundle-price-value">15% Off</div>
+                <div class="bundle-price-value">10% Off</div>
                 <div style="font-size:0.75rem; color:rgba(212,175,55,0.6); margin-top:4px;" id="savings-display">Select
                     3 scents to see your price</div>
             </div>
@@ -160,9 +160,9 @@
     <script src="js/app.js"></script>
     <script>
         // ================================================
-        // CUSTOM TRIO CONFIG — 15% off any 3
+        // CUSTOM TRIO CONFIG — 10% off any 3
         // ================================================
-        const BUNDLE_DISCOUNT_PCT = 15;
+        const BUNDLE_DISCOUNT_PCT = 10;
         const MAX_SELECTION = 3;
 
         let allProducts = [];
@@ -260,7 +260,7 @@
             const count = selectedProducts.size;
             const selectedArr = Array.from(selectedProducts.values());
 
-            // Calculate dynamic 15% discounted price
+            // Calculate dynamic 10% discounted price
             const individualTotal = selectedArr.reduce((s, p) => s + parseFloat(p.price), 0);
             const bundlePrice = individualTotal * (1 - BUNDLE_DISCOUNT_PCT / 100);
             const savings = individualTotal * (BUNDLE_DISCOUNT_PCT / 100);
@@ -295,7 +295,7 @@
             const calloutContainer = document.getElementById('save-callout-container');
             if (count === MAX_SELECTION) {
                 document.getElementById('dynamic-savings').textContent =
-                    `✦ You Save R${savings.toFixed(0)} — 15% off your total`;
+                    `✦ You Save R${savings.toFixed(0)} — 10% off your total`;
                 calloutContainer.style.display = 'block';
 
                 // Update hero savings display
@@ -305,7 +305,7 @@
                 calloutContainer.style.display = 'none';
                 const remaining = MAX_SELECTION - count;
                 document.getElementById('savings-display').textContent =
-                    count === 0 ? 'Select 3 scents to see your price' : `${remaining} more to unlock your 15% discount`;
+                    count === 0 ? 'Select 3 scents to see your price' : `${remaining} more to unlock your 10% discount`;
             }
         }
 

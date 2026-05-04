@@ -55,7 +55,7 @@ public class OrderService {
                 .map(item -> item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // --- Bundle Discount (15% off when 3+ distinct products in cart) ---
+        // --- Bundle Discount (10% off when 3+ distinct products in cart) ---
         BigDecimal discount = BigDecimal.ZERO;
         String promoCode = request != null ? request.getPromoCode() : null;
 
@@ -92,8 +92,8 @@ public class OrderService {
         }
 
         if (!isBirthdayApplied && distinctProductCount >= 3) {
-            discount = total.multiply(BigDecimal.valueOf(0.15));
-            order.setPromoCode("BUNDLE15");
+            discount = total.multiply(BigDecimal.valueOf(0.10));
+            order.setPromoCode("BUNDLE10");
             order.setDiscountAmount(discount);
             total = total.subtract(discount);
         }

@@ -46,11 +46,11 @@
                 style="font-size:0.75rem; text-transform:uppercase; letter-spacing:3px; color: rgba(212,175,55,0.6); margin-bottom:12px;">
                 The Collection</p>
             <h1>The Curated Trio Collection</h1>
-            <p>Three fragrances. One deal. Buy any 3 together and save 15% automatically — no codes needed.</p>
+            <p>Three fragrances. One deal. Buy any 3 together and save 10% automatically — no codes needed.</p>
             <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
                 <span
                     style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,55,0.3); color:rgba(255,255,255,0.8); padding:6px 18px; border-radius:50px; font-size:0.8rem; letter-spacing:1px;">&#10022;
-                    15% off when you buy 3</span>
+                    10% off when you buy 3</span>
                 <span
                     style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,55,0.3); color:rgba(255,255,255,0.8); padding:6px 18px; border-radius:50px; font-size:0.8rem; letter-spacing:1px;">&#10022;
                     Free shipping over R1200</span>
@@ -86,7 +86,7 @@
                 Build Your Own Trio</h2>
             <p style="color: rgba(255,255,255,0.65); max-width: 500px; margin: 0 auto 30px; font-size: 0.95rem;">
                 Not feeling any of the sets above? Pick any 3 fragrances from our full range and get the same
-                <strong style="color: var(--bundle-gold);">15% off</strong> automatically.
+                <strong style="color: var(--bundle-gold);">10% off</strong> automatically.
             </p>
             <div
                 style="background:rgba(212,175,55,0.1); border:1.5px solid var(--bundle-gold); border-radius:8px; display:inline-block; padding:14px 32px; margin-bottom:28px;">
@@ -95,7 +95,7 @@
                     Any 3 Fragrances</div>
                 <div
                     style="font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--bundle-gold); font-weight:700;">
-                    15% Off</div>
+                    10% Off</div>
                 <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Automatically applied at checkout
                 </div>
             </div>
@@ -116,15 +116,15 @@
             <div class="row g-4 text-center">
                 <div class="col-md-4">
                     <div style="font-size:2.5rem; margin-bottom:12px;">💰</div>
-                    <h5 style="font-family:'Playfair Display',serif; color:var(--bundle-navy);">Save 15%</h5>
-                    <p class="text-muted small">Pick any 3 fragrances together and get an automatic 15% discount on your
+                    <h5 style="font-family:'Playfair Display',serif; color:var(--bundle-navy);">Save 10%</h5>
+                    <p class="text-muted small">Pick any 3 fragrances together and get an automatic 10% discount on your
                         total — no promo code needed.</p>
                 </div>
                 <div class="col-md-4">
                     <div style="font-size:2.5rem; margin-bottom:12px;">🚚</div>
                     <h5 style="font-family:'Playfair Display',serif; color:var(--bundle-navy);">Free Delivery</h5>
                     <p class="text-muted small">Orders over R1200 ship free. A bundle of 3 will almost always qualify —
-                        that's another saving on top of your 15% off.</p>
+                        that's another saving on top of your 10% off.</p>
                 </div>
                 <div class="col-md-4">
                     <div style="font-size:2.5rem; margin-bottom:12px;">🌟</div>
@@ -180,9 +180,9 @@
     <script>
         // ================================================
         // BUNDLE CONFIGURATION
-        // BUNDLE_DISCOUNT: 15% off the sum of individual prices
+        // BUNDLE_DISCOUNT: 10% off the sum of individual prices
         // ================================================
-        const BUNDLE_DISCOUNT_PCT = 15;  // 15% off when buying 3
+        const BUNDLE_DISCOUNT_PCT = 10;  // 10% off when buying 3
 
         // Helper: apply discount to a total
         const applyDiscount = (total) => total * (1 - BUNDLE_DISCOUNT_PCT / 100);
@@ -232,7 +232,7 @@
             const products = await Promise.all(bundle.productIds.map(id => fetchProduct(id)));
             const validProducts = products.filter(Boolean);
 
-            // Calculate 15% discount on the sum of individual prices
+            // Calculate 10% discount on the sum of individual prices
             const individualTotal = validProducts.reduce((sum, p) => sum + parseFloat(p.price), 0);
             const bundlePrice = applyDiscount(individualTotal);
             const savings = discountAmount(individualTotal);
@@ -270,7 +270,7 @@
                     <!-- Save Callout -->
                     <div class="px-3">
                         <div class="bundle-save-callout">
-                            <span class="save-amount">✦ Save R${savings.toFixed(0)} (15% off)</span>
+                            <span class="save-amount">✦ Save R${savings.toFixed(0)} (10% off)</span>
                             <small>Bundle price: R${bundlePrice.toFixed(0)} vs. R${individualTotal.toFixed(0)} individually</small>
                         </div>
                     </div>
@@ -279,12 +279,12 @@
                     <div class="p-3">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div>
-                                <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:#999;">Bundle Price (15% off)</div>
+                                <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:#999;">Bundle Price (10% off)</div>
                                 <div style="font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--bundle-navy); font-weight:700;">R${bundlePrice.toFixed(0)}
                                     <span style="font-size:1rem; color:#aaa; text-decoration:line-through; font-weight:400;">R${individualTotal.toFixed(0)}</span>
                                 </div>
                             </div>
-                            <span class="bundle-save-badge">-15%</span>
+                            <span class="bundle-save-badge">-10%</span>
                         </div>
                         <button class="btn-bundle-cta" onclick="addBundleToCart(${JSON.stringify(validProducts.map(p => p.id))}, ${JSON.stringify(bundle.name).replace(/\"/g, '&quot;')})">
                             Add Bundle to Cart

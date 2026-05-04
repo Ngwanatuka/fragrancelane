@@ -190,15 +190,15 @@
                 html += '</ul>';
                 container.innerHTML = html;
 
-                // Bundle Discount: 15% off automatically when 3+ distinct products
+                // Bundle Discount: 10% off automatically when 3+ distinct products
                 let bundleDiscount = 0;
                 const distinctProductIds = new Set(cart.items.map(item => item.product.id));
                 if (distinctProductIds.size >= 3) {
-                    bundleDiscount = subtotal * 0.15;
+                    bundleDiscount = subtotal * 0.10;
                     const discountRow = document.getElementById('discountRow');
                     const discountSpan = document.getElementById('discountAmount');
                     discountRow.style.removeProperty('display');
-                    discountSpan.innerHTML = `<strong style="color:#198754;">-R ${bundleDiscount.toFixed(2)}</strong> <small class="text-muted">(15% Bundle Discount ✦)</small>`;
+                    discountSpan.innerHTML = `<strong style="color:#198754;">-R ${bundleDiscount.toFixed(2)}</strong> <small class="text-muted">(10% Bundle Discount ✦)</small>`;
                     discount = bundleDiscount; // set the global so updateTotal() uses it
                 }
 
