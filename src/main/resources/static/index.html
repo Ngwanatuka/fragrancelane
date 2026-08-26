@@ -42,34 +42,26 @@
         </div>
     </nav>
 
-    <!-- Hero -->
-    <!-- Seasonal Bridge Hero -->
-    <header class="seasonal-bridge-hero position-relative w-100 overflow-hidden">
-        <div class="season-panel summer d-flex align-items-center justify-content-center">
-            <div class="season-content text-center text-white z-2">
-                <h2 class="display-4 fw-bold mb-3">The Endless Summer</h2>
-                <a href="products.html?seasonal=summer" class="btn btn-outline-light hero-btn mt-3">Shop Summer</a>
+    <!-- Summer Vibes Hero -->
+    <header class="summer-hero position-relative w-100 overflow-hidden d-flex align-items-center" style="height: 85vh; min-height: 600px; background: linear-gradient(135deg, #FFB75E 0%, #ED8F03 100%);">
+        <div class="container position-relative z-3">
+            <div class="row align-items-center justify-content-center">
+                <div class="col-lg-8 text-center text-white">
+                    <div class="mb-4">
+                        <span class="badge bg-white text-warning text-uppercase px-4 py-2 rounded-pill shadow-sm" style="letter-spacing: 2px; font-size: 0.9rem;">Summer Exclusive</span>
+                    </div>
+                    <h2 class="display-2 fw-bold mb-4" style="text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.15); font-family: 'Playfair Display', serif;">Endless Summer Vibes</h2>
+                    <p class="fs-4 mb-5 fw-light" style="opacity: 0.9;">Bask in the warmth of our sun-drenched, radiant fragrances.</p>
+                    <a href="products.html?seasonal=summer" class="btn btn-light btn-lg px-5 py-3 rounded-pill text-uppercase fw-bold shadow-lg" style="color: #ED8F03; letter-spacing: 1px; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">Shop The Collection</a>
+                </div>
             </div>
-            <div class="season-overlay"></div>
+        </div>
+        
+        <!-- Centerpiece Bottle -->
+        <div class="position-absolute z-2 top-50 start-50 translate-middle w-100 h-100 d-flex justify-content-center align-items-center pointer-events-none" style="pointer-events: none; opacity: 0.25;">
+             <img src="images/seasonal-bridge-bottle.png" alt="Summer Bottle Background" style="max-height: 90vh; filter: drop-shadow(0 20px 50px rgba(0,0,0,0.5)); transform: scale(1.5);">
         </div>
 
-        <div class="season-panel autumn d-flex align-items-center justify-content-center">
-            <div class="season-content text-center text-white z-2">
-                <h2 class="display-4 fw-bold mb-3">The Autumn Harvest</h2>
-                <a href="products.html?seasonal=autumn" class="btn btn-outline-light hero-btn mt-3">Shop Autumn</a>
-            </div>
-            <div class="season-overlay"></div>
-        </div>
-
-        <!-- Center Element -->
-        <div class="bridge-centerpiece position-absolute top-50 start-50 translate-middle text-center z-3">
-            <div class="bridge-label-container mb-2">
-                <span
-                    class="badge bg-white text-dark text-uppercase px-3 py-2 rounded-pill shadow-sm animate-pulse">Cross-Season
-                    Essential</span>
-            </div>
-            <img src="images/seasonal-bridge-bottle.png" alt="Seasonal Bridge Fragrance" class="img-fluid hero-bottle">
-        </div>
     </header>
 
     <!-- Search & Filter Section -->
@@ -97,7 +89,7 @@
 
     <div class="container py-5">
         <h2 class="text-center mb-5 display-5 text-uppercase" style="letter-spacing: 2px; color: var(--accent-color);">
-            Our Summer & Autumn Collection</h2>
+            Our Summer Collection</h2>
         <div id="featured-products" class="row g-4">
             <!-- Content loaded via JS -->
             <div class="text-center">
