@@ -97,9 +97,25 @@
                     <div class="col-md-8">
                         <div class="card p-4">
                             <form id="product-form">
-                                <div class="mb-3">
-                                    <label class="form-label">Product Name</label>
-                                    <input type="text" id="name" class="form-control" required>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Product Name</label>
+                                        <input type="text" id="name" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Product Image</label>
+                                        <input type="file" id="imageInput" class="form-control" accept="image/*" required>
+                                        <div class="mt-2 text-center">
+                                            <img id="preview" src="" class="img-fluid d-none" style="max-height: 150px;">
+                                        </div>
+                                        <input type="hidden" id="imageUrl">
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <button type="button" id="btn-ai-autofill" class="btn btn-primary w-100 fw-bold shadow-sm" style="background: linear-gradient(45deg, #6a11cb 0%, #2575fc 100%); border: none;">
+                                        ✨ Auto-fill with AI
+                                        <span class="spinner-border spinner-border-sm ms-2 d-none" id="ai-spinner" role="status" aria-hidden="true"></span>
+                                    </button>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Brand</label>
@@ -258,14 +274,7 @@
                                         required>
                                 </div>
 
-                                <div class="mb-4">
-                                    <label class="form-label">Product Image</label>
-                                    <input type="file" id="imageInput" class="form-control" accept="image/*" required>
-                                    <div class="mt-2 text-center">
-                                        <img id="preview" src="" class="img-fluid d-none" style="max-height: 200px;">
-                                    </div>
-                                    <input type="hidden" id="imageUrl">
-                                </div>
+
 
                                 <div class="mb-3 form-check">
                                     <input type="checkbox" class="form-check-input" id="seasonal">
@@ -1491,6 +1500,99 @@
 
         // Load products when tab is clicked
         document.getElementById('manage-products-tab').addEventListener('shown.bs.tab', loadProducts);
+
+        // AI Auto-fill Logic
+        document.getElementById('btn-ai-autofill').addEventListener('click', async () => {
+            const nameInput = document.getElementById('name').value;
+            const imageInput = document.getElementById('imageInput').files[0];
+
+            if (!nameInput || !imageInput) {
+                alert('Please provide a Product Name and select a Product Image before using AI auto-fill.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-ai-autofill');
+            const spinner = document.getElementById('ai-spinner');
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+
+            try {
+                const formData = new FormData();
+                formData.append('image', imageInput);
+                formData.append('productName', nameInput);
+
+                const res = await fetch(`${API_BASE_URL}/ai/analyze-product`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!res.ok) {
+                    throw new Error('Failed to analyze product. Ensure API is running and key is configured.');
+                }
+
+                const aiData = await res.json();
+                
+                // Populate fields
+                if (aiData.brand) document.getElementById('brand').value = aiData.brand;
+                if (aiData.category) {
+                    // Try to select matching category
+                    const categorySelect = document.getElementById('category');
+                    Array.from(categorySelect.options).forEach(opt => {
+                        if (opt.text.toLowerCase().includes(aiData.category.toLowerCase())) {
+                            categorySelect.value = opt.value;
+                        }
+                    });
+                }
+                if (aiData.season) {
+                    const seasonMap = { 'SPRING': 'SPRING', 'SUMMER': 'SUMMER', 'FALL': 'FALL', 'WINTER': 'WINTER', 'ALL_SEASONS': 'ALL_SEASONS' };
+                    if (seasonMap[aiData.season]) document.getElementById('season').value = seasonMap[aiData.season];
+                }
+                if (aiData.timeOfDay) {
+                    const timeMap = { 'MORNING': 'MORNING', 'DAYTIME': 'DAYTIME', 'EVENING': 'EVENING', 'NIGHT': 'NIGHT', 'ALL_DAY': 'ALL_DAY' };
+                    if (timeMap[aiData.timeOfDay]) document.getElementById('timeOfDay').value = timeMap[aiData.timeOfDay];
+                }
+                if (aiData.fragranceType) {
+                    Array.from(document.getElementById('fragranceType').options).forEach(opt => {
+                        if (opt.text.toLowerCase().includes(aiData.fragranceType.toLowerCase())) {
+                            document.getElementById('fragranceType').value = opt.value;
+                        }
+                    });
+                }
+                if (aiData.scentTop) document.getElementById('scentTop').value = aiData.scentTop;
+                if (aiData.scentHeart) document.getElementById('scentHeart').value = aiData.scentHeart;
+                if (aiData.scentBase) document.getElementById('scentBase').value = aiData.scentBase;
+                if (aiData.description) document.getElementById('description').value = aiData.description;
+                if (aiData.mainAccords) document.getElementById('mainAccords').value = aiData.mainAccords;
+                
+                if (aiData.longevity) {
+                    Array.from(document.getElementById('longevity').options).forEach(opt => {
+                        if (aiData.longevity.toLowerCase().includes(opt.value.toLowerCase().split(' ')[0])) {
+                            document.getElementById('longevity').value = opt.value;
+                        }
+                    });
+                }
+                if (aiData.sillage) {
+                    Array.from(document.getElementById('sillage').options).forEach(opt => {
+                        if (aiData.sillage.toLowerCase().includes(opt.value.toLowerCase())) {
+                            document.getElementById('sillage').value = opt.value;
+                        }
+                    });
+                }
+                
+                if (aiData.bestOccasions) document.getElementById('bestOccasions').value = aiData.bestOccasions;
+                if (aiData.whyYouLoveIt) document.getElementById('whyYouLoveIt').value = aiData.whyYouLoveIt;
+                if (aiData.tags) document.getElementById('tags').value = aiData.tags;
+                
+                showToast('AI Auto-fill complete! Please review the generated content.', 'success');
+
+            } catch (err) {
+                console.error(err);
+                alert('Error during AI auto-fill: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        });
     </script>
 </body>
 
