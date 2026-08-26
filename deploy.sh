@@ -8,6 +8,17 @@ SERVER_IP="184.72.76.127"
 SSH_USER="ubuntu"
 KEY_PATH="perfume-key.pem"
 
+echo "--> Checking for uncommitted changes..."
+if ! git diff-index --quiet HEAD --; then
+    echo "Uncommitted changes found. Committing and pushing to repository..."
+    git add .
+    git commit -m "chore: Auto-commit before deployment to $ENV environment"
+    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+    git push origin $CURRENT_BRANCH
+else
+    echo "No uncommitted changes."
+fi
+
 echo "--> Building application locally..."
 mvn clean package -Dmaven.test.skip=true
 

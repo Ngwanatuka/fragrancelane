@@ -17,6 +17,9 @@ echo "Loading environment variables from .env.dev..."
 # Export variables from .env.dev, ignoring comments
 export $(grep -v '^#' .env.dev | xargs)
 
+# Override the database URL to point to localhost:3307 since this script runs natively on the host
+export SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3307/perfume_db?allowPublicKeyRetrieval=true&useSSL=false"
+
 echo "Starting Spring Boot application in 'dev' profile..."
 # Run the application
 SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
