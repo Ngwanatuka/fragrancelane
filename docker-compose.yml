@@ -97,6 +97,12 @@ services:
       - db
     networks:
       - perfume_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 60s
     volumes:
       - ./uploads:/app/uploads
     restart: always
