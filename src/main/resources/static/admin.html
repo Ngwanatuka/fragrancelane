@@ -294,9 +294,12 @@
             <div class="tab-pane fade" id="manage-products" role="tabpanel">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2>Manage Products</h2>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="show-archived" onchange="loadProducts()">
-                        <label class="form-check-label" for="show-archived">Show Archived</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input type="text" id="admin-product-search" class="form-control" placeholder="Search products..." onkeyup="filterAndRenderProducts()">
+                        <div class="form-check form-switch text-nowrap mb-0">
+                            <input class="form-check-input" type="checkbox" id="show-archived" onchange="loadProducts()">
+                            <label class="form-check-label" for="show-archived">Show Archived</label>
+                        </div>
                     </div>
                 </div>
                 <div class="table-responsive">
@@ -326,9 +329,12 @@
             <div class="tab-pane fade" id="orders" role="tabpanel">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2>Order Management</h2>
-                    <button class="btn btn-warning" onclick="resendFailedEmails()">
-                        <i class="bi bi-envelope-x me-1"></i> Resend Failed Emails
-                    </button>
+                    <div class="d-flex align-items-center gap-3">
+                        <input type="text" id="admin-order-search" class="form-control" placeholder="Search orders..." onkeyup="filterAndRenderOrders()">
+                        <button class="btn btn-warning text-nowrap" onclick="resendFailedEmails()">
+                            <i class="bi bi-envelope-x me-1"></i> Resend Failed Emails
+                        </button>
+                    </div>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover">
@@ -903,12 +909,28 @@
                     headers: authHeader()
                 });
                 if (res.ok) {
-                    const orders = await res.json();
-                    renderOrders(orders);
+                    window.adminOrders = await res.json();
+                    filterAndRenderOrders();
                 }
             } catch (err) {
                 console.error("Failed to load orders", err);
             }
+        }
+
+        function filterAndRenderOrders() {
+            const query = (document.getElementById('admin-order-search').value || '').toLowerCase();
+            let filtered = window.adminOrders || [];
+            if (query) {
+                filtered = filtered.filter(o => 
+                    o.id.toString() === query ||
+                    (o.userEmail && o.userEmail.toLowerCase().includes(query)) ||
+                    (o.shippingAddress && o.shippingAddress.toLowerCase().includes(query)) ||
+                    (o.recipientName && o.recipientName.toLowerCase().includes(query)) ||
+                    (o.status && o.status.toLowerCase().includes(query)) ||
+                    (o.paymentStatus && o.paymentStatus.toLowerCase().includes(query))
+                );
+            }
+            renderOrders(filtered);
         }
 
         function renderOrders(orders) {
@@ -1104,11 +1126,26 @@
                 const res = await fetch(`${API_BASE_URL}/products?size=100&includeInactive=${showArchived}`);
                 if (res.ok) {
                     const data = await res.json();
-                    renderProducts(data.content);
+                    window.adminProducts = data.content;
+                    filterAndRenderProducts();
                 }
             } catch (err) {
                 console.error("Failed to load products", err);
             }
+        }
+
+        function filterAndRenderProducts() {
+            const query = (document.getElementById('admin-product-search').value || '').toLowerCase();
+            let filtered = window.adminProducts || [];
+            if (query) {
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(query) || 
+                    (p.brand && p.brand.toLowerCase().includes(query)) || 
+                    p.id.toString() === query ||
+                    (p.category && p.category.name && p.category.name.toLowerCase().includes(query))
+                );
+            }
+            renderProducts(filtered);
         }
 
         function renderProducts(products) {
