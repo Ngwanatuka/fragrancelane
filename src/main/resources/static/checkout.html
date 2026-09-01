@@ -90,7 +90,14 @@
                     
                     <div class="mb-3" id="pepStoreInfoContainer" style="display: none;">
                         <label for="pepStoreInfo" class="form-label">Pep Store Location / Paxi Point Code <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="pepStoreInfo" placeholder="e.g. Pep Maponya Mall or P39281" required>
+                        <select class="form-select" id="pepStoreInfo" required>
+                            <option value="">Select a Paxi Location...</option>
+                            <option value="PEP Maponya Mall (P39281)">PEP Maponya Mall (P39281)</option>
+                            <option value="PEP Sandton City (P82910)">PEP Sandton City (P82910)</option>
+                            <option value="PEP Canal Walk (P29102)">PEP Canal Walk (P29102)</option>
+                            <option value="PEP Gateway (P73821)">PEP Gateway (P73821)</option>
+                            <option value="PEP Mall of Africa (P66291)">PEP Mall of Africa (P66291)</option>
+                        </select>
                     </div>
                 </form>
 
@@ -101,13 +108,33 @@
                     </div>
                 </div>
 
-                <div class="mt-4">
-                    <label for="promoCode" class="form-label">Promo Code</label>
-                    <div class="input-group mb-3">
-                        <input type="text" class="form-control" id="promoCode" placeholder="Enter promo code">
-                        <button class="btn btn-outline-secondary" type="button" id="applyPromoBtn">Apply</button>
+                <div id="upsell-container" class="mt-4 mb-4" style="display: none;">
+                    <h5>You might also like</h5>
+                    <div class="card">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <img id="upsell-image" src="" style="width: 50px; height: 50px; object-fit: cover;" class="me-3">
+                                <div>
+                                    <h6 class="mb-0" id="upsell-name"></h6>
+                                    <small class="text-muted" id="upsell-brand"></small><br>
+                                    <small id="upsell-price"></small>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary" id="upsell-add-btn">Add to Cart</button>
+                        </div>
                     </div>
-                    <div id="promoMessage" class="form-text"></div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="javascript:void(0)" id="togglePromoBtn" class="text-decoration-none" onclick="document.getElementById('promoContainer').style.display='block'; this.style.display='none';">Have a promo code?</a>
+                    <div id="promoContainer" style="display: none;" class="mt-2">
+                        <label for="promoCode" class="form-label visually-hidden">Promo Code</label>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" id="promoCode" placeholder="Enter promo code">
+                            <button class="btn btn-outline-secondary" type="button" id="applyPromoBtn">Apply</button>
+                        </div>
+                        <div id="promoMessage" class="form-text"></div>
+                    </div>
                 </div>
             </div>
 
@@ -222,43 +249,94 @@
                 html += '</ul>';
                 container.innerHTML = html;
 
-                // Bundle Discount: 10% off automatically when 3+ distinct products
+                // Bundle Discount: 10% off automatically when over R1500
                 let bundleDiscount = 0;
-                const distinctProductIds = new Set(cart.items.map(item => item.product.id));
-                if (distinctProductIds.size >= 3) {
+                let threshold = 1500;
+                const progressContainer = document.getElementById('progress-container');
+                if (!progressContainer) {
+                    const pc = document.createElement('div');
+                    pc.id = 'progress-container';
+                    pc.className = 'mt-3';
+                    document.getElementById('cart-items').after(pc);
+                }
+
+                if (subtotal >= threshold) {
                     bundleDiscount = subtotal * 0.10;
                     const discountRow = document.getElementById('discountRow');
                     const discountSpan = document.getElementById('discountAmount');
                     discountRow.style.removeProperty('display');
-                    discountSpan.innerHTML = `<strong style="color:#198754;">-R ${bundleDiscount.toFixed(2)}</strong> <small class="text-muted">(10% Bundle Discount ✦)</small>`;
-                    discount = bundleDiscount; // set the global so updateTotal() uses it
+                    discountSpan.innerHTML = `<strong style="color:#198754;">-R ${bundleDiscount.toFixed(2)}</strong> <small class="text-muted">(10% Off Over R1500 ✦)</small>`;
+                    discount = bundleDiscount;
+                    
+                    document.getElementById('progress-container').innerHTML = `
+                        <div class="alert alert-success py-2 mb-0 text-center"><small>You've unlocked a 10% discount!</small></div>
+                    `;
+                } else {
+                    const remaining = threshold - subtotal;
+                    const percentage = (subtotal / threshold) * 100;
+                    document.getElementById('progress-container').innerHTML = `
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: ${percentage}%" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <p class="text-muted small mt-1 mb-0 text-center">Add R ${remaining.toFixed(2)} more to get 10% off!</p>
+                    `;
                 }
 
                 // Shipping logic
                 const discountedSubtotal = subtotal - bundleDiscount;
                 let shipping = 0;
-                if (discountedSubtotal < 1200) {
-                    if (document.getElementById('paxiExpress').checked) shipping = 79;
-                    else if (document.getElementById('paxiStandard').checked) shipping = 59;
-                    else shipping = 150;
-                }
+                let paxiFree = discountedSubtotal >= 1200;
+                
+                if (document.getElementById('paxiExpress').checked) shipping = 79;
+                else if (document.getElementById('paxiStandard').checked) shipping = paxiFree ? 0 : 59;
+                else shipping = 150;
                 
                 // Strike through prices in UI if free shipping
-                if (discountedSubtotal >= 1200) {
-                    document.getElementById('standardDeliveryPrice').innerHTML = '<del class="text-muted">R 150.00</del> <span class="text-success">FREE</span>';
+                if (paxiFree) {
                     document.getElementById('paxiStandardPrice').innerHTML = '<del class="text-muted">R 59.00</del> <span class="text-success">FREE</span>';
-                    document.getElementById('paxiExpressPrice').innerHTML = '<del class="text-muted">R 79.00</del> <span class="text-success">FREE</span>';
                 } else {
-                    document.getElementById('standardDeliveryPrice').innerHTML = 'R 150.00';
                     document.getElementById('paxiStandardPrice').innerHTML = 'R 59.00';
-                    document.getElementById('paxiExpressPrice').innerHTML = 'R 79.00';
                 }
+                document.getElementById('standardDeliveryPrice').innerHTML = 'R 150.00';
+                document.getElementById('paxiExpressPrice').innerHTML = 'R 79.00';
 
                 cartTotal = discountedSubtotal + shipping;
 
                 document.getElementById('subtotal').innerText = subtotal.toFixed(2);
                 document.getElementById('shipping').innerText = shipping.toFixed(2);
                 document.getElementById('total').innerText = cartTotal.toFixed(2);
+
+                // Upsell Logic
+                if (cart.items.length > 0) {
+                    const brandsInCart = [...new Set(cart.items.map(i => i.product.brand))];
+                    try {
+                        const prodsRes = await fetch(`${API_BASE_URL}/products`);
+                        if (prodsRes.ok) {
+                            const allProducts = await prodsRes.json();
+                            const cartIds = cart.items.map(i => i.product.id);
+                            let candidates = allProducts.filter(p => !cartIds.includes(p.id) && brandsInCart.includes(p.brand));
+                            if (candidates.length === 0) {
+                                candidates = allProducts.filter(p => !cartIds.includes(p.id));
+                            }
+                            if (candidates.length > 0) {
+                                const recommended = candidates[Math.floor(Math.random() * candidates.length)];
+                                document.getElementById('upsell-container').style.display = 'block';
+                                document.getElementById('upsell-name').innerText = recommended.name;
+                                document.getElementById('upsell-brand').innerText = recommended.brand;
+                                document.getElementById('upsell-price').innerText = 'R ' + recommended.price;
+                                document.getElementById('upsell-image').src = recommended.imageUrl || 'https://via.placeholder.com/50';
+                                
+                                const btn = document.getElementById('upsell-add-btn');
+                                const newBtn = btn.cloneNode(true);
+                                btn.parentNode.replaceChild(newBtn, btn);
+                                newBtn.addEventListener('click', () => {
+                                    addToCart(recommended.id, 1);
+                                    setTimeout(() => location.reload(), 800);
+                                });
+                            }
+                        }
+                    } catch (e) { console.error("Error fetching upsell", e); }
+                }
 
             } catch (error) {
                 console.error('Error loading cart:', error);
@@ -379,11 +457,11 @@
                 const discountedSubtotal = subtotal - discount;
                 
                 let shippingCost = 0;
-                if (discountedSubtotal < 1200) {
-                    if (this.value === 'PAXI_EXPRESS') shippingCost = 79;
-                    else if (this.value === 'PAXI_STANDARD') shippingCost = 59;
-                    else shippingCost = 150;
-                }
+                let paxiFree = discountedSubtotal >= 1200;
+                
+                if (this.value === 'PAXI_EXPRESS') shippingCost = 79;
+                else if (this.value === 'PAXI_STANDARD') shippingCost = paxiFree ? 0 : 59;
+                else shippingCost = 150;
                 
                 document.getElementById('shipping').innerText = shippingCost.toFixed(2);
                 updateTotal();
