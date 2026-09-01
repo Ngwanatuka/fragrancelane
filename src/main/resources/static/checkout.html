@@ -90,14 +90,14 @@
                     
                     <div class="mb-3" id="pepStoreInfoContainer" style="display: none;">
                         <label for="pepStoreInfo" class="form-label">Pep Store Location / Paxi Point Code <span class="text-danger">*</span></label>
-                        <select class="form-select" id="pepStoreInfo" required>
-                            <option value="">Select a Paxi Location...</option>
-                            <option value="PEP Maponya Mall (P39281)">PEP Maponya Mall (P39281)</option>
-                            <option value="PEP Sandton City (P82910)">PEP Sandton City (P82910)</option>
-                            <option value="PEP Canal Walk (P29102)">PEP Canal Walk (P29102)</option>
-                            <option value="PEP Gateway (P73821)">PEP Gateway (P73821)</option>
-                            <option value="PEP Mall of Africa (P66291)">PEP Mall of Africa (P66291)</option>
-                        </select>
+                        <input class="form-control" list="paxiLocations" id="pepStoreInfo" placeholder="e.g. Pep Maponya Mall or P39281" required>
+                        <datalist id="paxiLocations">
+                            <option value="PEP Maponya Mall (P39281)">
+                            <option value="PEP Sandton City (P82910)">
+                            <option value="PEP Canal Walk (P29102)">
+                            <option value="PEP Gateway (P73821)">
+                            <option value="PEP Mall of Africa (P66291)">
+                        </datalist>
                     </div>
                 </form>
 
