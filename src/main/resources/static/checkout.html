@@ -32,32 +32,32 @@
                             <label for="recipientName" class="form-label">Recipient Name</label>
                             <input type="text" class="form-control" id="recipientName" required>
                         </div>
-                        <div class="col-12 position-relative">
+                        <div class="col-12 position-relative" id="addressFieldContainer">
                             <label for="address" class="form-label">Address</label>
-                            <input type="text" class="form-control" id="address" placeholder="1234 Main St" required
+                            <input type="text" class="form-control" id="address" placeholder="1234 Main St"
                                 autocomplete="off">
                             <div id="address-suggestions" class="list-group position-absolute w-100 shadow-sm mt-1"
                                 style="z-index: 1050; display: none; max-height: 200px; overflow-y: auto; left: 0;">
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3" id="countryFieldContainer">
                             <label for="country" class="form-label">Country</label>
-                            <select class="form-select" id="country" required>
+                            <select class="form-select" id="country">
                                 <option value="">Choose...</option>
                                 <option>South Africa</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3" id="cityFieldContainer">
                             <label for="city" class="form-label">City/Suburb</label>
-                            <input type="text" class="form-control" id="city" required>
+                            <input type="text" class="form-control" id="city">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3" id="stateFieldContainer">
                             <label for="state" class="form-label">Province</label>
-                            <input type="text" class="form-control" id="state" required>
+                            <input type="text" class="form-control" id="state">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3" id="zipFieldContainer">
                             <label for="zip" class="form-label">Zip</label>
-                            <input type="text" class="form-control" id="zip" required>
+                            <input type="text" class="form-control" id="zip">
                         </div>
                     </div>
 
@@ -388,14 +388,35 @@
                 document.getElementById('shipping').innerText = shippingCost.toFixed(2);
                 updateTotal();
                 
-                // Show/hide Pep store input
+                // Show/hide Pep store input vs Home Address
                 const pepContainer = document.getElementById('pepStoreInfoContainer');
+                
+                const addrContainer = document.getElementById('addressFieldContainer');
+                const countryContainer = document.getElementById('countryFieldContainer');
+                const cityContainer = document.getElementById('cityFieldContainer');
+                const stateContainer = document.getElementById('stateFieldContainer');
+                const zipContainer = document.getElementById('zipFieldContainer');
+
                 if (this.value === 'PAXI_STANDARD' || this.value === 'PAXI_EXPRESS') {
                     pepContainer.style.display = 'block';
                     document.getElementById('pepStoreInfo').required = true;
+                    
+                    // Hide address fields
+                    addrContainer.style.display = 'none';
+                    countryContainer.style.display = 'none';
+                    cityContainer.style.display = 'none';
+                    stateContainer.style.display = 'none';
+                    zipContainer.style.display = 'none';
                 } else {
                     pepContainer.style.display = 'none';
                     document.getElementById('pepStoreInfo').required = false;
+                    
+                    // Show address fields
+                    addrContainer.style.display = 'block';
+                    countryContainer.style.display = 'block';
+                    cityContainer.style.display = 'block';
+                    stateContainer.style.display = 'block';
+                    zipContainer.style.display = 'block';
                 }
             });
         });
@@ -488,33 +509,37 @@
             const state = document.getElementById('state').value;
             const zip = document.getElementById('zip').value;
 
+            const selectedDeliveryOption = document.querySelector('input[name="deliveryOption"]:checked').value;
+            
             if (!recipientName || recipientName.length < 2) {
                 alert("Please enter a valid Recipient Name.");
                 return;
             }
-            if (!address || address.length < 5) {
-                alert("Please enter a valid Address.");
-                return;
-            }
-            if (!country) {
-                alert("Please select a Country.");
-                return;
-            }
-            if (!city || city.length < 2) {
-                alert("Please enter a valid City.");
-                return;
-            }
-            if (!state || state.length < 2) {
-                alert("Please enter a valid Province.");
-                return;
-            }
-            const zipRegex = /^\d{4}$/;
-            if (!zip || !zipRegex.test(zip)) {
-                alert("Please enter a valid 4-digit Postal Code.");
-                return;
+            
+            if (selectedDeliveryOption === 'STANDARD_DELIVERY') {
+                if (!address || address.length < 5) {
+                    alert("Please enter a valid Address.");
+                    return;
+                }
+                if (!country) {
+                    alert("Please select a Country.");
+                    return;
+                }
+                if (!city || city.length < 2) {
+                    alert("Please enter a valid City.");
+                    return;
+                }
+                if (!state || state.length < 2) {
+                    alert("Please enter a valid Province.");
+                    return;
+                }
+                const zipRegex = /^\d{4}$/;
+                if (!zip || !zipRegex.test(zip)) {
+                    alert("Please enter a valid 4-digit Postal Code.");
+                    return;
+                }
             }
 
-            const selectedDeliveryOption = document.querySelector('input[name="deliveryOption"]:checked').value;
             const pepStoreInfo = document.getElementById('pepStoreInfo').value;
             
             if ((selectedDeliveryOption === 'PAXI_STANDARD' || selectedDeliveryOption === 'PAXI_EXPRESS') && (!pepStoreInfo || pepStoreInfo.trim().length < 2)) {

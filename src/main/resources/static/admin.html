@@ -950,17 +950,32 @@
                     order.paymentStatus === 'PENDING' ? 'warning' :
                         order.paymentStatus === 'FAILED' ? 'danger' : 'secondary';
 
-                // Format Address
+                // Format Address and Delivery Info
                 let shippingInfo = '<small class="text-muted">No address provided</small>';
-                if (order.shippingAddress) {
-                    shippingInfo = `
-                        <small>
-                            <strong>${order.recipientName || 'N/A'}</strong><br>
-                            ${order.shippingAddress}<br>
-                            ${order.city}, ${order.zipCode}<br>
-                            ${order.country}
-                        </small>
-                    `;
+                if (order.shippingAddress || order.deliveryOption) {
+                    const deliveryOpt = order.deliveryOption || 'STANDARD_DELIVERY';
+                    const isPaxi = deliveryOpt.includes('PAXI');
+                    
+                    if (isPaxi) {
+                        shippingInfo = `
+                            <small>
+                                <strong>${order.recipientName || 'N/A'}</strong><br>
+                                <span class="badge bg-info text-dark mb-1">${deliveryOpt.replace('_', ' ')}</span><br>
+                                <strong>Pep Store:</strong> ${order.pepStoreInfo || 'N/A'}<br>
+                                <strong>Contact:</strong> ${order.shippingAddress || 'N/A'}
+                            </small>
+                        `;
+                    } else {
+                        shippingInfo = `
+                            <small>
+                                <strong>${order.recipientName || 'N/A'}</strong><br>
+                                <span class="badge bg-secondary mb-1">Standard Delivery</span><br>
+                                ${order.shippingAddress}<br>
+                                ${order.city}, ${order.zipCode}<br>
+                                ${order.country}
+                            </small>
+                        `;
+                    }
                 }
 
                 // Format Items
