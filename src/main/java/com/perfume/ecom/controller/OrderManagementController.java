@@ -34,7 +34,9 @@ public class OrderManagementController {
 
     @GetMapping("/dashboard")
     public ResponseEntity<AdminDashboardDTO> getDashboardMetrics() {
-        List<Order> orders = orderService.getAllOrders();
+        List<Order> orders = orderService.getAllOrders().stream()
+                .filter(o -> "PAID".equalsIgnoreCase(o.getPaymentStatus()))
+                .toList();
 
         long totalOrders = orders.size();
 
