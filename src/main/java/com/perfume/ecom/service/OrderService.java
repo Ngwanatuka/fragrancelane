@@ -17,7 +17,6 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CartService cartService;
-    private final CourierGuyService courierGuyService;
 
     @Transactional
     public Order placeOrder(Long userId, com.perfume.ecom.payload.CreateOrderRequest request) {
@@ -38,6 +37,12 @@ public class OrderService {
             order.setState(request.getState());
             order.setZipCode(request.getZipCode());
             order.setCountry(request.getCountry());
+            
+            if ("PAXI_EXPRESS".equalsIgnoreCase(request.getDeliveryOption())) {
+                order.setDeliveryOption("PAXI_EXPRESS");
+            } else {
+                order.setDeliveryOption("PAXI_STANDARD"); // default
+            }
         }
 
         List<OrderItem> orderItems = cart.getItems().stream().map(cartItem -> {
@@ -110,23 +115,12 @@ public class OrderService {
             }
         }
 
-        // --- Shipping Logic (free over R1200, Johannesburg, or CourierGuy realtime rates) ---
-        BigDecimal shippingCost = BigDecimal.valueOf(50);
-        String city = request != null ? request.getCity() : "";
-        String state = request != null ? request.getState() : "";
-        String address = request != null ? request.getShippingAddress() : "";
-
-        if ((city != null && city.toLowerCase().contains("johannesburg")) ||
-                (state != null && state.toLowerCase().contains("johannesburg")) ||
-                (address != null && address.toLowerCase().contains("johannesburg")) ||
-                (total.compareTo(BigDecimal.valueOf(1200)) >= 0)) {
-            shippingCost = BigDecimal.ZERO;
+        // --- Paxi Shipping Logic ---
+        BigDecimal shippingCost;
+        if ("PAXI_EXPRESS".equals(order.getDeliveryOption())) {
+            shippingCost = BigDecimal.valueOf(79);
         } else {
-            // Fetch live rate from Courier Guy
-            BigDecimal apiRate = courierGuyService.getShippingRate(city, state, address);
-            if (apiRate != null) {
-                shippingCost = apiRate;
-            }
+            shippingCost = BigDecimal.valueOf(59);
         }
 
         order.setTotalAmount(total.add(shippingCost));

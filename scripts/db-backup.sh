@@ -23,10 +23,10 @@ mysqldump --no-tablespaces -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASS
   && echo "[db-backup] Backup created successfully" \
   || (echo "[db-backup] mysqldump failed" && exit 1)
 
-# Retain 30 most recent backups locally.
+# Retain 7 most recent backups locally.
 find "$BACKUP_DIR" -maxdepth 1 -name 'backup_*.sql' -type f -printf '%T@ %p\n' \
   | sort -n -r \
-  | awk 'NR>30 {print $2}' \
+  | awk 'NR>7 {print $2}' \
   | xargs -r rm -f
 
-echo "[db-backup] Retention applied (keep latest 30)."
+echo "[db-backup] Retention applied (keep latest 7)."

@@ -46,6 +46,8 @@ public class Order {
     @Column(name = "receipt_email_sent")
     private Boolean receiptEmailSent;
 
+    private String deliveryOption;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<OrderItem> items;
 }

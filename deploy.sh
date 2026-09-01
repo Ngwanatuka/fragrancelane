@@ -23,7 +23,7 @@ echo "--> Building application locally..."
 mvn clean package -Dmaven.test.skip=true
 
 echo "--> Packaging application for $ENV environment..."
-tar -czf deploy_package.tar.gz --exclude='.git' --exclude='node_modules' --exclude='.idea' --exclude='*.tar.gz' --exclude='./data' --exclude='src' Dockerfile docker-compose.yml docker-compose.prod.yml .dockerignore nginx target/*.jar
+tar -czf deploy_package.tar.gz --exclude='.git' --exclude='node_modules' --exclude='.idea' --exclude='*.tar.gz' --exclude='./data' --exclude='src' Dockerfile docker-compose.yml docker-compose.prod.yml .dockerignore nginx scripts target/*.jar
 
 echo "--> Cleaning up remote server disk space before upload..."
 ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP " \

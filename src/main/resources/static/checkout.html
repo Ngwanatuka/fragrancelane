@@ -60,6 +60,26 @@
                             <input type="text" class="form-control" id="zip" required>
                         </div>
                     </div>
+
+                    <h4 class="mt-4 mb-3">Delivery Method</h4>
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="deliveryOption" id="paxiStandard" value="PAXI_STANDARD" checked>
+                                <label class="form-check-label w-100 d-flex justify-content-between" for="paxiStandard">
+                                    <span>Paxi Standard (7-9 Days)</span>
+                                    <strong>R 59.00</strong>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="deliveryOption" id="paxiExpress" value="PAXI_EXPRESS">
+                                <label class="form-check-label w-100 d-flex justify-content-between" for="paxiExpress">
+                                    <span>Paxi Express (3-5 Days)</span>
+                                    <strong>R 79.00</strong>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
                 </form>
 
                 <h4>Order Summary</h4>
@@ -202,12 +222,9 @@
                     discount = bundleDiscount; // set the global so updateTotal() uses it
                 }
 
-                // Shipping: free if post-discount subtotal >= R1200 or Johannesburg
+                // Shipping: initialized based on selected Paxi option
                 const discountedSubtotal = subtotal - bundleDiscount;
-                let shipping = 50;
-                if (discountedSubtotal >= 1200) {
-                    shipping = 0;
-                }
+                let shipping = document.getElementById('paxiExpress').checked ? 79 : 59;
                 cartTotal = discountedSubtotal + shipping;
 
                 document.getElementById('subtotal').innerText = subtotal.toFixed(2);
@@ -326,79 +343,20 @@
             return user;
         }
 
-        // Update shipping based on input
-        const addressInputs = ['state', 'city', 'address'];
-        // Note: 'state' ID in HTML is for City/State input. 'address' is Address.
-
-        // Debounce state
-        let rateDebounceTimer;
-        let lastRateQuery = '';
-
-        function isValidAddress(addr) {
-            if (!addr) return false;
-            const t = addr.trim();
-            return t.length > 10 && /\s/.test(t) && /\d/.test(t);
-        }
-
-        async function checkFreeShipping() {
-            const stateVal = document.getElementById('state').value.trim();
-            const cityVal = document.getElementById('city').value.trim();
-            const addressVal = document.getElementById('address').value.trim();
-            const subtotal = parseFloat(document.getElementById('subtotal').innerText);
-            const discountedSubtotal = subtotal - discount;
-
-            const currentQuery = `${addressVal}|${cityVal}|${stateVal}|${discountedSubtotal}`;
-            if (currentQuery === lastRateQuery) return;
-
-            clearTimeout(rateDebounceTimer);
-            
-            rateDebounceTimer = setTimeout(async () => {
-                const errEl = document.getElementById('shipping-error');
-                errEl.style.display = 'none';
-
-                if (!isValidAddress(addressVal) || !cityVal || !stateVal) {
-                    errEl.innerText = 'Please enter a complete address (with numbers, street, and city) to calculate shipping.';
-                    errEl.style.display = 'block';
-                    document.getElementById('shipping').innerText = '0.00';
-                    updateTotal();
-                    return;
-                }
-
-                lastRateQuery = currentQuery;
-                document.getElementById('shipping').innerText = '...';
-                try {
-                    const response = await fetch(`${API_BASE_URL}/orders/shipping-rate?city=${encodeURIComponent(cityVal)}&state=${encodeURIComponent(stateVal)}&address=${encodeURIComponent(addressVal)}&subtotal=${discountedSubtotal}`, {
-                        headers: authHeader()
-                    });
-                    if (response.ok) {
-                        const data = await response.json();
-                        if (data.rate === null || data.rate === undefined) {
-                            errEl.innerText = 'Please enter a complete address. Delivery unavailable to this location.';
-                            errEl.style.display = 'block';
-                            document.getElementById('shipping').innerText = '0.00';
-                        } else {
-                            document.getElementById('shipping').innerText = data.rate.toFixed(2);
-                        }
-                    } else {
-                        document.getElementById('shipping').innerText = '50.00';
-                    }
-                } catch (err) {
-                    document.getElementById('shipping').innerText = '50.00';
-                }
+        // Update shipping based on selected delivery method
+        document.querySelectorAll('input[name="deliveryOption"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const shippingCost = this.value === 'PAXI_EXPRESS' ? 79 : 59;
+                document.getElementById('shipping').innerText = shippingCost.toFixed(2);
                 updateTotal();
-            }, 800);
-        }
-
-        document.getElementById('state').addEventListener('input', checkFreeShipping);
-        document.getElementById('city').addEventListener('input', checkFreeShipping);
+            });
+        });
 
         const addressInput = document.getElementById('address');
         const suggestionsContainer = document.getElementById('address-suggestions');
         let autocompleteDebounceTimer;
 
         addressInput.addEventListener('input', function () {
-            checkFreeShipping(); // This will trigger our debounced shipping calc
-
             clearTimeout(autocompleteDebounceTimer);
             const query = this.value.trim();
 
@@ -442,7 +400,6 @@
                                 }
 
                                 suggestionsContainer.style.display = 'none';
-                                checkFreeShipping();
                             });
 
                             suggestionsContainer.appendChild(item);
@@ -509,6 +466,8 @@
                 return;
             }
 
+            const selectedDeliveryOption = document.querySelector('input[name="deliveryOption"]:checked').value;
+
             const shippingData = {
                 recipientName: recipientName,
                 shippingAddress: address,
@@ -516,7 +475,8 @@
                 city: city,
                 state: state,
                 zipCode: zip,
-                promoCode: currentPromoCode
+                promoCode: currentPromoCode,
+                deliveryOption: selectedDeliveryOption
             };
 
             const payButton = document.getElementById('pay-button');
