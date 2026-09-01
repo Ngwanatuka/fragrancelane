@@ -60,6 +60,7 @@ class OrderServiceTest {
         request.setPromoCode("LOVE14");
         request.setShippingAddress("123 Street");
         request.setDeliveryOption("PAXI_STANDARD"); // 7-9 Days, R59
+        request.setPepStoreInfo("Pep Store Maponya Mall");
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
@@ -72,10 +73,11 @@ class OrderServiceTest {
         assertEquals(BigDecimal.ZERO,
                 savedOrder.getDiscountAmount() == null ? BigDecimal.ZERO : savedOrder.getDiscountAmount());
         assertEquals(BigDecimal.valueOf(159.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        assertEquals("Pep Store Maponya Mall", savedOrder.getPepStoreInfo());
     }
 
     @Test
-    void placeOrder_shouldApplyPaxiStandardShippingByDefault() {
+    void placeOrder_shouldApplyStandardShippingByDefault() {
         Long userId = 1L;
         User user = new User();
         user.setId(userId);
@@ -98,16 +100,16 @@ class OrderServiceTest {
         when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArguments()[0]);
 
         CreateOrderRequest request = new CreateOrderRequest();
-        // No delivery option set, should default to PAXI_STANDARD
+        // No delivery option set, should default to STANDARD_DELIVERY
 
         Order savedOrder = orderService.placeOrder(userId, request);
 
         // Subtotal = 100
         // No discount
-        // Shipping = 59
-        // Total = 159
+        // Shipping = 150 (STANDARD_DELIVERY)
+        // Total = 250
 
-        assertEquals(BigDecimal.valueOf(159.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(250.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 
     @Test
@@ -182,10 +184,10 @@ class OrderServiceTest {
 
         // Subtotal = 1500
         // Bundle discount = 10% of 1500 = 150 → discounted subtotal = 1350
-        // Shipping = 59 (PAXI_STANDARD)
-        // Total = 1409
+        // Shipping = 0 (Free shipping since 1350 >= 1200)
+        // Total = 1350
         assertEquals(BigDecimal.valueOf(150.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
-        assertEquals(BigDecimal.valueOf(1409.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(1350.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 
     @Test
@@ -258,10 +260,10 @@ class OrderServiceTest {
         Order savedOrder = orderService.placeOrder(userId, request);
 
         // Bundle discount applies first (10% of 1500 = 150) → 1350
-        // Shipping = 79 (PAXI_EXPRESS)
-        // Total = 1429
+        // Shipping = 0 (Free shipping since 1350 >= 1200)
+        // Total = 1350
         assertEquals(BigDecimal.valueOf(150.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
-        assertEquals(BigDecimal.valueOf(1429.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(1350.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 
     @Test
@@ -349,10 +351,10 @@ class OrderServiceTest {
         // Subtotal = 2000
         // Bundle rule for birthday: 20% off R1000 = 200
         // Discounted Subtotal = 1800
-        // Shipping = 79
-        // Total = 1879
+        // Shipping = 0 (Free shipping since 1800 >= 1200)
+        // Total = 1800
         assertEquals(BigDecimal.valueOf(200.0).setScale(1), savedOrder.getDiscountAmount().setScale(1));
-        assertEquals(BigDecimal.valueOf(1879.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+        assertEquals(BigDecimal.valueOf(1800.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
         assertEquals("BIRTHDAY20", savedOrder.getPromoCode());
     }
 

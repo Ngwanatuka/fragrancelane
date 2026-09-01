@@ -12,4 +12,5 @@ public class CreateOrderRequest {
     private String country;
     private String promoCode;
     private String deliveryOption;
+    private String pepStoreInfo;
 }

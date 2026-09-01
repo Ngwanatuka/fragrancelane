@@ -38,11 +38,35 @@ public class OrderService {
             order.setZipCode(request.getZipCode());
             order.setCountry(request.getCountry());
             
-            if ("PAXI_EXPRESS".equalsIgnoreCase(request.getDeliveryOption())) {
-                order.setDeliveryOption("PAXI_EXPRESS");
-            } else {
-                order.setDeliveryOption("PAXI_STANDARD"); // default
+            // First calculate the discounted subtotal to check threshold
+            BigDecimal subtotal = BigDecimal.ZERO;
+            for (CartItem item : cart.getItems()) {
+                subtotal = subtotal.add(item.getProduct().getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
             }
+            
+            long distinctProducts = cart.getItems().stream().map(item -> item.getProduct().getId()).distinct().count();
+            BigDecimal discountAmount = BigDecimal.ZERO;
+            if (request.getPromoCode() != null && request.getPromoCode().equalsIgnoreCase("LOVE14")) {
+                discountAmount = subtotal.multiply(BigDecimal.valueOf(0.14));
+            } else if (distinctProducts >= 3) {
+                discountAmount = subtotal.multiply(BigDecimal.valueOf(0.10));
+            }
+            
+            BigDecimal discountedSubtotal = subtotal.subtract(discountAmount);
+
+            // Determine delivery option
+            if (discountedSubtotal.compareTo(BigDecimal.valueOf(1200)) >= 0) {
+                order.setDeliveryOption(request.getDeliveryOption() != null ? request.getDeliveryOption() : "STANDARD_DELIVERY");
+            } else {
+                if ("PAXI_EXPRESS".equalsIgnoreCase(request.getDeliveryOption())) {
+                    order.setDeliveryOption("PAXI_EXPRESS");
+                } else if ("PAXI_STANDARD".equalsIgnoreCase(request.getDeliveryOption())) {
+                    order.setDeliveryOption("PAXI_STANDARD");
+                } else {
+                    order.setDeliveryOption("STANDARD_DELIVERY");
+                }
+            }
+            order.setPepStoreInfo(request.getPepStoreInfo());
         }
 
         List<OrderItem> orderItems = cart.getItems().stream().map(cartItem -> {
@@ -115,15 +139,21 @@ public class OrderService {
             }
         }
 
-        // --- Paxi Shipping Logic ---
-        BigDecimal shippingCost;
-        if ("PAXI_EXPRESS".equals(order.getDeliveryOption())) {
-            shippingCost = BigDecimal.valueOf(79);
-        } else {
-            shippingCost = BigDecimal.valueOf(59);
+        // --- Add Shipping Cost to Total ---
+        BigDecimal finalShippingCost = BigDecimal.ZERO;
+        
+        // Ensure shipping cost is zero if subtotal after discount is >= 1200
+        if (total.compareTo(BigDecimal.valueOf(1200)) < 0) {
+            if ("PAXI_EXPRESS".equals(order.getDeliveryOption())) {
+                finalShippingCost = BigDecimal.valueOf(79);
+            } else if ("PAXI_STANDARD".equals(order.getDeliveryOption())) {
+                finalShippingCost = BigDecimal.valueOf(59);
+            } else {
+                finalShippingCost = BigDecimal.valueOf(150);
+            }
         }
-
-        order.setTotalAmount(total.add(shippingCost));
+        
+        order.setTotalAmount(total.add(finalShippingCost));
 
         Order savedOrder = orderRepository.save(order);
 

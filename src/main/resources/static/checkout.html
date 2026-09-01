@@ -65,20 +65,32 @@
                     <div class="card mb-4">
                         <div class="card-body">
                             <div class="form-check mb-2">
-                                <input class="form-check-input" type="radio" name="deliveryOption" id="paxiStandard" value="PAXI_STANDARD" checked>
+                                <input class="form-check-input" type="radio" name="deliveryOption" id="standardDelivery" value="STANDARD_DELIVERY" checked>
+                                <label class="form-check-label w-100 d-flex justify-content-between" for="standardDelivery">
+                                    <span>Standard Home Delivery (To your door)</span>
+                                    <strong id="standardDeliveryPrice">R 150.00</strong>
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="deliveryOption" id="paxiStandard" value="PAXI_STANDARD">
                                 <label class="form-check-label w-100 d-flex justify-content-between" for="paxiStandard">
                                     <span>Paxi Standard (7-9 Days)</span>
-                                    <strong>R 59.00</strong>
+                                    <strong id="paxiStandardPrice">R 59.00</strong>
                                 </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="deliveryOption" id="paxiExpress" value="PAXI_EXPRESS">
                                 <label class="form-check-label w-100 d-flex justify-content-between" for="paxiExpress">
                                     <span>Paxi Express (3-5 Days)</span>
-                                    <strong>R 79.00</strong>
+                                    <strong id="paxiExpressPrice">R 79.00</strong>
                                 </label>
                             </div>
                         </div>
+                    </div>
+                    
+                    <div class="mb-3" id="pepStoreInfoContainer" style="display: none;">
+                        <label for="pepStoreInfo" class="form-label">Pep Store Location / Paxi Point Code <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="pepStoreInfo" placeholder="e.g. Pep Maponya Mall or P39281" required>
                     </div>
                 </form>
 
@@ -222,9 +234,26 @@
                     discount = bundleDiscount; // set the global so updateTotal() uses it
                 }
 
-                // Shipping: initialized based on selected Paxi option
+                // Shipping logic
                 const discountedSubtotal = subtotal - bundleDiscount;
-                let shipping = document.getElementById('paxiExpress').checked ? 79 : 59;
+                let shipping = 0;
+                if (discountedSubtotal < 1200) {
+                    if (document.getElementById('paxiExpress').checked) shipping = 79;
+                    else if (document.getElementById('paxiStandard').checked) shipping = 59;
+                    else shipping = 150;
+                }
+                
+                // Strike through prices in UI if free shipping
+                if (discountedSubtotal >= 1200) {
+                    document.getElementById('standardDeliveryPrice').innerHTML = '<del class="text-muted">R 150.00</del> <span class="text-success">FREE</span>';
+                    document.getElementById('paxiStandardPrice').innerHTML = '<del class="text-muted">R 59.00</del> <span class="text-success">FREE</span>';
+                    document.getElementById('paxiExpressPrice').innerHTML = '<del class="text-muted">R 79.00</del> <span class="text-success">FREE</span>';
+                } else {
+                    document.getElementById('standardDeliveryPrice').innerHTML = 'R 150.00';
+                    document.getElementById('paxiStandardPrice').innerHTML = 'R 59.00';
+                    document.getElementById('paxiExpressPrice').innerHTML = 'R 79.00';
+                }
+
                 cartTotal = discountedSubtotal + shipping;
 
                 document.getElementById('subtotal').innerText = subtotal.toFixed(2);
@@ -346,9 +375,28 @@
         // Update shipping based on selected delivery method
         document.querySelectorAll('input[name="deliveryOption"]').forEach(radio => {
             radio.addEventListener('change', function() {
-                const shippingCost = this.value === 'PAXI_EXPRESS' ? 79 : 59;
+                const subtotal = parseFloat(document.getElementById('subtotal').innerText);
+                const discountedSubtotal = subtotal - discount;
+                
+                let shippingCost = 0;
+                if (discountedSubtotal < 1200) {
+                    if (this.value === 'PAXI_EXPRESS') shippingCost = 79;
+                    else if (this.value === 'PAXI_STANDARD') shippingCost = 59;
+                    else shippingCost = 150;
+                }
+                
                 document.getElementById('shipping').innerText = shippingCost.toFixed(2);
                 updateTotal();
+                
+                // Show/hide Pep store input
+                const pepContainer = document.getElementById('pepStoreInfoContainer');
+                if (this.value === 'PAXI_STANDARD' || this.value === 'PAXI_EXPRESS') {
+                    pepContainer.style.display = 'block';
+                    document.getElementById('pepStoreInfo').required = true;
+                } else {
+                    pepContainer.style.display = 'none';
+                    document.getElementById('pepStoreInfo').required = false;
+                }
             });
         });
 
@@ -467,6 +515,12 @@
             }
 
             const selectedDeliveryOption = document.querySelector('input[name="deliveryOption"]:checked').value;
+            const pepStoreInfo = document.getElementById('pepStoreInfo').value;
+            
+            if ((selectedDeliveryOption === 'PAXI_STANDARD' || selectedDeliveryOption === 'PAXI_EXPRESS') && (!pepStoreInfo || pepStoreInfo.trim().length < 2)) {
+                alert("Please enter a valid Pep Store Location or Paxi Point Code.");
+                return;
+            }
 
             const shippingData = {
                 recipientName: recipientName,
@@ -476,7 +530,8 @@
                 state: state,
                 zipCode: zip,
                 promoCode: currentPromoCode,
-                deliveryOption: selectedDeliveryOption
+                deliveryOption: selectedDeliveryOption,
+                pepStoreInfo: pepStoreInfo
             };
 
             const payButton = document.getElementById('pay-button');
