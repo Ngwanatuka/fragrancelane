@@ -32,6 +32,10 @@
                             <label for="recipientName" class="form-label">Recipient Name</label>
                             <input type="text" class="form-control" id="recipientName" required>
                         </div>
+                        <div class="col-12" id="phoneFieldContainer">
+                            <label for="recipientPhone" class="form-label">Recipient Phone Number</label>
+                            <input type="tel" class="form-control" id="recipientPhone" placeholder="082 123 4567" required>
+                        </div>
                         <div class="col-12 position-relative" id="addressFieldContainer">
                             <label for="address" class="form-label">Address</label>
                             <input type="text" class="form-control" id="address" placeholder="1234 Main St"
@@ -581,6 +585,7 @@
 
             // Validate Shipping Form
             const recipientName = document.getElementById('recipientName').value;
+            const recipientPhone = document.getElementById('recipientPhone').value;
             const address = document.getElementById('address').value;
             const country = document.getElementById('country').value;
             const city = document.getElementById('city').value;
@@ -591,6 +596,10 @@
             
             if (!recipientName || recipientName.length < 2) {
                 alert("Please enter a valid Recipient Name.");
+                return;
+            }
+            if (!recipientPhone || recipientPhone.length < 9) {
+                alert("Please enter a valid Recipient Phone Number.");
                 return;
             }
             
@@ -627,6 +636,7 @@
 
             const shippingData = {
                 recipientName: recipientName,
+                recipientPhone: recipientPhone,
                 shippingAddress: address,
                 country: country,
                 city: city,

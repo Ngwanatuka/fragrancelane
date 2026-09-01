@@ -5,6 +5,7 @@ import lombok.Data;
 @Data
 public class CreateOrderRequest {
     private String recipientName;
+    private String recipientPhone;
     private String shippingAddress;
     private String city;
     private String state;

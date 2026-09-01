@@ -960,6 +960,7 @@
                         shippingInfo = `
                             <small>
                                 <strong>${order.recipientName || 'N/A'}</strong><br>
+                                <strong>Phone:</strong> ${order.recipientPhone || 'N/A'}<br>
                                 <span class="badge bg-info text-dark mb-1">${deliveryOpt.replace('_', ' ')}</span><br>
                                 <strong>Pep Store:</strong> ${order.pepStoreInfo || 'N/A'}<br>
                                 <strong>Contact:</strong> ${order.shippingAddress || 'N/A'}
@@ -969,6 +970,7 @@
                         shippingInfo = `
                             <small>
                                 <strong>${order.recipientName || 'N/A'}</strong><br>
+                                <strong>Phone:</strong> ${order.recipientPhone || 'N/A'}<br>
                                 <span class="badge bg-secondary mb-1">Standard Delivery</span><br>
                                 ${order.shippingAddress}<br>
                                 ${order.city}, ${order.zipCode}<br>

@@ -32,6 +32,7 @@ public class OrderService {
 
         if (request != null) {
             order.setRecipientName(request.getRecipientName());
+            order.setRecipientPhone(request.getRecipientPhone());
             order.setShippingAddress(request.getShippingAddress());
             order.setCity(request.getCity());
             order.setState(request.getState());

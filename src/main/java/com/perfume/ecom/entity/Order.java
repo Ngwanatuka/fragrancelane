@@ -37,6 +37,7 @@ public class Order {
 
     // Shipping Information
     private String recipientName;
+    private String recipientPhone;
     private String shippingAddress;
     private String city;
     private String state;
