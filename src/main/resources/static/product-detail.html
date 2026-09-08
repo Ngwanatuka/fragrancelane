@@ -128,14 +128,15 @@
                         <h5 class="card-title">Write a Review</h5>
                         <form id="review-form">
                             <div class="mb-3">
-                                <label for="review-rating" class="form-label">Rating</label>
-                                <select class="form-select" id="review-rating" required>
-                                    <option value="5">5 - Excellent</option>
-                                    <option value="4">4 - Very Good</option>
-                                    <option value="3">3 - Good</option>
-                                    <option value="2">2 - Fair</option>
-                                    <option value="1">1 - Poor</option>
-                                </select>
+                                <label class="form-label d-block">Rating</label>
+                                <div id="star-rating-input" class="fs-4 text-warning mb-2 d-inline-block" style="cursor: pointer;">
+                                    <i class="bi bi-star-fill" data-rating="1"></i>
+                                    <i class="bi bi-star-fill" data-rating="2"></i>
+                                    <i class="bi bi-star-fill" data-rating="3"></i>
+                                    <i class="bi bi-star-fill" data-rating="4"></i>
+                                    <i class="bi bi-star-fill" data-rating="5"></i>
+                                </div>
+                                <input type="hidden" id="review-rating" value="5">
                             </div>
                             <div class="mb-3">
                                 <label for="review-comment" class="form-label">Comment</label>
@@ -395,7 +396,9 @@
                         container.innerHTML += `
                         <div class="card mb-3">
                             <div class="card-body">
-                                <h6 class="card-subtitle mb-2 text-muted">${review.rating}/5 Stars</h6>
+                                <h6 class="card-subtitle mb-2 text-warning">
+                                    ${'<i class="bi bi-star-fill"></i>'.repeat(review.rating)}${'<i class="bi bi-star"></i>'.repeat(5 - review.rating)}
+                                </h6>
                                 <p class="card-text">${review.comment}</p>
                             </div>
                         </div>
@@ -417,6 +420,44 @@
                 quantityInput.value = currentValue - 1;
             }
         }
+
+        // Star Rating Input Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const starContainer = document.getElementById('star-rating-input');
+            if (starContainer) {
+                const stars = starContainer.querySelectorAll('i');
+                const ratingInput = document.getElementById('review-rating');
+
+                stars.forEach(star => {
+                    star.addEventListener('click', function() {
+                        const rating = parseInt(this.getAttribute('data-rating'));
+                        ratingInput.value = rating;
+                        updateStars(rating);
+                    });
+                    
+                    star.addEventListener('mouseenter', function() {
+                        updateStars(parseInt(this.getAttribute('data-rating')));
+                    });
+                });
+                
+                starContainer.addEventListener('mouseleave', function() {
+                    updateStars(parseInt(ratingInput.value));
+                });
+
+                function updateStars(rating) {
+                    stars.forEach(star => {
+                        const starVal = parseInt(star.getAttribute('data-rating'));
+                        if (starVal <= rating) {
+                            star.classList.remove('bi-star');
+                            star.classList.add('bi-star-fill');
+                        } else {
+                            star.classList.remove('bi-star-fill');
+                            star.classList.add('bi-star');
+                        }
+                    });
+                }
+            }
+        });
 
         // Review Submission Logic
         document.getElementById('review-form').addEventListener('submit', (e) => {
