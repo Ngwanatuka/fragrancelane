@@ -29,6 +29,7 @@ public class Order {
     private OrderStatus status;
 
     private LocalDateTime createdDate;
+    private LocalDateTime deliveredDate;
 
     // Payment information
     private String paymentId; // Yoco payment/transaction ID
@@ -46,6 +47,9 @@ public class Order {
 
     @Column(name = "receipt_email_sent")
     private Boolean receiptEmailSent;
+
+    @Column(name = "review_email_sent")
+    private Boolean reviewEmailSent = false;
 
     private String deliveryOption;
     

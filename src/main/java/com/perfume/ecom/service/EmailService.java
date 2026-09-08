@@ -280,4 +280,70 @@ public class EmailService {
             e.printStackTrace();
         }
     }
+    @Async
+    public void sendReviewRequestEmail(Order order) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setFrom("orders@fragrancelane.online", "Fragrance Lane");
+            helper.setTo(order.getUser().getEmail());
+            helper.setSubject("How are you loving your new fragrances?");
+
+            StringBuilder itemsHtml = new StringBuilder();
+            for (var item : order.getItems()) {
+                String productLink = frontendUrl + "/product-detail.html?id=" + item.getProduct().getId();
+                itemsHtml.append("""
+                    <div style="margin-bottom: 15px; padding: 15px; border: 1px solid #eee; border-radius: 5px; text-align: center;">
+                        <p style="font-weight: bold; font-size: 16px; margin: 0 0 10px 0;">%s</p>
+                        <a href="%s" style="background-color: #333; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; display: inline-block;">Leave a Review</a>
+                    </div>
+                """.formatted(item.getProduct().getName(), productLink));
+            }
+
+            String htmlContent = """
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>
+                        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.6; }
+                        .container { max-width: 600px; margin: 0 auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+                        .header { background-color: #f8f8f8; padding: 20px; text-align: center; border-bottom: 1px solid #ddd; }
+                        .header h1 { margin: 0; color: #333; font-size: 24px; letter-spacing: 1px; }
+                        .content { padding: 30px; text-align: center; }
+                        .footer { background-color: #f8f8f8; padding: 20px; text-align: center; font-size: 12px; color: #888; border-top: 1px solid #ddd; }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="header">
+                            <img src="%s/images/fragrance-lane-logo.png" alt="Fragrance Lane Logo" style="max-height: 80px; margin-bottom: 10px;">
+                            <h1>FRAGRANCE LANE</h1>
+                        </div>
+                        <div class="content">
+                            <h2>Share Your Thoughts!</h2>
+                            <p>Hi %s,</p>
+                            <p>We hope you are enjoying your recent purchase from Fragrance Lane.</p>
+                            <p>We'd love to hear your thoughts! Your feedback helps us improve and helps other customers make great choices.</p>
+                            <div style="margin-top: 30px;">
+                                %s
+                            </div>
+                        </div>
+                        <div class="footer">
+                            <p>&copy; 2026 Fragrance Lane. All rights reserved.</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            """.formatted(frontendUrl, order.getUser().getUsername(), itemsHtml.toString());
+
+            helper.setText(htmlContent, true);
+            mailSender.send(message);
+            System.out.println("Review request email sent to " + order.getUser().getEmail());
+
+        } catch (Exception e) {
+            System.err.println("Failed to send review request email: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 }

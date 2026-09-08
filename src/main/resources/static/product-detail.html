@@ -123,7 +123,13 @@
                 <h3 class="mb-4 fw-bold" style="font-family: 'Playfair Display', serif;">Customer Reviews</h3>
                 <div id="reviews-list" class="mb-5"></div>
 
-                <div id="add-review-section" class="card border-0 shadow-sm mt-5" style="background-color: #FAFAFA;">
+                <div id="login-to-review-prompt" class="card border-0 shadow-sm mt-5 text-center p-5 d-none" style="background-color: #FAFAFA;">
+                    <h5 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif;">Want to leave a review?</h5>
+                    <p class="text-muted mb-4">Please log in to share your thoughts with our community.</p>
+                    <a href="login.html" class="btn btn-dark py-2 px-4 rounded-0 fw-bold d-inline-block" style="letter-spacing: 1px; max-width: 200px; margin: 0 auto;">LOG IN</a>
+                </div>
+
+                <div id="add-review-section" class="card border-0 shadow-sm mt-5 d-none" style="background-color: #FAFAFA;">
                     <div class="card-body p-4 p-md-5">
                         <h4 class="card-title fw-bold mb-4" style="font-family: 'Playfair Display', serif;">Write a Review</h4>
                         <form id="review-form">
@@ -470,6 +476,16 @@
                         }
                     });
                 }
+            }
+            
+            // Toggle Review Form Visibility
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                const addReviewSection = document.getElementById('add-review-section');
+                if (addReviewSection) addReviewSection.classList.remove('d-none');
+            } else {
+                const loginToReviewPrompt = document.getElementById('login-to-review-prompt');
+                if (loginToReviewPrompt) loginToReviewPrompt.classList.remove('d-none');
             }
         });
 

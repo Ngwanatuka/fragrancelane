@@ -177,6 +177,9 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
         order.setStatus(OrderStatus.valueOf(status));
+        if (OrderStatus.DELIVERED.name().equalsIgnoreCase(status)) {
+            order.setDeliveredDate(LocalDateTime.now());
+        }
         return orderRepository.save(order);
     }
 
