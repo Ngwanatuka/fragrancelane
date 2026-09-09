@@ -58,10 +58,16 @@
             <div class="col-md-9">
                 <h2 class="mb-4" style="font-family: 'Playfair Display', serif;">All Collections</h2>
                 <div id="product-list" class="row g-4">
-                    <div class="text-center">
+                    <div class="text-center w-100" id="loading-spinner">
                         <div class="spinner-border" role="status"></div>
                     </div>
                 </div>
+                
+                <nav aria-label="Product navigation" class="mt-5 mb-4">
+                    <ul class="pagination justify-content-center" id="paginationControls">
+                        <!-- Pagination buttons will be injected here -->
+                    </ul>
+                </nav>
             </div>
         </div>
     </div>
@@ -143,7 +149,17 @@
             loadProducts(categoryParam || '', isSeasonal, specificSeason);
         });
 
-        function loadProducts(categoryName = '', seasonalOnly = false, season = null) {
+        let currentPage = 0;
+        let currentCategory = '';
+        let currentSeasonalOnly = false;
+        let currentSpecificSeason = null;
+
+        function loadProducts(categoryName = '', seasonalOnly = false, season = null, page = 0) {
+            currentCategory = categoryName;
+            currentSeasonalOnly = seasonalOnly;
+            currentSpecificSeason = season;
+            currentPage = page;
+
             let url = API_BASE_URL + '/products';
             const params = new URLSearchParams();
 
@@ -157,10 +173,21 @@
                 params.append('seasonal', 'true');
             }
 
-            params.append('size', '50');
+            params.append('page', page);
+            params.append('size', '50'); // Load 50 items per page
 
             if (params.toString()) {
                 url += '?' + params.toString();
+            }
+
+            const spinner = document.getElementById('loading-spinner');
+            if (spinner) {
+                spinner.classList.remove('d-none');
+            }
+            
+            const paginationControls = document.getElementById('paginationControls');
+            if (paginationControls) {
+                paginationControls.innerHTML = '';
             }
 
             fetch(url)
@@ -172,7 +199,7 @@
                     let products = data.content || [];
 
                     if (products.length === 0) {
-                        container.innerHTML = '<p class="text-center">No perfumes found.</p>';
+                        container.innerHTML = '<p class="text-center w-100">No perfumes found.</p>';
                         return;
                     }
 
@@ -219,12 +246,48 @@
                         </div>
                     `;
                     });
+
+                    // Build Pagination Controls
+                    if (data.totalPages > 1 && paginationControls) {
+                        let paginationHtml = '';
+                        
+                        // Previous Button
+                        if (data.first) {
+                            paginationHtml += '<li class="page-item disabled"><span class="page-link text-muted">Previous</span></li>';
+                        } else {
+                            paginationHtml += `<li class="page-item"><a class="page-link text-dark" href="javascript:void(0)" onclick="loadPage(${currentPage - 1})">Previous</a></li>`;
+                        }
+
+                        // Page Numbers
+                        for (let i = 0; i < data.totalPages; i++) {
+                            if (i === currentPage) {
+                                paginationHtml += `<li class="page-item active"><span class="page-link bg-dark border-dark">${i + 1}</span></li>`;
+                            } else {
+                                paginationHtml += `<li class="page-item"><a class="page-link text-dark" href="javascript:void(0)" onclick="loadPage(${i})">${i + 1}</a></li>`;
+                            }
+                        }
+
+                        // Next Button
+                        if (data.last) {
+                            paginationHtml += '<li class="page-item disabled"><span class="page-link text-muted">Next</span></li>';
+                        } else {
+                            paginationHtml += `<li class="page-item"><a class="page-link text-dark" href="javascript:void(0)" onclick="loadPage(${currentPage + 1})">Next</a></li>`;
+                        }
+
+                        paginationControls.innerHTML = paginationHtml;
+                    }
                 })
                 .catch(err => {
                     console.error("Error loading products:", err);
                     const container = document.getElementById('product-list');
-                    container.innerHTML = '<p class="text-center">Error loading products. Please try again later.</p>';
+                    container.innerHTML = '<p class="text-center w-100">Error loading products. Please try again later.</p>';
                 });
+        }
+
+        function loadPage(pageNumber) {
+            loadProducts(currentCategory, currentSeasonalOnly, currentSpecificSeason, pageNumber);
+            // Scroll to top of product list
+            document.querySelector('.col-md-9').scrollIntoView({ behavior: 'smooth' });
         }
 
         function applyFilters() {
