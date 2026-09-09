@@ -57,10 +57,10 @@
             <!-- Product Grid -->
             <div class="col-md-9">
                 <h2 class="mb-4" style="font-family: 'Playfair Display', serif;">All Collections</h2>
+                <div class="text-center w-100 d-none mb-4" id="loading-spinner">
+                    <div class="spinner-border" role="status"></div>
+                </div>
                 <div id="product-list" class="row g-4">
-                    <div class="text-center w-100" id="loading-spinner">
-                        <div class="spinner-border" role="status"></div>
-                    </div>
                 </div>
                 
                 <nav aria-label="Product navigation" class="mt-5 mb-4">
@@ -193,15 +193,19 @@
             fetch(url)
                 .then(res => res.json())
                 .then(data => {
+                    if (spinner) {
+                        spinner.classList.add('d-none');
+                    }
+                    
                     const container = document.getElementById('product-list');
-                    container.innerHTML = '';
-
                     let products = data.content || [];
 
                     if (products.length === 0) {
                         container.innerHTML = '<p class="text-center w-100">No perfumes found.</p>';
                         return;
                     }
+                    
+                    let htmlString = '';
 
                     products.forEach(product => {
                         let displayScent = 'Fresh';
@@ -220,7 +224,7 @@
                             console.warn("Could not parse scent notes for product:", product.name, e);
                         }
 
-                        container.innerHTML += `
+                        htmlString += `
                         <div class="col-12 col-md-4">
                             <div class="card card-product h-100">
                                 <a href="product-detail.html?id=${product.id}">
@@ -246,6 +250,8 @@
                         </div>
                     `;
                     });
+                    
+                    container.innerHTML = htmlString;
 
                     // Build Pagination Controls
                     if (data.totalPages > 1 && paginationControls) {
@@ -275,9 +281,14 @@
                         }
 
                         paginationControls.innerHTML = paginationHtml;
+                    } else if (paginationControls) {
+                        paginationControls.innerHTML = '';
                     }
                 })
                 .catch(err => {
+                    if (spinner) {
+                        spinner.classList.add('d-none');
+                    }
                     console.error("Error loading products:", err);
                     const container = document.getElementById('product-list');
                     container.innerHTML = '<p class="text-center w-100">Error loading products. Please try again later.</p>';
