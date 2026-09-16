@@ -59,27 +59,22 @@ h6,
     letter-spacing: 1px;
     margin-right: auto;
     position: relative;
-    /* Anchor for absolute logo */
-    height: 50px;
-    /* Fixed height for navbar alignment */
-    width: 200px;
-    /* Reserve space */
+    height: 70px;
+    width: 220px;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
+    overflow: hidden; /* Crop the transparent padding of the logo */
 }
 
 .navbar-logo {
-    position: absolute;
-    top: -15px;
-    /* Allow slight overflow top */
-    left: 0;
-    height: 100px;
-    width: auto;
+    flex-shrink: 0;
+    width: 220px;
+    height: 220px; /* Force original 1:1 aspect ratio */
     /* Maintain aspect ratio */
     filter: none;
     transition: all 0.3s ease;
     z-index: 1001;
-    /* Ensure it sits on top */
 }
 
 /* On mobile */
@@ -195,6 +190,15 @@ h6,
     color: #000;
     margin-bottom: 0.5rem;
     font-weight: 400;
+    
+    /* Uniform height (2 lines max) to prevent huge flexbox gaps */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.3;
+    min-height: 2.6em; 
 }
 
 .product-rating {
@@ -213,6 +217,7 @@ h6,
 
 .product-tags {
     margin-bottom: 1.5rem;
+    min-height: 25px; /* Fixed height for 1 line of tags */
 }
 
 .scent-badge {
