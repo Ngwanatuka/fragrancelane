@@ -106,7 +106,7 @@
             <div class="col-md-9">
                 <h2 class="mb-4" style="font-family: 'Playfair Display', serif;">All Collections</h2>
                 <div class="text-center w-100 d-none mb-4" id="loading-spinner">
-                    <div class="spinner-border" role="status"></div>
+                    <div class="spinner-border text-gold" role="status"></div>
                 </div>
                 <div id="product-list" class="row g-4">
                 </div>
@@ -275,8 +275,8 @@
                         htmlString += `
                         <div class="col-6 col-md-4">
                             <div class="card card-product h-100">
-                                <a href="product-detail.html?id=${product.id}">
-                                    <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
+                                <a href="product-detail.html?id=${product.id}" class="product-image-zoom-container d-block">
+                                    <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top product-image-zoom" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
                                 </a>
                                 <div class="card-body">
                                     <small class="text-secondary text-uppercase mb-1 d-block" style="font-size: 0.7rem; letter-spacing: 1px;">${product.brand || 'BRAND'}</small>

@@ -146,14 +146,15 @@ h6,
 /* Product Card - Minimal/Chanel Style */
 .card-product {
     border: none;
-    transition: transform 0.3s ease;
+    transition: all 0.3s ease;
     background: transparent;
     margin-bottom: 40px;
+    border-radius: 8px;
 }
 
 .card-product:hover {
     transform: translateY(-5px);
-    /* No shadow/border on hover for this clean style, maybe just slight lift */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
 .card-product .card-img-top {
@@ -325,23 +326,72 @@ h6,
     }
 }
 
-/* Cart Badge Styling - Orange Circle */
-/* Cart Badge Styling - Orange Circle */
+/* Cart Badge Styling */
 .cart-badge {
-    background-color: #ff9900 !important;
-    /* Orange */
-    color: #000000 !important;
-    /* Black Text */
+    background-color: var(--primary-color) !important;
+    color: #fff !important;
     border: none !important;
     width: 20px;
     height: 20px;
-    /* Removed !important from display so JS can toggle it */
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 !important;
     font-size: 0.8rem;
     font-weight: 700;
+}
+
+/* Luxury Search Bar */
+.luxury-search-bar {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    border-radius: 50px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--border-color);
+}
+
+.luxury-search-bar .btn-outline-secondary {
+    border: none;
+    background: transparent;
+    color: var(--text-color);
+    font-weight: 500;
+}
+
+.luxury-search-bar .btn-outline-secondary:hover, .luxury-search-bar .btn-outline-secondary:focus {
+    background: transparent;
+    color: var(--primary-color);
+}
+
+.luxury-search-bar .form-control {
+    border: none;
+    box-shadow: none;
+    padding-left: 20px;
+}
+
+.luxury-search-bar .form-control:focus {
+    box-shadow: none;
+}
+
+.luxury-search-bar .btn-dark {
+    border-radius: 0 50px 50px 0;
+    padding-left: 25px;
+    padding-right: 25px;
+    margin: 4px;
+    border-radius: 50px;
+}
+
+/* Product Image Zoom */
+.product-image-zoom-container {
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.product-image-zoom {
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.product-image-zoom:hover {
+    transform: scale(1.08);
 }
 
 /* =========================================
@@ -795,8 +845,44 @@ h6,
 .trio-hero h1 {
     font-family: 'Playfair Display', serif;
     color: var(--bundle-gold);
-    font-size: 2.6rem;
-    letter-spacing: 2px;
+}
+
+/* Premium Form Styling */
+.form-control, .form-select {
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    box-shadow: none;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25);
+}
+
+/* Pagination Styling */
+.pagination .page-link {
+    color: var(--text-color);
+    border: none;
+    margin: 0 4px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+.pagination .page-link:hover {
+    background-color: var(--bg-secondary);
+    color: var(--primary-color);
+}
+.pagination .active .page-link, .pagination .active .page-link:hover {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #fff !important;
+}
+
+/* Utilities */
+.text-gold {
+    color: var(--primary-color) !important;
+}
+.hover-gold:hover {
+    color: var(--primary-color) !important;
 }
 
 .trio-hero p {
