@@ -60,7 +60,7 @@ h6,
     margin-right: auto;
     position: relative;
     /* Anchor for absolute logo */
-    height: 80px;
+    height: 50px;
     /* Fixed height for navbar alignment */
     width: 200px;
     /* Reserve space */
@@ -70,10 +70,10 @@ h6,
 
 .navbar-logo {
     position: absolute;
-    top: -20px;
+    top: -15px;
     /* Allow slight overflow top */
     left: 0;
-    height: 150px;
+    height: 100px;
     width: auto;
     /* Maintain aspect ratio */
     filter: none;
@@ -174,7 +174,8 @@ h6,
 .card-product .card-body {
     padding: 0;
     text-align: left;
-    /* Align left as per reference */
+    display: flex;
+    flex-direction: column;
 }
 
 .card-product .product-brand {
@@ -295,6 +296,27 @@ h6,
 
     .nav-tabs .nav-link {
         padding: 10px 20px;
+    }
+
+    /* Product Cards in Mobile Grid */
+    .card-product .card-title {
+        font-size: 1.1rem;
+    }
+    
+    .card-footer-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .price-tag {
+        font-size: 1.1rem;
+    }
+
+    .btn-add-cart {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 0.8rem;
     }
 }
 
