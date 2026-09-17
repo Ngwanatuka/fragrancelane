@@ -1293,3 +1293,100 @@ h6,
         font-size: 25px;
     }
 }
+
+/* --- Admin Dashboard Custom Styles --- */
+
+.admin-sidebar {
+    min-height: calc(100vh - 70px);
+    background-color: #121212 !important;
+    padding-top: 20px;
+    border-right: 1px solid #333;
+}
+
+.admin-sidebar .nav-link {
+    color: #A0A0A0;
+    font-family: 'Helvetica Neue', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+    padding: 12px 20px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.admin-sidebar .nav-link:hover {
+    color: #FFF;
+    background-color: #1A1A1A;
+}
+
+.admin-sidebar .nav-link.active {
+    color: #121212;
+    background-color: #c5a059; /* Amber/Gold accent */
+    font-weight: bold;
+}
+
+.admin-main-content {
+    background-color: #FAFAFA;
+    min-height: calc(100vh - 70px);
+    padding-top: 20px;
+    padding-bottom: 40px;
+}
+
+.admin-stat-card {
+    background-color: #FFF;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.admin-stat-card .card-title {
+    color: #666;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.admin-stat-card .card-text {
+    color: #1A1A1A;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.admin-stat-card.accent-sales .card-text {
+    color: #c5a059;
+}
+
+/* Enhanced Tables */
+.admin-table-container {
+    background: #FFF;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+
+.table.admin-table thead th {
+    background-color: #F8F9FA;
+    border-bottom: 2px solid #EAEAEA;
+    color: #555;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.table.admin-table tbody tr {
+    transition: background-color 0.2s;
+}
+
+.table.admin-table tbody tr:hover {
+    background-color: #F5F5F5;
+}

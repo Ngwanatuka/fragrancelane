@@ -77,35 +77,45 @@
         </div>
     </div>
 
-    <div class="container py-5">
-        <div class="nav-tabs-wrapper mb-4">
-            <ul class="nav nav-tabs border-0" id="adminTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard"
-                        type="button" role="tab">Dashboard</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="add-product-tab" data-bs-toggle="tab" data-bs-target="#add-product"
-                        type="button" role="tab">Add Product</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="manage-products-tab" data-bs-toggle="tab"
-                        data-bs-target="#manage-products" type="button" role="tab">Manage Products</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button"
-                        role="tab">Manage Orders</button>
-                </li>
-            </ul>
-        </div>
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block admin-sidebar collapse" id="sidebarMenu">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column nav-pills px-3" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link w-100 text-start active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab">
+                                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link w-100 text-start" id="add-product-tab" data-bs-toggle="tab" data-bs-target="#add-product" type="button" role="tab">
+                                <i class="bi bi-plus-square me-2"></i> Add Product
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link w-100 text-start" id="manage-products-tab" data-bs-toggle="tab" data-bs-target="#manage-products" type="button" role="tab">
+                                <i class="bi bi-box-seam me-2"></i> Manage Products
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link w-100 text-start" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                                <i class="bi bi-cart-check me-2"></i> Manage Orders
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
 
-        <div class="tab-content" id="adminTabsContent">
-            <!-- Dashboard Tab -->
+            <!-- Main Content -->
+            <div class="col-md-9 ms-sm-auto col-lg-10 px-md-4 admin-main-content">
+                <div class="tab-content" id="adminTabsContent">
+                    <!-- Dashboard Tab -->
             <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
                 <h2 class="mb-4">Sales Dashboard</h2>
-                <div class="row mb-4">
+                <div class="row mb-4 g-4">
                     <div class="col-md-4">
-                        <div class="card text-white bg-dark mb-3">
+                        <div class="card admin-stat-card accent-sales">
                             <div class="card-body">
                                 <h5 class="card-title">Total Sales</h5>
                                 <h3 class="card-text" id="dashboard-total-sales">R 0.00</h3>
@@ -113,7 +123,7 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="card text-white bg-secondary mb-3">
+                        <div class="card admin-stat-card">
                             <div class="card-body">
                                 <h5 class="card-title">Total Orders</h5>
                                 <h3 class="card-text" id="dashboard-total-orders">0</h3>
@@ -121,9 +131,9 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="card text-dark bg-light border-dark mb-3">
+                        <div class="card admin-stat-card">
                             <div class="card-body">
-                                <h5 class="card-title">Average Order Value</h5>
+                                <h5 class="card-title">Avg Order Value</h5>
                                 <h3 class="card-text" id="dashboard-avg-order-value">R 0.00</h3>
                             </div>
                         </div>
@@ -146,19 +156,36 @@
                     <div class="col-md-8">
                         <div class="card p-4">
                             <form id="product-form">
+                                <h5 class="mb-3 border-bottom pb-2">1. Basic Information</h5>
                                 <div class="row mb-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Product Name</label>
                                         <input type="text" id="name" class="form-control" required>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">Product Image</label>
-                                        <input type="file" id="imageInput" class="form-control" accept="image/*" required>
-                                        <div class="mt-2 text-center">
-                                            <img id="preview" src="" class="img-fluid d-none" style="max-height: 150px;">
-                                        </div>
-                                        <input type="hidden" id="imageUrl">
+                                        <label class="form-label">Brand</label>
+                                        <input type="text" id="brand" class="form-control" required>
                                     </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select id="category" class="form-select" required>
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Description</label>
+                                    <textarea id="description" class="form-control" rows="3" required></textarea>
+                                </div>
+
+                                <h5 class="mt-4 mb-3 border-bottom pb-2">2. Media & AI</h5>
+                                <div class="mb-3">
+                                    <label class="form-label">Product Image</label>
+                                    <input type="file" id="imageInput" class="form-control" accept="image/*" required>
+                                    <div class="mt-2 text-center">
+                                        <img id="preview" src="" class="img-fluid d-none" style="max-height: 150px;">
+                                    </div>
+                                    <input type="hidden" id="imageUrl">
                                 </div>
                                 <div class="mb-4">
                                     <button type="button" id="btn-ai-autofill" class="btn btn-dark w-100">
@@ -166,13 +193,10 @@
                                         <span class="spinner-border spinner-border-sm ms-2 d-none" id="ai-spinner" role="status" aria-hidden="true"></span>
                                     </button>
                                 </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Brand</label>
-                                    <input type="text" id="brand" class="form-control" required>
-                                </div>
 
+                                <h5 class="mt-4 mb-3 border-bottom pb-2">3. Pricing & Inventory</h5>
                                 <div class="card bg-light p-3 mb-4 rounded border">
-                                    <h5 class="mb-3">Price Calculator</h5>
+                                    <h6 class="mb-3">Price Calculator</h6>
                                     <div class="row g-2 align-items-end">
                                         <div class="col-md-4">
                                             <label class="form-label small">Supplier Cost (R)</label>
@@ -193,39 +217,18 @@
                                         Formula: Supplier Cost + Markup %
                                     </div>
                                 </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Price (R)</label>
+                                        <input type="number" id="price" class="form-control" step="0.01" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Stock Quantity</label>
+                                        <input type="number" id="stockQuantity" class="form-control" value="100" min="0" required>
+                                    </div>
+                                </div>
 
-                                <div class="mb-3">
-                                    <label class="form-label">Price (R)</label>
-                                    <input type="number" id="price" class="form-control" step="0.01" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Category</label>
-                                    <select id="category" class="form-select" required>
-                                        <!-- Populated dynamically -->
-                                    </select>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Season</label>
-                                    <select id="season" class="form-select">
-                                        <option value="">Select a season (optional)</option>
-                                        <option value="SPRING">🌸 Spring</option>
-                                        <option value="SUMMER">☀️ Summer</option>
-                                        <option value="FALL">🍂 Fall</option>
-                                        <option value="WINTER">❄️ Winter</option>
-                                        <option value="ALL_SEASONS">🌍 All Seasons</option>
-                                    </select>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Time of Day</label>
-                                    <select id="timeOfDay" class="form-select">
-                                        <option value="">Select time of day (optional)</option>
-                                        <option value="MORNING">🌅 Morning</option>
-                                        <option value="DAYTIME">☀️ Daytime</option>
-                                        <option value="EVENING">🌆 Evening</option>
-                                        <option value="NIGHT">🌙 Night</option>
-                                        <option value="ALL_DAY">⏰ All Day</option>
-                                    </select>
-                                </div>
+                                <h5 class="mt-4 mb-3 border-bottom pb-2">4. Scent Profile</h5>
                                 <div class="mb-3">
                                     <label class="form-label">Fragrance Type</label>
                                     <select id="fragranceType" class="form-select">
@@ -242,36 +245,22 @@
                                     <div class="row g-2">
                                         <div class="col-md-4">
                                             <label class="form-label small">Top Notes</label>
-                                            <input type="text" id="scentTop" class="form-control"
-                                                placeholder="e.g., Lemon, Bergamot">
-                                            <small class="text-muted">Separate with commas</small>
+                                            <input type="text" id="scentTop" class="form-control" placeholder="e.g., Lemon, Bergamot">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label small">Heart Notes</label>
-                                            <input type="text" id="scentHeart" class="form-control"
-                                                placeholder="e.g., Jasmine, Rose">
-                                            <small class="text-muted">Separate with commas</small>
+                                            <input type="text" id="scentHeart" class="form-control" placeholder="e.g., Jasmine, Rose">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label small">Base Notes</label>
-                                            <input type="text" id="scentBase" class="form-control"
-                                                placeholder="e.g., Musk, Vanilla">
-                                            <small class="text-muted">Separate with commas</small>
+                                            <input type="text" id="scentBase" class="form-control" placeholder="e.g., Musk, Vanilla">
                                         </div>
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Description</label>
-                                    <textarea id="description" class="form-control" rows="3" required></textarea>
-                                </div>
-
-                                <div class="mb-3">
                                     <label class="form-label">Main Accords</label>
-                                    <input type="text" id="mainAccords" class="form-control"
-                                        placeholder="e.g., Sweet, Warm Spicy, Fruity, Vanilla, Woody">
-                                    <small class="text-muted">Separate with commas</small>
+                                    <input type="text" id="mainAccords" class="form-control" placeholder="e.g., Sweet, Warm Spicy, Fruity">
                                 </div>
-
                                 <div class="row mb-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Longevity</label>
@@ -296,41 +285,48 @@
                                     </div>
                                 </div>
 
+                                <h5 class="mt-4 mb-3 border-bottom pb-2">5. Marketing & Tags</h5>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Season</label>
+                                        <select id="season" class="form-select">
+                                            <option value="">Select a season (optional)</option>
+                                            <option value="SPRING">🌸 Spring</option>
+                                            <option value="SUMMER">☀️ Summer</option>
+                                            <option value="FALL">🍂 Fall</option>
+                                            <option value="WINTER">❄️ Winter</option>
+                                            <option value="ALL_SEASONS">🌍 All Seasons</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Time of Day</label>
+                                        <select id="timeOfDay" class="form-select">
+                                            <option value="">Select time of day (optional)</option>
+                                            <option value="MORNING">🌅 Morning</option>
+                                            <option value="DAYTIME">☀️ Daytime</option>
+                                            <option value="EVENING">🌆 Evening</option>
+                                            <option value="NIGHT">🌙 Night</option>
+                                            <option value="ALL_DAY">⏰ All Day</option>
+                                        </select>
+                                    </div>
+                                </div>
                                 <div class="mb-3">
                                     <label class="form-label">Best Occasions</label>
-                                    <input type="text" id="bestOccasions" class="form-control"
-                                        placeholder="e.g., Date nights, Formal events, Clubbing, Winter holidays">
-                                    <small class="text-muted">Separate with commas</small>
+                                    <input type="text" id="bestOccasions" class="form-control" placeholder="e.g., Date nights, Formal events">
                                 </div>
-
                                 <div class="mb-3">
                                     <label class="form-label">Why You'll Love It</label>
-                                    <textarea id="whyYouLoveIt" class="form-control" rows="4"
-                                        placeholder="Enter bullet points (one per line) or a paragraph highlighting key selling points"></textarea>
-                                    <small class="text-muted">Use bullet points or write a paragraph</small>
+                                    <textarea id="whyYouLoveIt" class="form-control" rows="3" placeholder="Enter bullet points (one per line)"></textarea>
                                 </div>
-
                                 <div class="mb-3">
                                     <label class="form-label">Tags</label>
-                                    <input type="text" id="tags" class="form-control"
-                                        placeholder="e.g., Sweet, Spicy, Luxury, Long-lasting">
-                                    <small class="text-muted">Separate with commas</small>
+                                    <input type="text" id="tags" class="form-control" placeholder="e.g., Sweet, Spicy, Luxury">
                                 </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label">Stock Quantity</label>
-                                    <input type="number" id="stockQuantity" class="form-control" value="100" min="0"
-                                        required>
-                                </div>
-
-
-
-                                <div class="mb-3 form-check">
+                                <div class="mb-4 form-check">
                                     <input type="checkbox" class="form-check-input" id="seasonal">
-                                    <label class="form-check-label" for="seasonal">
-                                        Mark as Seasonal (will appear on home page)
-                                    </label>
+                                    <label class="form-check-label" for="seasonal">Mark as Seasonal (will appear on home page)</label>
                                 </div>
+
 
                                 <button type="submit" class="btn btn-dark w-100">Create Product</button>
                             </form>
@@ -351,8 +347,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover">
+                <div class="table-responsive admin-table-container">
+                    <table class="table table-hover admin-table">
                         <thead>
                             <tr class="text-nowrap">
                                 <th style="width:60px;" class="d-none d-lg-table-cell">ID</th>
@@ -385,8 +381,8 @@
                         </button>
                     </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover">
+                <div class="table-responsive admin-table-container">
+                    <table class="table table-hover admin-table">
                         <thead>
                             <tr class="text-nowrap">
                                 <th>Order ID</th>
