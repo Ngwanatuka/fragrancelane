@@ -1118,14 +1118,15 @@ h6,
 /* Left Panel - Antigravity Scene */
 .login-hero-panel {
     flex: 1;
-    background-image: url('../images/login-hero-new.jpg');
-    background-size: cover;
-    background-position: center;
+    background-color: #FFFFFF;
+    background-image: url('../images/login-hero-white.png');
+    background-size: 130%;
+    background-repeat: no-repeat;
+    background-position: center bottom;
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    padding: 40px;
 }
 
 .login-hero-panel .hero-logo {
@@ -1136,11 +1137,11 @@ h6,
 /* Right Panel - Login Form */
 .login-form-panel {
     flex: 1;
-    background-color: #FAFAFA;
+    background-color: #121212;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 60px;
+    padding: 40px;
 }
 
 .login-form-card {
@@ -1156,35 +1157,37 @@ h6,
 .login-form-header img {
     max-width: 150px;
     margin-bottom: 20px;
+    filter: brightness(0) invert(1);
+    opacity: 0.9;
 }
 
 .login-form-header h2 {
     font-family: 'Playfair Display', serif;
     font-weight: 700;
-    color: #1A1A1A;
+    color: #F0F0F0;
     letter-spacing: 1px;
     font-size: 2.2rem;
 }
 
 .login-form .form-label {
     font-family: 'Helvetica Neue', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: #666;
+    color: #B0B0B0;
     display: block;
     text-align: left;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .login-form .form-control {
-    background-color: #fff;
-    border: 1px solid #36454F;
-    /* Charcoal-grey */
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #4A4A4A;
     border-radius: 0;
-    padding: 12px 15px;
+    padding: 10px 5px;
     font-family: 'Helvetica Neue', sans-serif;
-    color: #1A1A1A;
+    color: #FFFFFF;
     transition: border-color 0.3s ease;
 }
 
@@ -1195,8 +1198,8 @@ h6,
 }
 
 .btn-login-premium {
-    background-color: #1A1A1A;
-    color: #FFF;
+    background-color: #c5a059;
+    color: #121212;
     border: none;
     border-radius: 4px;
     /* Precise corner rounding */
@@ -1208,12 +1211,13 @@ h6,
     text-transform: uppercase;
     width: 100%;
     margin-top: 20px;
-    transition: background-color 0.3s ease, transform 0.2s ease;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-login-premium:hover {
-    background-color: #333;
+    background-color: #d4af37;
     transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
 }
 
 .login-links {
