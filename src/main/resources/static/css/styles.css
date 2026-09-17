@@ -1297,10 +1297,15 @@ h6,
 /* --- Admin Dashboard Custom Styles --- */
 
 .admin-sidebar {
-    min-height: calc(100vh - 70px);
     background-color: #121212 !important;
     padding-top: 20px;
-    border-right: 1px solid #333;
+}
+
+@media (min-width: 768px) {
+    .admin-sidebar {
+        min-height: calc(100vh - 70px);
+        border-right: 1px solid #333;
+    }
 }
 
 .admin-sidebar .nav-link {
