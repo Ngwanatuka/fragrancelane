@@ -648,7 +648,10 @@
         }
 
         // Logout button
-        document.getElementById('logout-btn').addEventListener('click', logout);
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', logout);
+        }
 
         // --- Product Tab Logic ---
         // Load categories from API
