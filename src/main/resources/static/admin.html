@@ -1287,7 +1287,7 @@
                     <td class="align-middle fw-medium">${product.name}</td>
                     <td class="align-middle d-none d-md-table-cell">${product.brand}</td>
                     <td class="align-middle text-nowrap">R ${product.price.toFixed(2)}</td>
-                    <td class="align-middle d-none d-lg-table-cell">${product.category?.name || 'N/A'}</td>
+                    <td class="align-middle d-none d-lg-table-cell">${product.category ? product.category.name : 'N/A'}</td>
                     <td class="align-middle d-none d-md-table-cell"><span class="badge rounded-pill bg-${product.active ? 'success' : 'secondary'}">${product.active ? 'Active' : 'Inactive'}</span></td>
                     <td class="align-middle d-none d-xl-table-cell"><span class="badge rounded-pill bg-${product.seasonal ? 'info' : 'light text-dark'}">${product.seasonal ? 'Yes' : 'No'}</span></td>
                     <td class="align-middle d-none d-xl-table-cell">${seasonBadge}</td>

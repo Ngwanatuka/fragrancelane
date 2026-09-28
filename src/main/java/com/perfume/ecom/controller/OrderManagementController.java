@@ -41,8 +41,8 @@ public class OrderManagementController {
         long totalOrders = orders.size();
 
         BigDecimal totalSales = orders.stream()
-                .filter(o -> !"CANCELLED".equals(o.getStatus().name()))
-                .map(Order::getTotalAmount)
+                .filter(o -> o.getStatus() != null && !"CANCELLED".equals(o.getStatus().name()))
+                .map(o -> o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal averageOrderValue = BigDecimal.ZERO;
@@ -62,13 +62,14 @@ public class OrderManagementController {
 
         // Aggregate sales
         orders.stream()
-                .filter(o -> !"CANCELLED".equals(o.getStatus().name()))
+                .filter(o -> o.getStatus() != null && !"CANCELLED".equals(o.getStatus().name()))
                 .filter(o -> o.getCreatedDate() != null
                         && !o.getCreatedDate().toLocalDate().isBefore(today.minusDays(6)))
                 .forEach(o -> {
                     String dateKey = o.getCreatedDate().toLocalDate().format(formatter);
                     if (dailyRevenue.containsKey(dateKey)) {
-                        dailyRevenue.put(dateKey, dailyRevenue.get(dateKey).add(o.getTotalAmount()));
+                        BigDecimal amount = o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO;
+                        dailyRevenue.put(dateKey, dailyRevenue.get(dateKey).add(amount));
                     }
                 });
 
@@ -87,8 +88,8 @@ public class OrderManagementController {
     public ResponseEntity<Map<String, Object>> resendFailedReceipts() {
         List<Order> failedOrders = orderRepository.findAll().stream()
                 .filter(o -> "PAID".equalsIgnoreCase(o.getPaymentStatus()) ||
-                        "DELIVERED".equalsIgnoreCase(o.getStatus().name()) ||
-                        "SHIPPED".equalsIgnoreCase(o.getStatus().name()))
+                        (o.getStatus() != null && ("DELIVERED".equalsIgnoreCase(o.getStatus().name()) ||
+                        "SHIPPED".equalsIgnoreCase(o.getStatus().name()))))
                 .filter(o -> o.getReceiptEmailSent() == null || !o.getReceiptEmailSent())
                 .toList();
 
