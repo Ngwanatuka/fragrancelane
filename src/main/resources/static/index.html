@@ -5,6 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fragrance Lane | Home</title>
+    <meta name="description" content="Discover long-lasting luxury & designer-inspired perfumes in South Africa. Free shipping over R1200, PAXI & door-to-door delivery, secure Yoco checkout.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fragrance Lane">
+    <meta property="og:title" content="Fragrance Lane | Luxury Perfumes in South Africa">
+    <meta property="og:description" content="Discover long-lasting luxury & designer-inspired perfumes in South Africa. Free shipping over R1200, PAXI & door-to-door delivery, secure Yoco checkout.">
+    <meta property="og:url" content="https://fragrancelane.onrender.com/">
+    <meta property="og:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Fragrance Lane | Luxury Perfumes in South Africa">
+    <meta name="twitter:description" content="Discover long-lasting luxury & designer-inspired perfumes in South Africa. Free shipping over R1200, PAXI & door-to-door delivery, secure Yoco checkout.">
+    <meta name="twitter:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="css/styles.css?v=20261210" rel="stylesheet">
@@ -326,7 +337,7 @@
                         <div class="col-6 col-md-3">
                             <div class="card card-product h-100">
                                 <a href="product-detail.html?id=${product.id}" class="product-image-zoom-container d-block">
-                                    <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top product-image-zoom" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
+                                    <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top product-image-zoom" loading="lazy" decoding="async" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
                                 </a>
                                 <div class="card-body">
                                     <span class="product-brand">${product.brand || 'House of Scent'}</span>

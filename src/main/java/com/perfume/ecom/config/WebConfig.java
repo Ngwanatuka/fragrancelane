@@ -23,6 +23,7 @@ public class WebConfig implements WebMvcConfigurer {
             dirName = dirName.replace("../", "");
 
         registry.addResourceHandler("/" + dirName + "/**")
-                .addResourceLocations("file:" + uploadPath + "/");
+                .addResourceLocations("file:" + uploadPath + "/")
+                .setCachePeriod(2592000);
     }
 }
