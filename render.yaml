@@ -20,9 +20,9 @@ services:
       - key: YOCO_MODE
         value: live
       - key: SPRING_DATASOURCE_URL
-        sync: false
+        value: jdbc:mysql://mysql-30f3c1cc-ngwanatuka-58dc.k.aivencloud.com:16375/defaultdb?sslMode=REQUIRED
       - key: SPRING_DATASOURCE_USERNAME
-        sync: false
+        value: avnadmin
       - key: SPRING_DATASOURCE_PASSWORD
         sync: false
       - key: YOCO_SECRET_KEY
@@ -44,7 +44,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: CLOUDINARY_CLOUD_NAME
-        sync: false
+        value: yl7qwf1n
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
