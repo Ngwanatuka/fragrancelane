@@ -67,3 +67,5 @@ local.env
 .env.local
 .gitignore
 .env.prod
+final_shutdown_backup_20261201/
+perfume-key.pem

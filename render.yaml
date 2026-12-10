@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: fragrancelane
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/public/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: APP_FRONTEND_URL
+        value: https://fragrancelane.onrender.com
+      - key: COGNITO_USER_POOL_ID
+        value: us-east-1_sgKOz12Hh
+      - key: COGNITO_CLIENT_ID
+        value: 70vffb3sd66ma7v8m1bnduvoug
+      - key: AWS_REGION
+        value: us-east-1
+      - key: YOCO_MODE
+        value: live
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: YOCO_SECRET_KEY
+        sync: false
+      - key: YOCO_PUBLIC_KEY
+        sync: false
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_SSL_ENABLE
+        value: "false"
+      - key: MAIL_STARTTLS_ENABLE
+        value: "true"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

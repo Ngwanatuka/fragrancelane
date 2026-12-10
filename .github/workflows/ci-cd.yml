@@ -38,10 +38,10 @@ jobs:
     - name: Build Docker Image
       run: docker build . --file Dockerfile --tag perfume-ecommerce:latest
 
-  # 3. Deploy to Server (CD)
+  # 3. Deploy to Server (CD) — disabled after migrating from AWS EC2 to Render
   deploy:
     needs: docker-build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: false # Previously deployed to terminated AWS EC2 instance; Render auto-deploys from main
     runs-on: ubuntu-latest
     steps:
     - name: Deploy via SSH

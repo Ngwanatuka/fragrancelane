@@ -153,6 +153,9 @@ ssh -o StrictHostKeyChecking=no -i $KEY_PATH $SSH_USER@$SERVER_IP ENV=$ENV bash 
     done
     echo -e "\nNew container is healthy!"
 
+    # Ensure Nginx and Certbot auto-renewal services are running with latest compose config
+    sudo docker compose -f $COMPOSE_FILE up -d nginx certbot
+
     # Reload Nginx
     NGINX_CONTAINER=$(sudo docker ps -q -f name=nginx -f status=running | head -n 1)
     if [ -n "$NGINX_CONTAINER" ]; then

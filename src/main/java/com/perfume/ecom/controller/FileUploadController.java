@@ -5,8 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,15 +19,14 @@ public class FileUploadController {
 
     @PostMapping
     public ResponseEntity<Map<String, String>> uploadFile(@RequestParam("file") MultipartFile file) {
-        String fileName = fileStorageService.storeFile(file);
+        String stored = fileStorageService.storeFile(file);
 
-        String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/uploads/")
-                .path(fileName)
-                .toUriString();
+        String fileDownloadUri = (stored.startsWith("http://") || stored.startsWith("https://"))
+                ? stored
+                : "/uploads/" + stored;
 
         Map<String, String> response = new HashMap<>();
-        response.put("fileName", fileName);
+        response.put("fileName", stored);
         response.put("fileUrl", fileDownloadUri);
 
         return ResponseEntity.ok(response);
