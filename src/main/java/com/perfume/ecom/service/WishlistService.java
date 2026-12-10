@@ -32,9 +32,12 @@ public class WishlistService {
     @Transactional
     public Wishlist addToWishlist(Long userId, Long productId) {
         Wishlist wishlist = getWishlistByUser(userId);
-        Product product = productRepository.findById(productId).orElseThrow();
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
 
-        if (!wishlist.getProducts().contains(product)) {
+        boolean alreadyPresent = wishlist.getProducts().stream()
+                .anyMatch(p -> p.getId() != null && p.getId().equals(productId));
+        if (!alreadyPresent) {
             wishlist.getProducts().add(product);
         }
         return wishlistRepository.save(wishlist);
@@ -43,7 +46,14 @@ public class WishlistService {
     @Transactional
     public Wishlist removeFromWishlist(Long userId, Long productId) {
         Wishlist wishlist = getWishlistByUser(userId);
-        wishlist.getProducts().removeIf(p -> p.getId().equals(productId));
+        wishlist.getProducts().removeIf(p -> p.getId() != null && p.getId().equals(productId));
+        return wishlistRepository.save(wishlist);
+    }
+
+    @Transactional
+    public Wishlist clearWishlist(Long userId) {
+        Wishlist wishlist = getWishlistByUser(userId);
+        wishlist.getProducts().clear();
         return wishlistRepository.save(wishlist);
     }
 }

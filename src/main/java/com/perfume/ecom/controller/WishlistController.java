@@ -27,4 +27,9 @@ public class WishlistController {
     public Wishlist removeFromWishlist(@PathVariable Long userId, @PathVariable Long productId) {
         return wishlistService.removeFromWishlist(userId, productId);
     }
+
+    @DeleteMapping("/{userId}/clear")
+    public Wishlist clearWishlist(@PathVariable Long userId) {
+        return wishlistService.clearWishlist(userId);
+    }
 }

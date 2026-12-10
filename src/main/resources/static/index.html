@@ -18,9 +18,9 @@
     <meta name="twitter:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="css/styles.css?v=20261210b" rel="stylesheet">
+    <link href="css/styles.css?v=20261210d" rel="stylesheet">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -62,6 +62,10 @@
             <!-- Right: Icons -->
             <div class="d-flex align-items-center gap-3 justify-content-end">
                 <a href="profile.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
+                <a href="wishlist.html" class="text-dark fs-5 position-relative wishlist-nav-link" title="My Wishlist" aria-label="View wishlist">
+                    <i class="bi bi-heart"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle rounded-circle wishlist-badge" style="display: none;">0</span>
+                </a>
                 <a href="cart.html" class="text-dark fs-5 position-relative">
                     <i class="bi bi-bag"></i>
                     <span class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle cart-badge" style="display: none;"></span>
@@ -92,6 +96,9 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="products.html?category=Unisex">Unisex</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="wishlist.html">My Wishlist</a>
                 </li>
                 <hr>
                 <li class="nav-item">
@@ -212,10 +219,11 @@
 
 
 
-    <div class="container py-5">
+    <section class="catalog-surface py-5 mt-4">
+    <div class="container">
         <h2 class="text-center mb-5 display-5 text-uppercase" style="letter-spacing: 2px; color: var(--accent-color);">
             Our Summer Collection</h2>
-        <div id="featured-products" class="row g-4">
+        <div id="featured-products" class="row g-3 g-md-4">
             <!-- Content loaded via JS -->
             <div class="text-center w-100 py-4">
                 <div class="spinner-border text-gold" role="status"></div>
@@ -228,7 +236,8 @@
                 All</a>
         </div>
     </div>
-    <footer class="bg-dark text-white py-5 mt-5">
+    </section>
+    <footer class="bg-dark text-white py-5">
         <div class="container">
             <div class="row">
                 <div class="col-md-4 mb-4 mb-md-0">
@@ -270,7 +279,7 @@
         </div>
     </footer>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=20261210d"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // Show friendly message if free host is waking from sleep
@@ -394,54 +403,9 @@
                         return;
                     }
 
-                    products.forEach(product => {
-                        const outOfStock = product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity <= 0;
-                        const lowStock = !outOfStock && product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity <= 3;
-                        const stockBadge = outOfStock
-                            ? '<span class="badge bg-dark stock-badge-overlay">Sold Out</span>'
-                            : (lowStock ? `<span class="badge bg-warning text-dark stock-badge-overlay">Only ${product.stockQuantity} left</span>` : '');
-                        container.innerHTML += `
-                        <div class="col-6 col-md-3">
-                            <div class="card card-product h-100 position-relative">
-                                ${stockBadge}
-                                <a href="product-detail.html?id=${product.id}" class="product-image-zoom-container d-block">
-                                    <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top product-image-zoom" loading="lazy" decoding="async" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
-                                </a>
-                                <div class="card-body">
-                                    <span class="product-brand">${product.brand || 'House of Scent'}</span>
-                                    <a href="product-detail.html?id=${product.id}" class="text-decoration-none">
-                                        <h5 class="card-title">${product.name}</h5>
-                                    </a>
-                                    
-                                    <!-- Rating removed as per user request -->
-
-                                    <div class="product-tags">
-                                        <span class="scent-badge">${((product) => {
-                                try {
-                                    if (!product.scentNotes) return 'eau de parfum';
-                                    if (product.scentNotes.startsWith('{')) {
-                                        const parsed = JSON.parse(product.scentNotes);
-                                        return parsed.top ? parsed.top[0] : (parsed.notes ? parsed.notes[0] : 'eau de parfum');
-                                    }
-                                    return product.scentNotes.split(',')[0].trim();
-                                } catch (e) {
-                                    return 'eau de parfum';
-                                }
-                            })(product)}</span>
-                                        ${product.seasonal ? '<span class="scent-badge">seasonal</span>' : ''}
-                                    </div>
-
-                                    <div class="card-footer-row">
-                                        <span class="price-tag">R ${Number(product.price).toFixed(2)}</span>
-                                        ${outOfStock
-                                            ? '<button class="btn btn-add-cart disabled" disabled>Sold Out</button>'
-                                            : `<button class="btn btn-add-cart" onclick="addToCart(${product.id}, 1)">Add to Cart</button>`}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    });
+                    container.innerHTML = products
+                        .map(product => renderProductCard(product, 'col-6 col-md-4 col-lg-3'))
+                        .join('');
 
                 })
                 .catch(err => console.error(err));

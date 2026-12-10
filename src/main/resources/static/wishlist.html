@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fragrance Lane | My Wishlist</title>
+    <meta name="description" content="View and manage your saved luxury fragrances at Fragrance Lane.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fragrance Lane">
+    <meta property="og:title" content="My Wishlist | Fragrance Lane">
+    <meta property="og:description" content="View and manage your saved luxury fragrances at Fragrance Lane.">
+    <meta property="og:url" content="https://fragrancelane.onrender.com/wishlist.html">
+    <meta property="og:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="css/styles.css?v=20261210d" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm position-relative">
+        <div class="container-fluid px-4 d-flex justify-content-between align-items-center">
+
+            <!-- Mobile Left: Hamburger -->
+            <button class="navbar-toggler border-0 px-0 d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Desktop Left: Logo -->
+            <a class="navbar-brand d-none d-lg-flex align-items-center gap-2 m-0" href="index.html">
+                <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" class="navbar-logo">
+            </a>
+
+            <!-- Mobile Center: Logo -->
+            <a class="navbar-brand d-lg-none position-absolute top-50 start-50 translate-middle m-0" href="index.html">
+                <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" class="navbar-logo-mobile" style="height: 90px; width: auto; max-height: none;">
+            </a>
+
+            <!-- Desktop Center Navigation -->
+            <ul class="navbar-nav d-none d-lg-flex flex-row gap-4 mx-auto align-items-center desktop-nav-links">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html">Shop All</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Women">Women</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Men">Men</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Unisex">Unisex</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                <li class="nav-item"><a class="nav-link" href="faq.html">FAQ</a></li>
+            </ul>
+
+            <!-- Right: Icons -->
+            <div class="d-flex align-items-center gap-3 justify-content-end">
+                <a href="login.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
+                <a href="wishlist.html" class="text-dark fs-5 position-relative wishlist-nav-link" title="My Wishlist" aria-label="View wishlist">
+                    <i class="bi bi-heart-fill text-danger"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle rounded-circle wishlist-badge" style="display: none;">0</span>
+                </a>
+                <a href="cart.html" class="text-dark fs-5 position-relative">
+                    <i class="bi bi-bag"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle cart-badge" style="display: none;"></span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Offcanvas Menu for Mobile -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="offcanvasNavbarLabel" style="font-family: 'Playfair Display', serif;">Fragrance Lane</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html">Shop All</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Women">Women</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Men">Men</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Unisex">Unisex</a></li>
+                <li class="nav-item"><a class="nav-link active" aria-current="page" href="wishlist.html">My Wishlist</a></li>
+                <hr>
+                <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="contact.html">Contact Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="faq.html">FAQ</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <main class="catalog-surface py-5" style="min-height: 68vh;">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+                <div>
+                    <span class="text-uppercase text-muted small d-block mb-1" style="letter-spacing: 0.14em;">Saved Favourites</span>
+                    <h1 class="mb-1 fw-bold" style="font-family: 'Playfair Display', serif;">My Wishlist</h1>
+                    <p id="wishlist-count-label" class="text-muted mb-0 small">Loading your saved fragrances...</p>
+                </div>
+                <div id="wishlist-actions" class="d-none d-flex flex-wrap gap-2">
+                    <button type="button" id="add-all-cart-btn" class="btn btn-dark rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2" onclick="addAllWishlistToCart()">
+                        <i class="bi bi-bag-plus"></i>
+                        <span>Add All to Cart</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary rounded-3 px-3 py-2" onclick="clearWishlist()">
+                        Clear All
+                    </button>
+                </div>
+            </div>
+
+            <div id="guest-wishlist-note" class="alert border-0 rounded-4 d-none mb-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" style="background: #FFFFFF; border: 1px solid #EAE5DD !important;">
+                <div class="small text-muted">
+                    <i class="bi bi-heart text-danger me-2"></i>
+                    Your wishlist is saved on this device. Sign in to sync your favourites across devices.
+                </div>
+                <a href="login.html?redirect=wishlist.html" class="btn btn-sm btn-outline-dark rounded-pill px-3 text-nowrap">Sign In</a>
+            </div>
+
+            <div id="wishlist-loading" class="text-center py-5">
+                <div class="spinner-border text-gold" role="status"></div>
+            </div>
+
+            <div id="wishlist-grid" class="row g-3 g-md-4"></div>
+
+            <div id="wishlist-empty" class="text-center py-5 px-3 bg-white rounded-4 shadow-sm d-none" style="border: 1px solid #EAE5DD;">
+                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 72px; height: 72px; background: #F6F4F0; color: #7C756C;">
+                    <i class="bi bi-heart fs-2"></i>
+                </div>
+                <h3 class="fw-bold mb-2" style="font-family: 'Playfair Display', serif;">Your wishlist is empty</h3>
+                <p class="text-muted mb-4 mx-auto" style="max-width: 420px;">
+                    Tap the heart icon on any fragrance to curate your personal scent collection for later.
+                </p>
+                <a href="products.html" class="btn btn-dark rounded-3 px-4 py-2">Explore Collection</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Fragrance Lane</h5>
+                    <p class="text-white-50">Crafting memories through scent. Discover your signature fragrance with us.</p>
+                    <div class="mt-4 mb-3 d-flex flex-column gap-2">
+                        <a href="https://www.instagram.com/fragrancelane.online" target="_blank"
+                            class="text-white text-decoration-none d-inline-flex align-items-center gap-2"
+                            style="opacity: 0.85;">
+                            <i class="bi bi-instagram fs-5"></i>
+                            <span style="font-family: 'Playfair Display', serif; letter-spacing: 1px;">@fragrancelane.online</span>
+                        </a>
+                        <a href="https://wa.me/27744965726" target="_blank"
+                            class="text-white text-decoration-none d-inline-flex align-items-center gap-2"
+                            style="opacity: 0.85;">
+                            <i class="bi bi-whatsapp fs-5"></i>
+                            <span>+27 74 496 5726</span>
+                        </a>
+                    </div>
+                    <p class="mb-0 text-white-50 small">&copy; 2026 Fragrance Lane. All rights reserved.</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Company</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="products.html" class="text-white-50 text-decoration-none">Shop All</a></li>
+                        <li><a href="about.html" class="text-white-50 text-decoration-none">About Us</a></li>
+                        <li><a href="contact.html" class="text-white-50 text-decoration-none">Contact Us</a></li>
+                        <li><a href="faq.html" class="text-white-50 text-decoration-none">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="mb-3">Legal</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="terms.html" class="text-white-50 text-decoration-none">Terms of Service</a></li>
+                        <li><a href="privacy.html" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js?v=20261210d"></script>
+    <script>
+        let wishlistItems = [];
+
+        function renderWishlistView() {
+            const grid = document.getElementById('wishlist-grid');
+            const emptyState = document.getElementById('wishlist-empty');
+            const actions = document.getElementById('wishlist-actions');
+            const countLabel = document.getElementById('wishlist-count-label');
+            const guestNote = document.getElementById('guest-wishlist-note');
+
+            const count = wishlistItems.length;
+            countLabel.textContent = count === 0
+                ? 'No saved fragrances yet'
+                : `${count} saved fragrance${count === 1 ? '' : 's'}`;
+
+            if (!getCurrentUser() && count > 0) {
+                guestNote.classList.remove('d-none');
+            } else {
+                guestNote.classList.add('d-none');
+            }
+
+            if (count === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('d-none');
+                actions.classList.add('d-none');
+                return;
+            }
+
+            emptyState.classList.add('d-none');
+            actions.classList.remove('d-none');
+            grid.innerHTML = wishlistItems
+                .map(product => renderProductCard(product, 'col-6 col-md-4 col-lg-3'))
+                .join('');
+            hydrateProductRatings();
+        }
+
+        async function loadWishlistPage() {
+            const loading = document.getElementById('wishlist-loading');
+            try {
+                await loadReviewSummaries();
+                wishlistItems = await fetchWishlistProducts();
+            } catch (err) {
+                console.error('Error loading wishlist:', err);
+                wishlistItems = [];
+            } finally {
+                loading.classList.add('d-none');
+                renderWishlistView();
+            }
+        }
+
+        async function addAllWishlistToCart() {
+            const inStock = wishlistItems.filter(p => p.stockQuantity === null || p.stockQuantity === undefined || p.stockQuantity > 0);
+            if (inStock.length === 0) {
+                showToast('No in-stock fragrances to add', 'info');
+                return;
+            }
+            const btn = document.getElementById('add-all-cart-btn');
+            if (btn) btn.disabled = true;
+            for (const product of inStock) {
+                await addToCart(product.id, 1);
+            }
+            if (btn) btn.disabled = false;
+        }
+
+        window.addEventListener('wishlist:changed', (e) => {
+            const detail = e.detail || {};
+            if (detail.cleared) {
+                wishlistItems = [];
+                renderWishlistView();
+                return;
+            }
+            if (detail.active === false && detail.productId) {
+                wishlistItems = wishlistItems.filter(p => String(p.id) !== String(detail.productId));
+                renderWishlistView();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', loadWishlistPage);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

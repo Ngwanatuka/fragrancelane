@@ -18,8 +18,8 @@
     <meta name="twitter:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="css/styles.css?v=20261210b" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="css/styles.css?v=20261210d" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -57,6 +57,10 @@
             <!-- Right: Icons -->
             <div class="d-flex align-items-center gap-3 justify-content-end">
                 <a href="login.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
+                <a href="wishlist.html" class="text-dark fs-5 position-relative wishlist-nav-link" title="My Wishlist" aria-label="View wishlist">
+                    <i class="bi bi-heart"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle rounded-circle wishlist-badge" style="display: none;">0</span>
+                </a>
                 <a href="cart.html" class="text-dark fs-5 position-relative">
                     <i class="bi bi-bag"></i>
                     <span class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle cart-badge" style="display: none;"></span>
@@ -88,6 +92,9 @@
                 <li class="nav-item">
                     <a class="nav-link" href="products.html?category=Unisex">Unisex</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="wishlist.html">My Wishlist</a>
+                </li>
                 <hr>
                 <li class="nav-item">
                     <a class="nav-link" href="about.html">About Us</a>
@@ -102,11 +109,12 @@
         </div>
     </div>
 
-    <div class="container py-5">
-        <div class="row">
+    <main class="catalog-surface py-4 py-md-5">
+    <div class="container">
+        <div class="row g-4">
             <!-- Sidebar Filters -->
-            <div class="col-md-3 mb-4">
-                <div class="card border-0 shadow-sm p-3">
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm p-3 p-lg-4 rounded-4">
                     <h4 class="mb-3">Filters</h4>
                     <div class="mb-3">
                         <label class="form-label small text-uppercase text-muted fw-bold">Search</label>
@@ -148,10 +156,10 @@
             </div>
 
             <!-- Product Grid -->
-            <div class="col-md-9">
+            <div class="col-lg-9">
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-2">
                     <div>
-                        <h2 class="mb-0" style="font-family: 'Playfair Display', serif;">All Collections</h2>
+                        <h2 id="collection-heading" class="mb-0" style="font-family: 'Playfair Display', serif;">All Collections</h2>
                         <small id="product-count-label" class="text-muted"></small>
                     </div>
                     <div class="d-flex align-items-center gap-2">
@@ -168,7 +176,7 @@
                 <div class="text-center w-100 d-none mb-4" id="loading-spinner">
                     <div class="spinner-border text-gold" role="status"></div>
                 </div>
-                <div id="product-list" class="row g-4">
+                <div id="product-list" class="row g-3 g-md-4">
                 </div>
 
                 <!-- Infinite Scroll Loader & Sentinel -->
@@ -182,7 +190,8 @@
             </div>
         </div>
     </div>
-    <footer class="bg-dark text-white py-5 mt-5">
+    </main>
+    <footer class="bg-dark text-white py-5">
         <div class="container">
             <div class="row">
                 <div class="col-md-4 mb-4 mb-md-0">
@@ -224,18 +233,23 @@
         </div>
     </footer>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=20261210d"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const seasonalParam = urlParams.get('seasonal');
             const categoryParam = urlParams.get('category');
+            const searchParam = (urlParams.get('search') || '').trim();
 
-            const titleElement = document.querySelector('.col-md-9 h2');
+            const titleElement = document.getElementById('collection-heading');
 
             let specificSeason = null;
 
-            if (seasonalParam) {
+            if (searchParam) {
+                titleElement.textContent = `Search: "${searchParam}"`;
+                const searchBox = document.getElementById('shopSearchInput');
+                if (searchBox) searchBox.value = searchParam;
+            } else if (seasonalParam) {
                 if (seasonalParam.toLowerCase() === 'autumn') {
                     titleElement.textContent = 'The Autumn & Winter Collection';
                     specificSeason = 'autumn';
@@ -259,7 +273,7 @@
             }
             if (categoryParam) {
                 document.getElementById('categoryFilter').value = categoryParam;
-                if (!seasonalParam) {
+                if (!seasonalParam && !searchParam) {
                     titleElement.textContent = `${categoryParam}'s Collection`;
                 }
             }
@@ -272,7 +286,7 @@
                 });
             }
 
-            loadProducts(categoryParam || '', isSeasonal, specificSeason, true);
+            loadProducts(categoryParam || '', isSeasonal, specificSeason, true, searchParam, 'seasonal,desc');
 
             // Set up IntersectionObserver for smooth infinite scroll
             const sentinel = document.getElementById('infinite-scroll-sentinel');
@@ -315,52 +329,7 @@
         }
 
         function buildProductCardHtml(product) {
-            let displayScent = 'Fresh';
-            try {
-                if (product.scentNotes) {
-                    if (product.scentNotes.startsWith('{')) {
-                        const parsed = JSON.parse(product.scentNotes);
-                        displayScent = parsed.top ? parsed.top[0] : (parsed.notes ? parsed.notes[0] : 'Fresh');
-                    } else {
-                        displayScent = product.scentNotes.split(',')[0].trim();
-                    }
-                }
-            } catch (e) {
-                console.warn("Could not parse scent notes for product:", product.name, e);
-            }
-
-            const outOfStock = product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity <= 0;
-            const lowStock = !outOfStock && product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity <= 3;
-            const stockBadge = outOfStock
-                ? '<span class="badge bg-dark stock-badge-overlay">Sold Out</span>'
-                : (lowStock ? `<span class="badge bg-warning text-dark stock-badge-overlay">Only ${product.stockQuantity} left</span>` : '');
-
-            return `
-                <div class="col-6 col-md-4">
-                    <div class="card card-product h-100 position-relative">
-                        ${stockBadge}
-                        <a href="product-detail.html?id=${product.id}" class="product-image-zoom-container d-block">
-                            <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top product-image-zoom" loading="lazy" decoding="async" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
-                        </a>
-                        <div class="card-body">
-                            <small class="text-secondary text-uppercase mb-1 d-block" style="font-size: 0.7rem; letter-spacing: 1px;">${product.brand || 'BRAND'}</small>
-                            <a href="product-detail.html?id=${product.id}" class="text-decoration-none text-dark">
-                                <h5 class="card-title">${product.name}</h5>
-                            </a>
-                            <div class="mb-3">
-                                <span class="scent-badge">${displayScent}</span>
-                                ${product.seasonal ? '<span class="scent-badge">Seasonal</span>' : ''}
-                            </div>
-                            <div class="card-footer-row">
-                                <span class="price-tag">R ${Number(product.price).toFixed(2)}</span>
-                                ${outOfStock
-                                    ? '<button class="btn btn-add-cart disabled" disabled>Sold Out</button>'
-                                    : `<button class="btn btn-add-cart" onclick="addToCart(${product.id}, 1)">Add to Cart</button>`}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            return renderProductCard(product, 'col-6 col-md-4 col-lg-6 col-xl-4');
         }
 
         function loadProducts(categoryName = '', seasonalOnly = false, season = null, reset = true, search = '', sort = 'seasonal,desc') {
@@ -491,7 +460,7 @@
             const seasonalOnly = document.getElementById('seasonalOnly').checked;
             const search = (document.getElementById('shopSearchInput')?.value || '').trim();
             const sort = document.getElementById('sortFilter')?.value || 'seasonal,desc';
-            const titleEl = document.querySelector('.col-md-9 h2');
+            const titleEl = document.getElementById('collection-heading');
             if (titleEl) {
                 titleEl.textContent = search ? `Search: "${search}"` : (category ? `${category}'s Collection` : 'All Collections');
             }
@@ -505,7 +474,7 @@
             document.getElementById('maxPriceFilter').value = '';
             document.getElementById('seasonalOnly').checked = false;
             document.getElementById('sortFilter').value = 'seasonal,desc';
-            document.querySelector('.col-md-9 h2').textContent = 'All Collections';
+            document.getElementById('collection-heading').textContent = 'All Collections';
             loadProducts('', false, null, true, '', 'seasonal,desc');
         }
     </script>

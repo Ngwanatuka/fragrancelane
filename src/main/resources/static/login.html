@@ -52,7 +52,7 @@
     <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1464.0.min.js"></script>
     <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.7/dist/amazon-cognito-identity.min.js"></script>
     <script src="js/cognito-service.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=20261210d"></script>
     <script>
         document.getElementById('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
@@ -63,8 +63,11 @@
                 .then(async data => {
                     localStorage.setItem('user', JSON.stringify(data));
 
-                    // Merge guest cart items into the newly logged in account
-                    await mergeGuestCartIntoMemberCart(data.id);
+                    // Merge guest cart and wishlist items into the newly logged in account
+                    await Promise.all([
+                        mergeGuestCartIntoMemberCart(data.id),
+                        mergeGuestWishlistIntoMemberWishlist(data.id)
+                    ]);
 
                     // Handle redirect if present
                     const urlParams = new URLSearchParams(window.location.search);

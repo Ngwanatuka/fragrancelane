@@ -29,4 +29,9 @@ public class ReviewController {
     public List<Review> getProductReviews(@PathVariable Long productId) {
         return reviewService.getReviewsForProduct(productId);
     }
+
+    @GetMapping("/summary")
+    public Map<Long, Map<String, Object>> getReviewSummaries() {
+        return reviewService.getReviewSummaries();
+    }
 }

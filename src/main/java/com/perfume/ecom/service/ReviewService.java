@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -38,5 +40,19 @@ public class ReviewService {
 
     public List<Review> getReviewsForProduct(Long productId) {
         return reviewRepository.findByProductId(productId);
+    }
+
+    public Map<Long, Map<String, Object>> getReviewSummaries() {
+        Map<Long, Map<String, Object>> result = new HashMap<>();
+        for (Object[] row : reviewRepository.findReviewSummaries()) {
+            Long productId = ((Number) row[0]).longValue();
+            double average = row[1] != null ? Math.round(((Number) row[1]).doubleValue() * 10.0) / 10.0 : 0.0;
+            long count = row[2] != null ? ((Number) row[2]).longValue() : 0L;
+            Map<String, Object> stats = new HashMap<>();
+            stats.put("average", average);
+            stats.put("count", count);
+            result.put(productId, stats);
+        }
+        return result;
     }
 }

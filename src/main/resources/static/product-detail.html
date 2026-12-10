@@ -18,8 +18,8 @@
     <meta name="twitter:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="css/styles.css?v=20261210b" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="css/styles.css?v=20261210d" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -57,6 +57,10 @@
             <!-- Right: Icons -->
             <div class="d-flex align-items-center gap-3 justify-content-end">
                 <a href="login.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
+                <a href="wishlist.html" class="text-dark fs-5 position-relative wishlist-nav-link" title="My Wishlist" aria-label="View wishlist">
+                    <i class="bi bi-heart"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle rounded-circle wishlist-badge" style="display: none;">0</span>
+                </a>
                 <a href="cart.html" class="text-dark fs-5 position-relative">
                     <i class="bi bi-bag"></i>
                     <span class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle cart-badge" style="display: none;"></span>
@@ -87,6 +91,9 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="products.html?category=Unisex">Unisex</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="wishlist.html">My Wishlist</a>
                 </li>
                 <hr>
                 <li class="nav-item">
@@ -195,12 +202,14 @@
         <!-- Related Fragrances -->
         <div class="row mt-5 d-none" id="related-products-section">
             <div class="col-12">
-                <h3 class="mb-4 fw-bold" style="font-family: 'Playfair Display', serif;">You Might Also Like</h3>
-                <div class="row g-4" id="related-products-grid"></div>
+                <div class="catalog-surface rounded-4 p-3 p-md-4">
+                    <h3 class="mb-4 fw-bold" style="font-family: 'Playfair Display', serif;">You Might Also Like</h3>
+                    <div class="row g-3 g-md-4" id="related-products-grid"></div>
+                </div>
             </div>
         </div>
 
-        <div class="row mt-5">
+        <div class="row mt-5" id="reviews-section">
             <div class="col-12">
                 <h3 class="mb-4 fw-bold" style="font-family: 'Playfair Display', serif;">Customer Reviews</h3>
                 <div id="reviews-list" class="mb-5"></div>
@@ -280,7 +289,7 @@
         </div>
     </footer>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=20261210d"></script>
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const productId = urlParams.get('id');
@@ -506,6 +515,7 @@
                     const waText = encodeURIComponent(`Hi Fragrance Lane, I'm interested in ${product.name} (R ${Number(product.price).toFixed(2)}). Can you tell me more about this scent?`);
                     const waHref = `https://wa.me/27647958934?text=${waText}`;
 
+                    const isWishlisted = getStoredWishlistIds().has(String(product.id));
                     actionContainer.className = 'd-flex flex-column gap-2 mb-4';
                     actionContainer.innerHTML = `
                         <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-3">
@@ -514,10 +524,14 @@
                                 <input type="number" id="quantity" class="form-control text-center" value="1" min="1" readonly>
                                 <button class="btn btn-outline-secondary" type="button" onclick="incrementQuantity()" ${outOfStock ? 'disabled' : ''}>+</button>
                             </div>
-                            <button class="btn btn-primary btn-lg flex-grow-1" ${outOfStock ? 'disabled' : `onclick="addToCart(productId, document.getElementById('quantity').value)"`}>
+                            <button class="btn btn-primary btn-lg flex-grow-1" ${outOfStock ? 'disabled' : `onclick="addToCart(productId, document.getElementById('quantity').value, this)"`}>
                                 ${outOfStock ? 'Out of Stock' : 'Add to Cart'}
                             </button>
                         </div>
+                        <button type="button" class="detail-wishlist-btn ${isWishlisted ? 'is-active' : ''}" data-wishlist-id="${product.id}" aria-pressed="${isWishlisted ? 'true' : 'false'}" onclick="toggleWishlist(${product.id}, this, event)">
+                            <i class="bi ${isWishlisted ? 'bi-heart-fill' : 'bi-heart'}"></i>
+                            <span class="wishlist-btn-label">${isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}</span>
+                        </button>
                         <a href="${waHref}" target="_blank" class="btn btn-whatsapp-outline py-2">
                             <i class="bi bi-whatsapp me-2"></i>Ask About This Scent on WhatsApp
                         </a>
@@ -535,24 +549,9 @@
                             const related = (relData.content || []).filter(p => String(p.id) !== String(product.id)).slice(0, 4);
                             if (related.length > 0) {
                                 const relGrid = document.getElementById('related-products-grid');
-                                relGrid.innerHTML = related.map(p => `
-                                    <div class="col-6 col-md-3">
-                                        <div class="card card-product h-100">
-                                            <a href="product-detail.html?id=${p.id}" class="product-image-zoom-container d-block">
-                                                <img src="${p.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top product-image-zoom" loading="lazy" decoding="async" alt="${p.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
-                                            </a>
-                                            <div class="card-body">
-                                                <small class="text-secondary text-uppercase d-block mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">${p.brand || 'Fragrance Lane'}</small>
-                                                <a href="product-detail.html?id=${p.id}" class="text-decoration-none text-dark">
-                                                    <h6 class="card-title">${p.name}</h6>
-                                                </a>
-                                                <div class="card-footer-row mt-2">
-                                                    <span class="price-tag">R ${Number(p.price).toFixed(2)}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `).join('');
+                                relGrid.innerHTML = related
+                                    .map(p => renderProductCard(p, 'col-6 col-md-4 col-lg-3'))
+                                    .join('');
                                 document.getElementById('related-products-section').classList.remove('d-none');
                             }
                         })
