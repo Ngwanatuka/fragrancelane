@@ -18,7 +18,7 @@
     <meta name="twitter:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="css/styles.css?v=20261210" rel="stylesheet">
+    <link href="css/styles.css?v=20261210b" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 </head>
 
@@ -105,29 +105,66 @@
     <div class="container py-5">
         <div class="row">
             <!-- Sidebar Filters -->
-            <div class="col-md-3">
-                <h4>Filters</h4>
-                <div class="mb-3">
-                    <label class="form-label">Category</label>
-                    <select class="form-select" id="categoryFilter">
-                        <option value="">All Products</option>
-                        <option value="Women">Women</option>
-                        <option value="Men">Men</option>
-                        <option value="Unisex">Unisex</option>
-                    </select>
+            <div class="col-md-3 mb-4">
+                <div class="card border-0 shadow-sm p-3">
+                    <h4 class="mb-3">Filters</h4>
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase text-muted fw-bold">Search</label>
+                        <input type="text" class="form-control" id="shopSearchInput" placeholder="Name, brand, note...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase text-muted fw-bold">Category</label>
+                        <select class="form-select" id="categoryFilter">
+                            <option value="">All Products</option>
+                            <option value="Women">Women</option>
+                            <option value="Men">Men</option>
+                            <option value="Unisex">Unisex</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase text-muted fw-bold">Brand</label>
+                        <select class="form-select" id="brandFilter">
+                            <option value="">All Brands</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase text-muted fw-bold">Max Price (R)</label>
+                        <select class="form-select" id="maxPriceFilter">
+                            <option value="">Any Price</option>
+                            <option value="400">Under R 400</option>
+                            <option value="600">Under R 600</option>
+                            <option value="900">Under R 900</option>
+                        </select>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="seasonalOnly">
+                        <label class="form-check-label" for="seasonalOnly">
+                            Seasonal Products Only
+                        </label>
+                    </div>
+                    <button class="btn btn-dark w-100 mb-2" onclick="applyFilters()">Apply Filters</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100" onclick="resetFilters()">Reset</button>
                 </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="seasonalOnly">
-                    <label class="form-check-label" for="seasonalOnly">
-                        Seasonal Products Only
-                    </label>
-                </div>
-                <button class="btn btn-dark w-100" onclick="applyFilters()">Apply</button>
             </div>
 
             <!-- Product Grid -->
             <div class="col-md-9">
-                <h2 class="mb-4" style="font-family: 'Playfair Display', serif;">All Collections</h2>
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-2">
+                    <div>
+                        <h2 class="mb-0" style="font-family: 'Playfair Display', serif;">All Collections</h2>
+                        <small id="product-count-label" class="text-muted"></small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="sortFilter" class="small text-muted text-nowrap mb-0">Sort by:</label>
+                        <select class="form-select form-select-sm" id="sortFilter" style="width: auto;" onchange="applyFilters()">
+                            <option value="seasonal,desc">Featured</option>
+                            <option value="price,asc">Price: Low to High</option>
+                            <option value="price,desc">Price: High to Low</option>
+                            <option value="id,desc">Newest</option>
+                            <option value="name,asc">Name: A to Z</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="text-center w-100 d-none mb-4" id="loading-spinner">
                     <div class="spinner-border text-gold" role="status"></div>
                 </div>
@@ -217,6 +254,20 @@
             if (isSeasonal) {
                 document.getElementById('seasonalOnly').checked = true;
             }
+            if (categoryParam) {
+                document.getElementById('categoryFilter').value = categoryParam;
+                if (!seasonalParam) {
+                    titleElement.textContent = `${categoryParam}'s Collection`;
+                }
+            }
+
+            // Allow Enter key inside shop search input
+            const shopSearch = document.getElementById('shopSearchInput');
+            if (shopSearch) {
+                shopSearch.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') applyFilters();
+                });
+            }
 
             loadProducts(categoryParam || '', isSeasonal, specificSeason);
         });
@@ -225,28 +276,56 @@
         let currentCategory = '';
         let currentSeasonalOnly = false;
         let currentSpecificSeason = null;
+        let currentSearch = '';
+        let currentSort = 'seasonal,desc';
+        let knownBrands = new Set();
 
-        function loadProducts(categoryName = '', seasonalOnly = false, season = null, page = 0) {
+        function populateBrands(products) {
+            const brandSelect = document.getElementById('brandFilter');
+            if (!brandSelect) return;
+            const prevCount = knownBrands.size;
+            products.forEach(p => {
+                if (p.brand && p.brand.trim()) knownBrands.add(p.brand.trim());
+            });
+            if (knownBrands.size > prevCount) {
+                const selected = brandSelect.value;
+                brandSelect.innerHTML = '<option value="">All Brands</option>' +
+                    Array.from(knownBrands).sort().map(b => `<option value="${b}">${b}</option>`).join('');
+                brandSelect.value = selected;
+            }
+        }
+
+        function loadProducts(categoryName = '', seasonalOnly = false, season = null, page = 0, search = '', sort = 'seasonal,desc') {
             currentCategory = categoryName;
             currentSeasonalOnly = seasonalOnly;
             currentSpecificSeason = season;
             currentPage = page;
+            currentSearch = search;
+            currentSort = sort;
+
+            const brandFilterVal = document.getElementById('brandFilter')?.value || '';
+            const maxPriceVal = parseFloat(document.getElementById('maxPriceFilter')?.value || '');
+            const hasClientFilters = Boolean(brandFilterVal) || !isNaN(maxPriceVal);
 
             let url = API_BASE_URL + '/products';
             const params = new URLSearchParams();
 
-            if (categoryName) {
-                params.append('categoryName', categoryName);
-            }
-
-            if (season) {
+            if (search) {
+                params.append('search', search);
+            } else if (season) {
                 params.append('season', season);
+            } else if (categoryName) {
+                params.append('categoryName', categoryName);
+                if (seasonalOnly) params.append('seasonal', 'true');
             } else if (seasonalOnly) {
                 params.append('seasonal', 'true');
             }
 
-            params.append('page', page);
-            params.append('size', '25'); // Load 25 items per page
+            if (sort) {
+                params.append('sort', sort);
+            }
+            params.append('page', hasClientFilters ? 0 : page);
+            params.append('size', hasClientFilters ? '100' : '25');
 
             if (params.toString()) {
                 url += '?' + params.toString();
@@ -271,9 +350,26 @@
                     
                     const container = document.getElementById('product-list');
                     let products = data.content || [];
+                    populateBrands(products);
+
+                    if (brandFilterVal) {
+                        products = products.filter(p => (p.brand || '').trim().toLowerCase() === brandFilterVal.toLowerCase());
+                    }
+                    if (!isNaN(maxPriceVal)) {
+                        products = products.filter(p => Number(p.price) <= maxPriceVal);
+                    }
+                    if (search && categoryName) {
+                        products = products.filter(p => p.category && p.category.name && p.category.name.toLowerCase() === categoryName.toLowerCase());
+                    }
+
+                    const countLabel = document.getElementById('product-count-label');
+                    if (countLabel) {
+                        const shown = hasClientFilters ? products.length : (data.totalElements ?? products.length);
+                        countLabel.textContent = `${shown} fragrance${shown === 1 ? '' : 's'} found`;
+                    }
 
                     if (products.length === 0) {
-                        container.innerHTML = '<p class="text-center w-100">No perfumes found.</p>';
+                        container.innerHTML = '<div class="col-12 text-center py-5"><p class="text-muted mb-3">No perfumes match your filters.</p><button class="btn btn-outline-dark btn-sm" onclick="resetFilters()">Clear Filters</button></div>';
                         return;
                     }
                     
@@ -283,12 +379,10 @@
                         let displayScent = 'Fresh';
                         try {
                             if (product.scentNotes) {
-                                // Try to parse as JSON first
                                 if (product.scentNotes.startsWith('{')) {
                                     const parsed = JSON.parse(product.scentNotes);
                                     displayScent = parsed.top ? parsed.top[0] : (parsed.notes ? parsed.notes[0] : 'Fresh');
                                 } else {
-                                    // Treat as plain comma-separated string
                                     displayScent = product.scentNotes.split(',')[0].trim();
                                 }
                             }
@@ -296,9 +390,16 @@
                             console.warn("Could not parse scent notes for product:", product.name, e);
                         }
 
+                        const outOfStock = product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity <= 0;
+                        const lowStock = !outOfStock && product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity <= 3;
+                        const stockBadge = outOfStock
+                            ? '<span class="badge bg-dark stock-badge-overlay">Sold Out</span>'
+                            : (lowStock ? `<span class="badge bg-warning text-dark stock-badge-overlay">Only ${product.stockQuantity} left</span>` : '');
+
                         htmlString += `
                         <div class="col-6 col-md-4">
-                            <div class="card card-product h-100">
+                            <div class="card card-product h-100 position-relative">
+                                ${stockBadge}
                                 <a href="product-detail.html?id=${product.id}" class="product-image-zoom-container d-block">
                                     <img src="${product.imageUrl || 'https://via.placeholder.com/300'}" class="card-img-top product-image-zoom" loading="lazy" decoding="async" alt="${product.name}" style="height:auto; aspect-ratio:1/1; object-fit: contain;">
                                 </a>
@@ -314,8 +415,10 @@
                                     </div>
 
                                     <div class="card-footer-row">
-                                        <span class="price-tag">R ${product.price.toFixed(2)}</span>
-                                        <button class="btn btn-add-cart" onclick="addToCart(${product.id}, 1)">Add to Cart</button>
+                                        <span class="price-tag">R ${Number(product.price).toFixed(2)}</span>
+                                        ${outOfStock
+                                            ? '<button class="btn btn-add-cart disabled" disabled>Sold Out</button>'
+                                            : `<button class="btn btn-add-cart" onclick="addToCart(${product.id}, 1)">Add to Cart</button>`}
                                     </div>
                                 </div>
                             </div>
@@ -326,7 +429,7 @@
                     container.innerHTML = htmlString;
 
                     // Build Pagination Controls
-                    if (data.totalPages > 1 && paginationControls) {
+                    if (!hasClientFilters && data.totalPages > 1 && paginationControls) {
                         let paginationHtml = '';
                         
                         // Previous Button
@@ -368,7 +471,7 @@
         }
 
         function loadPage(pageNumber) {
-            loadProducts(currentCategory, currentSeasonalOnly, currentSpecificSeason, pageNumber);
+            loadProducts(currentCategory, currentSeasonalOnly, currentSpecificSeason, pageNumber, currentSearch, currentSort);
             // Scroll to top of product list
             document.querySelector('.col-md-9').scrollIntoView({ behavior: 'smooth' });
         }
@@ -376,7 +479,24 @@
         function applyFilters() {
             const category = document.getElementById('categoryFilter').value;
             const seasonalOnly = document.getElementById('seasonalOnly').checked;
-            loadProducts(category, seasonalOnly);
+            const search = (document.getElementById('shopSearchInput')?.value || '').trim();
+            const sort = document.getElementById('sortFilter')?.value || 'seasonal,desc';
+            const titleEl = document.querySelector('.col-md-9 h2');
+            if (titleEl) {
+                titleEl.textContent = search ? `Search: "${search}"` : (category ? `${category}'s Collection` : 'All Collections');
+            }
+            loadProducts(category, seasonalOnly, null, 0, search, sort);
+        }
+
+        function resetFilters() {
+            document.getElementById('shopSearchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('brandFilter').value = '';
+            document.getElementById('maxPriceFilter').value = '';
+            document.getElementById('seasonalOnly').checked = false;
+            document.getElementById('sortFilter').value = 'seasonal,desc';
+            document.querySelector('.col-md-9 h2').textContent = 'All Collections';
+            loadProducts('', false, null, 0, '', 'seasonal,desc');
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

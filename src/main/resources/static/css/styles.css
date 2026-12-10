@@ -1428,3 +1428,109 @@ h6,
 .table.admin-table tbody tr:hover {
     background-color: #F5F5F5;
 }
+
+
+/* === Batch 3: Luxury Storefront Upgrades === */
+.trust-strip {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.trust-item i {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+}
+
+.category-showcase-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 170px;
+    padding: 2rem 1.5rem;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #fff;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.category-showcase-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
+    color: #fff;
+}
+
+.category-card-women {
+    background: linear-gradient(135deg, #4a2c38 0%, #8e5568 100%);
+}
+
+.category-card-men {
+    background: linear-gradient(135deg, #1d262d 0%, #36454F 100%);
+}
+
+.category-card-unisex {
+    background: linear-gradient(135deg, #7c5c19 0%, #C5A028 100%);
+}
+
+.category-showcase-card .cat-subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.category-showcase-card .cat-cta {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+    padding-bottom: 2px;
+}
+
+.stock-badge-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 5;
+    font-size: 0.7rem;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.shipping-progress-box {
+    background-color: #faf8f3;
+    border: 1px solid #eadcc0;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+}
+
+.shipping-progress-box .progress {
+    height: 8px;
+    background-color: #e9e4d9;
+    border-radius: 999px;
+}
+
+.shipping-progress-box .progress-bar {
+    background: linear-gradient(90deg, #C5A028 0%, #D4AF37 100%);
+    transition: width 0.4s ease;
+}
+
+.btn-whatsapp-outline {
+    border: 1.5px solid #25D366;
+    color: #128C7E;
+    background: #fff;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-whatsapp-outline:hover {
+    background: #25D366;
+    color: #fff;
+}

@@ -258,13 +258,18 @@ async function mergeGuestCartIntoMemberCart(userId) {
 document.addEventListener('DOMContentLoaded', () => {
     updateCartBadge();
 
-    // Inject WhatsApp floating button
-    const waLink = document.createElement('a');
-    waLink.href = 'https://wa.me/27647958934';
-    waLink.target = '_blank';
-    waLink.className = 'whatsapp-float';
-    waLink.innerHTML = '<i class="bi bi-whatsapp"></i>';
-    document.body.appendChild(waLink);
+    // Inject WhatsApp floating button on storefront pages (skip admin portal)
+    if (!window.location.pathname.endsWith('admin.html')) {
+        const waLink = document.createElement('a');
+        waLink.href = 'https://wa.me/27647958934?text=' + encodeURIComponent('Hi Fragrance Lane, I need help choosing a fragrance!');
+        waLink.target = '_blank';
+        waLink.rel = 'noopener noreferrer';
+        waLink.className = 'whatsapp-float';
+        waLink.title = 'Chat with us on WhatsApp';
+        waLink.setAttribute('aria-label', 'Chat with Fragrance Lane on WhatsApp');
+        waLink.innerHTML = '<i class="bi bi-whatsapp"></i>';
+        document.body.appendChild(waLink);
+    }
 
     // Update Profile Link state
     const user = getCurrentUser();

@@ -18,7 +18,7 @@
     <meta name="twitter:image" content="https://fragrancelane.onrender.com/images/fragrance-lane-logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="css/styles.css?v=20261210" rel="stylesheet">
+    <link href="css/styles.css?v=20261210b" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 </head>
 
@@ -102,13 +102,29 @@
     </div>
 
     <div class="container py-5">
-        <h2>Your Cart</h2>
-        <div id="cart-items" class="mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Your Shopping Bag</h2>
+            <a href="products.html" class="btn btn-outline-dark btn-sm">Continue Shopping</a>
+        </div>
+
+        <!-- Free Shipping Progress Bar -->
+        <div id="free-shipping-box" class="shipping-progress-box mb-4 d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span id="free-shipping-text" class="small fw-semibold"></span>
+                <span id="free-shipping-pct" class="small text-muted"></span>
+            </div>
+            <div class="progress">
+                <div id="free-shipping-bar" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div id="cart-items" class="mt-3">
             <!-- JS filled -->
         </div>
-        <div class="text-end mt-4">
-            <h4>Total: R <span id="cart-total">0.00</span></h4>
-            <a href="checkout.html" class="btn btn-dark btn-lg mt-2">Proceed to Checkout</a>
+        <div class="text-end mt-4" id="cart-summary-section">
+            <h4>Subtotal: R <span id="cart-total">0.00</span></h4>
+            <p class="text-muted small mb-3">Shipping and discounts calculated at checkout</p>
+            <a href="checkout.html" class="btn btn-dark btn-lg mt-1">Proceed to Checkout</a>
         </div>
     </div>
 
@@ -162,11 +178,20 @@
             const totalDisplay = document.getElementById('cart-total');
             const checkoutBtn = document.querySelector('a[href="checkout.html"]');
 
+            const emptyCartHtml = `
+                <div class="text-center py-5">
+                    <i class="bi bi-bag fs-1 text-muted d-block mb-3"></i>
+                    <h4 class="mb-2">Your shopping bag is empty</h4>
+                    <p class="text-muted mb-4">Explore our curated collection of signature fragrances.</p>
+                    <a href="products.html" class="btn btn-dark px-4 py-2">Browse Fragrances</a>
+                </div>
+            `;
+
             if (!user) {
                 const guestCart = getGuestCart();
                 if (guestCart.length === 0) {
-                    container.innerHTML = '<p>Your cart is empty.</p>';
-                    document.querySelector('.text-end').style.display = 'none';
+                    container.innerHTML = emptyCartHtml;
+                    document.getElementById('cart-summary-section').style.display = 'none';
                     return;
                 }
 
@@ -180,8 +205,8 @@
                 .then(res => res.json())
                 .then(cart => {
                     if (!cart.items || cart.items.length === 0) {
-                        container.innerHTML = '<p>Your cart is empty.</p>';
-                        document.querySelector('.text-end').style.display = 'none';
+                        container.innerHTML = emptyCartHtml;
+                        document.getElementById('cart-summary-section').style.display = 'none';
                         return;
                     }
                     displayCartItems(cart.items, false);
@@ -222,6 +247,25 @@
             html += '</ul>';
             container.innerHTML = html;
             document.getElementById('cart-total').innerText = total.toFixed(2);
+
+            // Update Free Shipping Progress Bar (threshold: R1200)
+            const threshold = 1200;
+            const shipBox = document.getElementById('free-shipping-box');
+            const shipText = document.getElementById('free-shipping-text');
+            const shipBar = document.getElementById('free-shipping-bar');
+            const shipPct = document.getElementById('free-shipping-pct');
+            if (shipBox) {
+                shipBox.classList.remove('d-none');
+                const pct = Math.min(100, Math.round((total / threshold) * 100));
+                shipBar.style.width = `${pct}%`;
+                shipPct.textContent = `${pct}%`;
+                if (total >= threshold) {
+                    shipText.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>You unlocked <strong>FREE shipping</strong> on this order!';
+                } else {
+                    const remaining = (threshold - total).toFixed(2);
+                    shipText.innerHTML = `<i class="bi bi-truck text-gold me-1"></i>Add <strong>R ${remaining}</strong> more to unlock <strong>FREE shipping</strong>!`;
+                }
+            }
         }
 
         // Quantity and remove functions are now shared via app.js
