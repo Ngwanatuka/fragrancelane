@@ -34,7 +34,7 @@ public class UserService {
         if (profileData.getDateOfBirth() != null) {
             if (user.getDateOfBirth() != null && !user.getDateOfBirth().equals(profileData.getDateOfBirth())) {
                 throw new RuntimeException(
-                        "Birthday is already set and cannot be changed. Please contact support at ngwanatuka@fragrancelane.online for assistance.");
+                        "Birthday is already set and cannot be changed. Please contact support at ngwanatuka@gmail.com for assistance.");
             }
             user.setDateOfBirth(profileData.getDateOfBirth());
         }

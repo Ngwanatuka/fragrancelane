@@ -7,7 +7,8 @@
     <title>Contact Us | Fragrance Lane</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="css/styles.css?v=1789600647" rel="stylesheet">
+    <link href="css/styles.css?v=20261210" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -29,8 +30,20 @@
                 <img src="images/fragrance-lane-logo.png" alt="Fragrance Lane" class="navbar-logo-mobile" style="height: 90px; width: auto; max-height: none;">
             </a>
 
+            <!-- Desktop Center Navigation -->
+            <ul class="navbar-nav d-none d-lg-flex flex-row gap-4 mx-auto align-items-center desktop-nav-links">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html">Shop All</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Women">Women</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Men">Men</a></li>
+                <li class="nav-item"><a class="nav-link" href="products.html?category=Unisex">Unisex</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
+                <li class="nav-item"><a class="nav-link" href="faq.html">FAQ</a></li>
+            </ul>
+
             <!-- Right: Icons -->
-            <div class="d-flex align-items-center gap-3 justify-content-end" style="flex: 1;">
+            <div class="d-flex align-items-center gap-3 justify-content-end">
                 <a href="login.html" id="profile-link" class="text-dark fs-5"><i class="bi bi-person"></i></a>
                 <a href="cart.html" class="text-dark fs-5 position-relative">
                     <i class="bi bi-bag"></i>
@@ -49,7 +62,7 @@
         <div class="offcanvas-body">
             <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="index.html">Home</a>
+                    <a class="nav-link" href="index.html">Home</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="products.html">Shop All</a>
@@ -68,7 +81,7 @@
                     <a class="nav-link" href="about.html">About Us</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="contact.html">Contact Us</a>
+                    <a class="nav-link active" aria-current="page" href="contact.html">Contact Us</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="faq.html">FAQ</a>
@@ -106,8 +119,8 @@
 
                 <div class="mt-5 text-center">
                     <h5>Other Ways to Reach Us</h5>
-                    <p>Email: info@fragrancelane.online</p>
-                    <p>Phone: +27 74 496 5726</p>
+                    <p>Email: <a href="mailto:ngwanatuka@gmail.com" class="text-dark">ngwanatuka@gmail.com</a></p>
+                    <p>Phone / WhatsApp: <a href="https://wa.me/27744965726" target="_blank" class="text-dark">+27 74 496 5726</a></p>
                 </div>
             </div>
         </div>
@@ -119,23 +132,27 @@
             <div class="row">
                 <div class="col-md-4 mb-4 mb-md-0">
                     <h5 class="mb-3">Fragrance Lane</h5>
-                    <p class="text-white-50">Crafting memories through scent. Discover your signature fragrance with us.
-                    </p>
-                    <div class="mt-4 mb-3">
+                    <p class="text-white-50">Crafting memories through scent. Discover your signature fragrance with us.</p>
+                    <div class="mt-4 mb-3 d-flex flex-column gap-2">
                         <a href="https://www.instagram.com/fragrancelane.online" target="_blank"
                             class="text-white text-decoration-none d-inline-flex align-items-center gap-2"
-                            style="opacity: 0.8; transition: opacity 0.3s ease;" onmouseover="this.style.opacity='1'"
-                            onmouseout="this.style.opacity='0.8'">
-                            <i class="bi bi-instagram fs-4"></i>
-                            <span
-                                style="font-family: 'Playfair Display', serif; letter-spacing: 1px; font-size: 1.1rem;">@fragrancelane.online</span>
+                            style="opacity: 0.85;">
+                            <i class="bi bi-instagram fs-5"></i>
+                            <span style="font-family: 'Playfair Display', serif; letter-spacing: 1px;">@fragrancelane.online</span>
+                        </a>
+                        <a href="https://wa.me/27744965726" target="_blank"
+                            class="text-white text-decoration-none d-inline-flex align-items-center gap-2"
+                            style="opacity: 0.85;">
+                            <i class="bi bi-whatsapp fs-5"></i>
+                            <span>+27 74 496 5726</span>
                         </a>
                     </div>
-                    <p>&copy; 2026 Fragrance Lane. All rights reserved.</p>
+                    <p class="mb-0 text-white-50 small">&copy; 2026 Fragrance Lane. All rights reserved.</p>
                 </div>
                 <div class="col-md-4 mb-4 mb-md-0">
                     <h5 class="mb-3">Company</h5>
-                    <ul class="list-unstyled">
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="products.html" class="text-white-50 text-decoration-none">Shop All</a></li>
                         <li><a href="about.html" class="text-white-50 text-decoration-none">About Us</a></li>
                         <li><a href="contact.html" class="text-white-50 text-decoration-none">Contact Us</a></li>
                         <li><a href="faq.html" class="text-white-50 text-decoration-none">FAQ</a></li>
@@ -143,7 +160,7 @@
                 </div>
                 <div class="col-md-4">
                     <h5 class="mb-3">Legal</h5>
-                    <ul class="list-unstyled">
+                    <ul class="list-unstyled d-flex flex-column gap-2">
                         <li><a href="terms.html" class="text-white-50 text-decoration-none">Terms of Service</a></li>
                         <li><a href="privacy.html" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
                     </ul>
