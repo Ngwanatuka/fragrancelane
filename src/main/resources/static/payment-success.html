@@ -40,8 +40,8 @@
                 const data = await response.json();
 
                 if (response.ok && data.status === 'success') {
-                    // Success! Redirect to confirmation
-                    // Clear cart first (redundant if backend did it, but good practice)
+                    // Success! Clear guest & member cart before redirecting to confirmation
+                    localStorage.removeItem('guestCart');
                     const user = getCurrentUser();
                     if (user) {
                         try {

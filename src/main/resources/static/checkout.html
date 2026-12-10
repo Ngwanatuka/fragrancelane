@@ -107,9 +107,18 @@
         <div class="row">
             <!-- Shipping Address -->
             <div class="col-md-8">
-                <h4 class="mb-3">Shipping Address</h4>
+                <div id="guest-checkout-banner" class="alert alert-light border d-flex justify-content-between align-items-center mb-4 d-none">
+                    <span class="small mb-0"><i class="bi bi-lightning-charge-fill text-gold me-1"></i><strong>Guest Checkout</strong> — no account required.</span>
+                    <a href="login.html?redirect=checkout.html" class="small text-dark fw-semibold text-decoration-none">Sign in instead</a>
+                </div>
+                <h4 class="mb-3">Contact &amp; Shipping Details</h4>
                 <form id="shipping-form" class="mb-4">
                     <div class="row g-3">
+                        <div class="col-12 d-none" id="guestEmailContainer">
+                            <label for="guestEmail" class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="guestEmail" placeholder="you@example.com">
+                            <div class="form-text">We'll send your digital receipt and delivery updates here.</div>
+                        </div>
                         <div class="col-12">
                             <label for="recipientName" class="form-label">Recipient Name</label>
                             <input type="text" class="form-control" id="recipientName" required>
@@ -304,40 +313,52 @@
     <script src="js/app.js"></script>
     <script>
         let cartTotal = 0;
+        let isGuestCheckout = false;
+        let activeCartItems = [];
 
         document.addEventListener('DOMContentLoaded', async () => {
-            const user = getCurrentUser();
-            if (!user) {
-                window.location.href = 'login.html';
-                return;
-            }
+            let user = getCurrentUser();
+            let cartItems = [];
 
             try {
-                // Load cart - retry once to handle post-login merge timing
-                let response = await fetch(`${API_BASE_URL}/cart/${user.id}`, {
-                    headers: authHeader()
-                });
-
-                if (response.status === 401) {
-                    localStorage.removeItem('user');
-                    window.location.href = 'login.html?redirect=checkout.html';
-                    return;
-                }
-
-                if (!response.ok) {
-                    // Retry once after a short delay (handles post-login merge timing)
-                    await new Promise(r => setTimeout(r, 1000));
-                    response = await fetch(`${API_BASE_URL}/cart/${user.id}`, {
+                if (!user) {
+                    isGuestCheckout = true;
+                    cartItems = getGuestCart();
+                    document.getElementById('guest-checkout-banner')?.classList.remove('d-none');
+                    document.getElementById('guestEmailContainer')?.classList.remove('d-none');
+                    const emailInput = document.getElementById('guestEmail');
+                    if (emailInput) emailInput.required = true;
+                } else {
+                    // Load member cart - retry once to handle post-login merge timing
+                    let response = await fetch(`${API_BASE_URL}/cart/${user.id}`, {
                         headers: authHeader()
                     });
-                    if (!response.ok) throw new Error('Failed to load cart');
+
+                    if (response.status === 401) {
+                        localStorage.removeItem('user');
+                        user = null;
+                        isGuestCheckout = true;
+                        cartItems = getGuestCart();
+                        document.getElementById('guest-checkout-banner')?.classList.remove('d-none');
+                        document.getElementById('guestEmailContainer')?.classList.remove('d-none');
+                    } else {
+                        if (!response.ok) {
+                            await new Promise(r => setTimeout(r, 1000));
+                            response = await fetch(`${API_BASE_URL}/cart/${user.id}`, {
+                                headers: authHeader()
+                            });
+                            if (!response.ok) throw new Error('Failed to load cart');
+                        }
+                        const cart = await response.json();
+                        cartItems = cart.items || [];
+                    }
                 }
 
-                const cart = await response.json();
+                activeCartItems = cartItems;
                 const container = document.getElementById('cart-items');
 
-                if (!cart.items || cart.items.length === 0) {
-                    container.innerHTML = '<p class="text-danger">Cart is empty</p>';
+                if (!cartItems || cartItems.length === 0) {
+                    container.innerHTML = '<div class="alert alert-light border text-center py-4"><p class="text-muted mb-2">Your shopping bag is empty.</p><a href="products.html" class="btn btn-dark btn-sm">Browse Fragrances</a></div>';
                     document.getElementById('pay-button').disabled = true;
                     return;
                 }
@@ -346,9 +367,18 @@
                 let html = '<ul class="list-group">';
                 let subtotal = 0;
 
-                cart.items.forEach(item => {
+                cartItems.forEach(item => {
                     const itemTotal = item.product.price * item.quantity;
                     subtotal += itemTotal;
+                    const decCall = isGuestCheckout
+                        ? `updateGuestQuantity(${item.product.id}, ${item.quantity - 1})`
+                        : `updateMemberQuantity(${item.product.id}, ${item.quantity - 1})`;
+                    const incCall = isGuestCheckout
+                        ? `updateGuestQuantity(${item.product.id}, ${item.quantity + 1})`
+                        : `updateMemberQuantity(${item.product.id}, ${item.quantity + 1})`;
+                    const remCall = isGuestCheckout
+                        ? `removeGuestItem(${item.product.id})`
+                        : `removeMemberItem(${item.product.id})`;
                     html += `
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center">
@@ -356,18 +386,18 @@
                                      style="width: 50px; height: 50px; object-fit: cover;" class="me-3">
                                 <div>
                                     <h6 class="mb-0">${item.product.name}</h6>
-                                    <small class="text-muted">${item.product.brand}</small><br>
-                                    <small>R ${item.product.price}</small>
+                                    <small class="text-muted">${item.product.brand || ''}</small><br>
+                                    <small>R ${Number(item.product.price).toFixed(2)}</small>
                                     <div class="input-group input-group-sm mt-2" style="width: 100px;">
-                                        <button class="btn btn-outline-secondary" type="button" onclick="updateMemberQuantity(${item.product.id}, ${item.quantity - 1})"><i class="bi bi-dash"></i></button>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="${decCall}"><i class="bi bi-dash"></i></button>
                                         <input type="text" class="form-control text-center bg-white" value="${item.quantity}" readonly>
-                                        <button class="btn btn-outline-secondary" type="button" onclick="updateMemberQuantity(${item.product.id}, ${item.quantity + 1})"><i class="bi bi-plus"></i></button>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="${incCall}"><i class="bi bi-plus"></i></button>
                                     </div>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center">
                                 <span class="fw-bold me-3">R ${itemTotal.toFixed(2)}</span>
-                                <button class="btn btn-sm btn-outline-danger" onclick="removeMemberItem(${item.product.id})">
+                                <button class="btn btn-sm btn-outline-danger" onclick="${remCall}">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>
@@ -377,9 +407,9 @@
                 html += '</ul>';
                 container.innerHTML = html;
 
-                // Bundle Discount: 10% off automatically when over R1500
+                // Bundle Discount: 10% off automatically when 3+ distinct fragrances in bag (matches OrderService)
+                const distinctCount = new Set(cartItems.map(i => i.product.id)).size;
                 let bundleDiscount = 0;
-                let threshold = 1500;
                 const progressContainer = document.getElementById('progress-container');
                 if (!progressContainer) {
                     const pc = document.createElement('div');
@@ -388,45 +418,47 @@
                     document.getElementById('cart-items').after(pc);
                 }
 
-                if (subtotal >= threshold) {
+                if (distinctCount >= 3) {
                     bundleDiscount = subtotal * 0.10;
                     const discountRow = document.getElementById('discountRow');
                     const discountSpan = document.getElementById('discountAmount');
                     discountRow.style.removeProperty('display');
-                    discountSpan.innerHTML = `<strong style="color:#198754;">-R ${bundleDiscount.toFixed(2)}</strong> <small class="text-muted">(10% Off Over R1500 ✦)</small>`;
+                    discountSpan.innerHTML = `<strong style="color:#198754;">-R ${bundleDiscount.toFixed(2)}</strong> <small class="text-muted">(10% Bundle ✦)</small>`;
                     discount = bundleDiscount;
                     
                     document.getElementById('progress-container').innerHTML = `
-                        <div class="alert alert-success py-2 mb-0 text-center"><small>You've unlocked a 10% discount!</small></div>
+                        <div class="alert alert-success py-2 mb-0 text-center"><small>You've unlocked the <strong>10% Bundle Discount</strong> (3+ fragrances)!</small></div>
                     `;
                 } else {
-                    const remaining = threshold - subtotal;
-                    const percentage = (subtotal / threshold) * 100;
+                    const needed = 3 - distinctCount;
+                    const percentage = Math.round((distinctCount / 3) * 100);
                     document.getElementById('progress-container').innerHTML = `
-                        <div class="progress" style="height: 10px;">
-                            <div class="progress-bar bg-success" role="progressbar" style="width: ${percentage}%" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: ${percentage}%"></div>
                         </div>
-                        <p class="text-muted small mt-1 mb-0 text-center">Add R ${remaining.toFixed(2)} more to get 10% off!</p>
+                        <p class="text-muted small mt-1 mb-0 text-center">Add ${needed} more fragrance${needed === 1 ? '' : 's'} to unlock <strong>10% off your bundle</strong>!</p>
                     `;
                 }
 
-                // Shipping logic
+                // Shipping logic (matches OrderService: free shipping when discounted subtotal >= R1200)
                 const discountedSubtotal = subtotal - bundleDiscount;
+                const freeShipping = discountedSubtotal >= 1200;
                 let shipping = 0;
-                let paxiFree = discountedSubtotal >= 1200;
-                
-                if (document.getElementById('paxiExpress').checked) shipping = 79;
-                else if (document.getElementById('paxiStandard').checked) shipping = paxiFree ? 0 : 59;
-                else shipping = 150;
-                
-                // Strike through prices in UI if free shipping
-                if (paxiFree) {
-                    document.getElementById('paxiStandardPrice').innerHTML = '<del class="text-muted">R 59.00</del> <span class="text-success">FREE</span>';
-                } else {
-                    document.getElementById('paxiStandardPrice').innerHTML = 'R 59.00';
+                if (!freeShipping) {
+                    if (document.getElementById('paxiExpress').checked) shipping = 79;
+                    else if (document.getElementById('paxiStandard').checked) shipping = 59;
+                    else shipping = 150;
                 }
-                document.getElementById('standardDeliveryPrice').innerHTML = 'R 150.00';
-                document.getElementById('paxiExpressPrice').innerHTML = 'R 79.00';
+
+                if (freeShipping) {
+                    document.getElementById('standardDeliveryPrice').innerHTML = '<del class="text-muted">R 150.00</del> <span class="text-success">FREE</span>';
+                    document.getElementById('paxiStandardPrice').innerHTML = '<del class="text-muted">R 59.00</del> <span class="text-success">FREE</span>';
+                    document.getElementById('paxiExpressPrice').innerHTML = '<del class="text-muted">R 79.00</del> <span class="text-success">FREE</span>';
+                } else {
+                    document.getElementById('standardDeliveryPrice').innerHTML = 'R 150.00';
+                    document.getElementById('paxiStandardPrice').innerHTML = 'R 59.00';
+                    document.getElementById('paxiExpressPrice').innerHTML = 'R 79.00';
+                }
 
                 cartTotal = discountedSubtotal + shipping;
 
@@ -434,24 +466,25 @@
                 document.getElementById('shipping').innerText = shipping.toFixed(2);
                 document.getElementById('total').innerText = cartTotal.toFixed(2);
 
-                // Upsell Logic
-                if (cart.items.length > 0) {
-                    const brandsInCart = [...new Set(cart.items.map(i => i.product.brand))];
+                // Upsell Logic (handles Spring Page response)
+                if (cartItems.length > 0) {
+                    const brandsInCart = [...new Set(cartItems.map(i => i.product.brand))];
                     try {
-                        const prodsRes = await fetch(`${API_BASE_URL}/products`);
+                        const prodsRes = await fetch(`${API_BASE_URL}/products?size=30`);
                         if (prodsRes.ok) {
-                            const allProducts = await prodsRes.json();
-                            const cartIds = cart.items.map(i => i.product.id);
-                            let candidates = allProducts.filter(p => !cartIds.includes(p.id) && brandsInCart.includes(p.brand));
+                            const prodsData = await prodsRes.json();
+                            const allProducts = Array.isArray(prodsData) ? prodsData : (prodsData.content || []);
+                            const cartIds = cartItems.map(i => i.product.id);
+                            let candidates = allProducts.filter(p => !cartIds.includes(p.id) && brandsInCart.includes(p.brand) && (p.stockQuantity === null || p.stockQuantity === undefined || p.stockQuantity > 0));
                             if (candidates.length === 0) {
-                                candidates = allProducts.filter(p => !cartIds.includes(p.id));
+                                candidates = allProducts.filter(p => !cartIds.includes(p.id) && (p.stockQuantity === null || p.stockQuantity === undefined || p.stockQuantity > 0));
                             }
                             if (candidates.length > 0) {
                                 const recommended = candidates[Math.floor(Math.random() * candidates.length)];
                                 document.getElementById('upsell-container').style.display = 'block';
                                 document.getElementById('upsell-name').innerText = recommended.name;
-                                document.getElementById('upsell-brand').innerText = recommended.brand;
-                                document.getElementById('upsell-price').innerText = 'R ' + recommended.price;
+                                document.getElementById('upsell-brand').innerText = recommended.brand || '';
+                                document.getElementById('upsell-price').innerText = 'R ' + Number(recommended.price).toFixed(2);
                                 document.getElementById('upsell-image').src = recommended.imageUrl || 'https://via.placeholder.com/50';
                                 
                                 const btn = document.getElementById('upsell-add-btn');
@@ -459,7 +492,7 @@
                                 btn.parentNode.replaceChild(newBtn, btn);
                                 newBtn.addEventListener('click', () => {
                                     addToCart(recommended.id, 1);
-                                    setTimeout(() => location.reload(), 800);
+                                    setTimeout(() => location.reload(), 600);
                                 });
                             }
                         }
@@ -502,6 +535,11 @@
                     resetPromo();
                 }
             } else if (code.toUpperCase() === 'BIRTHDAY20') {
+                if (isGuestCheckout) {
+                    msg.className = 'form-text text-danger';
+                    msg.innerText = 'Please sign in to your account to redeem birthday discounts.';
+                    return;
+                }
                 const user = await refreshUser();
                 if (!user || !user.dateOfBirth) {
                     const birthdayModal = new bootstrap.Modal(document.getElementById('birthdayModal'));
@@ -585,11 +623,12 @@
                 const discountedSubtotal = subtotal - discount;
                 
                 let shippingCost = 0;
-                let paxiFree = discountedSubtotal >= 1200;
-                
-                if (this.value === 'PAXI_EXPRESS') shippingCost = 79;
-                else if (this.value === 'PAXI_STANDARD') shippingCost = paxiFree ? 0 : 59;
-                else shippingCost = 150;
+                const freeShipping = discountedSubtotal >= 1200;
+                if (!freeShipping) {
+                    if (this.value === 'PAXI_EXPRESS') shippingCost = 79;
+                    else if (this.value === 'PAXI_STANDARD') shippingCost = 59;
+                    else shippingCost = 150;
+                }
                 
                 document.getElementById('shipping').innerText = shippingCost.toFixed(2);
                 updateTotal();
@@ -706,6 +745,16 @@
         // Yoco Hosted Payment Handler
         document.getElementById('pay-button').addEventListener('click', async () => {
             const user = getCurrentUser();
+            const guestEmail = (document.getElementById('guestEmail')?.value || '').trim();
+
+            if (!user) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!guestEmail || !emailRegex.test(guestEmail)) {
+                    alert("Please enter a valid Email Address for your order receipt.");
+                    document.getElementById('guestEmail')?.focus();
+                    return;
+                }
+            }
 
             // Validate Shipping Form
             const recipientName = document.getElementById('recipientName').value;
@@ -776,12 +825,29 @@
             payButton.disabled = true;
 
             try {
-                // Step 1: Create Order First
-                const orderResponse = await fetch(`${API_BASE_URL}/orders/create-from-cart/${user.id}`, {
-                    method: 'POST',
-                    headers: authHeader(),
-                    body: JSON.stringify(shippingData)
-                });
+                // Step 1: Create Order First (Member or Guest)
+                let orderResponse;
+                if (user) {
+                    orderResponse = await fetch(`${API_BASE_URL}/orders/create-from-cart/${user.id}`, {
+                        method: 'POST',
+                        headers: authHeader(),
+                        body: JSON.stringify(shippingData)
+                    });
+                } else {
+                    const guestPayload = {
+                        ...shippingData,
+                        guestEmail: guestEmail,
+                        items: activeCartItems.map(i => ({
+                            productId: i.product.id,
+                            quantity: Number(i.quantity)
+                        }))
+                    };
+                    orderResponse = await fetch(`${API_BASE_URL}/orders/guest-checkout`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(guestPayload)
+                    });
+                }
 
                 if (!orderResponse.ok) {
                     throw new Error('Failed to create order');

@@ -36,6 +36,11 @@ public class OrderController {
         return orderService.placeOrder(userId, request);
     }
 
+    @PostMapping("/guest-checkout")
+    public Order guestCheckout(@RequestBody com.perfume.ecom.payload.CreateOrderRequest request) {
+        return orderService.placeGuestOrder(request);
+    }
+
     @GetMapping("/{userId}")
     public List<Order> getUserOrders(@PathVariable Long userId) {
         return orderService.getUserOrders(userId);

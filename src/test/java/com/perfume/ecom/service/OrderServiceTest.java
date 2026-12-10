@@ -3,6 +3,8 @@ package com.perfume.ecom.service;
 import com.perfume.ecom.entity.*;
 import com.perfume.ecom.payload.CreateOrderRequest;
 import com.perfume.ecom.repository.OrderRepository;
+import com.perfume.ecom.repository.ProductRepository;
+import com.perfume.ecom.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -12,6 +14,7 @@ import org.mockito.MockitoAnnotations;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,6 +27,12 @@ class OrderServiceTest {
 
     @Mock
     private CartService cartService;
+
+    @Mock
+    private ProductRepository productRepository;
+
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private OrderService orderService;
@@ -391,5 +400,42 @@ class OrderServiceTest {
         assertEquals(BigDecimal.ZERO,
                 savedOrder.getDiscountAmount() == null ? BigDecimal.ZERO : savedOrder.getDiscountAmount());
         assertEquals(BigDecimal.valueOf(559.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
+    }
+
+    @Test
+    void placeGuestOrder_shouldCreateGuestUserAndCalculateServerSideTotals() {
+        Product product = new Product();
+        product.setId(10L);
+        product.setName("Lattafa Khamrah");
+        product.setPrice(BigDecimal.valueOf(550));
+
+        when(userRepository.findByEmail("buyer@example.com")).thenReturn(Optional.empty());
+        when(userRepository.findByUsername("Thabo")).thenReturn(Optional.empty());
+        when(userRepository.save(any(User.class))).thenAnswer(i -> {
+            User u = (User) i.getArguments()[0];
+            u.setId(99L);
+            return u;
+        });
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product));
+        when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        CreateOrderRequest.GuestOrderItem item = new CreateOrderRequest.GuestOrderItem();
+        item.setProductId(10L);
+        item.setQuantity(1);
+
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setGuestEmail("BUYER@Example.com");
+        request.setRecipientName("Thabo");
+        request.setRecipientPhone("0821234567");
+        request.setDeliveryOption("PAXI_STANDARD");
+        request.setPepStoreInfo("PEP Sandton City");
+        request.setItems(List.of(item));
+
+        Order savedOrder = orderService.placeGuestOrder(request);
+
+        assertEquals("buyer@example.com", savedOrder.getUser().getEmail());
+        assertEquals("Thabo", savedOrder.getRecipientName());
+        // Subtotal 550 + PAXI Standard 59 = 609
+        assertEquals(BigDecimal.valueOf(609.0).setScale(1), savedOrder.getTotalAmount().setScale(1));
     }
 }

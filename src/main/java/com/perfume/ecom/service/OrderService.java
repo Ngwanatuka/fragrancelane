@@ -1,14 +1,19 @@
 package com.perfume.ecom.service;
 
 import com.perfume.ecom.entity.*;
+import com.perfume.ecom.payload.CreateOrderRequest;
 import com.perfume.ecom.repository.OrderRepository;
+import com.perfume.ecom.repository.ProductRepository;
+import com.perfume.ecom.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -17,16 +22,63 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CartService cartService;
+    private final ProductRepository productRepository;
+    private final UserRepository userRepository;
 
     @Transactional
-    public Order placeOrder(Long userId, com.perfume.ecom.payload.CreateOrderRequest request) {
+    public Order placeOrder(Long userId, CreateOrderRequest request) {
         Cart cart = cartService.getCartByUser(userId);
         if (cart.getItems().isEmpty()) {
             throw new RuntimeException("Cart is empty");
         }
+        return buildAndSaveOrder(cart.getUser(), cart.getItems(), request);
+    }
 
+    @Transactional
+    public Order placeGuestOrder(CreateOrderRequest request) {
+        if (request == null || request.getGuestEmail() == null || !request.getGuestEmail().contains("@")) {
+            throw new IllegalArgumentException("A valid email address is required for guest checkout");
+        }
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException("Cart is empty");
+        }
+
+        String normalizedEmail = request.getGuestEmail().trim().toLowerCase();
+        User guestUser = userRepository.findByEmail(normalizedEmail).orElseGet(() -> {
+            User newGuest = new User();
+            newGuest.setEmail(normalizedEmail);
+            newGuest.setRole(Role.USER);
+
+            String baseName = (request.getRecipientName() != null && !request.getRecipientName().isBlank())
+                    ? request.getRecipientName().trim()
+                    : normalizedEmail.substring(0, normalizedEmail.indexOf('@'));
+            String candidate = baseName;
+            if (userRepository.findByUsername(candidate).isPresent()) {
+                candidate = baseName + "_" + UUID.randomUUID().toString().substring(0, 6);
+            }
+            newGuest.setUsername(candidate);
+            return userRepository.save(newGuest);
+        });
+
+        List<CartItem> guestItems = new ArrayList<>();
+        for (CreateOrderRequest.GuestOrderItem itemReq : request.getItems()) {
+            if (itemReq.getProductId() == null || itemReq.getQuantity() == null || itemReq.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Invalid product or quantity");
+            }
+            Product product = productRepository.findById(itemReq.getProductId())
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found: " + itemReq.getProductId()));
+            CartItem ci = new CartItem();
+            ci.setProduct(product);
+            ci.setQuantity(itemReq.getQuantity());
+            guestItems.add(ci);
+        }
+
+        return buildAndSaveOrder(guestUser, guestItems, request);
+    }
+
+    private Order buildAndSaveOrder(User user, List<CartItem> items, CreateOrderRequest request) {
         Order order = new Order();
-        order.setUser(cart.getUser());
+        order.setUser(user);
         order.setCreatedDate(LocalDateTime.now());
         order.setStatus(OrderStatus.PENDING);
 
@@ -38,24 +90,22 @@ public class OrderService {
             order.setState(request.getState());
             order.setZipCode(request.getZipCode());
             order.setCountry(request.getCountry());
-            
-            // First calculate the discounted subtotal to check threshold
+
             BigDecimal subtotal = BigDecimal.ZERO;
-            for (CartItem item : cart.getItems()) {
+            for (CartItem item : items) {
                 subtotal = subtotal.add(item.getProduct().getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
             }
-            
-            long distinctProducts = cart.getItems().stream().map(item -> item.getProduct().getId()).distinct().count();
+
+            long distinctProducts = items.stream().map(item -> item.getProduct().getId()).distinct().count();
             BigDecimal discountAmount = BigDecimal.ZERO;
             if (request.getPromoCode() != null && request.getPromoCode().equalsIgnoreCase("LOVE14")) {
                 discountAmount = subtotal.multiply(BigDecimal.valueOf(0.14));
             } else if (distinctProducts >= 3) {
                 discountAmount = subtotal.multiply(BigDecimal.valueOf(0.10));
             }
-            
+
             BigDecimal discountedSubtotal = subtotal.subtract(discountAmount);
 
-            // Determine delivery option
             if (discountedSubtotal.compareTo(BigDecimal.valueOf(1200)) >= 0) {
                 order.setDeliveryOption(request.getDeliveryOption() != null ? request.getDeliveryOption() : "STANDARD_DELIVERY");
             } else {
@@ -70,7 +120,7 @@ public class OrderService {
             order.setPepStoreInfo(request.getPepStoreInfo());
         }
 
-        List<OrderItem> orderItems = cart.getItems().stream().map(cartItem -> {
+        List<OrderItem> orderItems = items.stream().map(cartItem -> {
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
             orderItem.setProduct(cartItem.getProduct());
@@ -85,11 +135,10 @@ public class OrderService {
                 .map(item -> item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // --- Bundle Discount (10% off when 3+ distinct products in cart) ---
         BigDecimal discount = BigDecimal.ZERO;
         String promoCode = request != null ? request.getPromoCode() : null;
 
-        long distinctProductCount = cart.getItems().stream()
+        long distinctProductCount = items.stream()
                 .map(item -> item.getProduct().getId())
                 .distinct()
                 .count();
@@ -97,21 +146,18 @@ public class OrderService {
         // --- Birthday Promo Code Logic ---
         boolean isBirthdayApplied = false;
         if (promoCode != null && "BIRTHDAY20".equalsIgnoreCase(promoCode)) {
-            User user = cart.getUser();
             java.time.LocalDate today = java.time.LocalDate.now();
             if (user.getDateOfBirth() != null &&
                     user.getDateOfBirth().getMonth() == today.getMonth() &&
                     user.getDateOfBirth().getDayOfMonth() == today.getDayOfMonth()) {
 
                 if (distinctProductCount >= 3) {
-                    // Bundle: 20% off most expensive item
-                    BigDecimal maxPrice = cart.getItems().stream()
+                    BigDecimal maxPrice = items.stream()
                             .map(item -> item.getProduct().getPrice())
                             .max(BigDecimal::compareTo)
                             .orElse(BigDecimal.ZERO);
                     discount = maxPrice.multiply(BigDecimal.valueOf(0.20));
                 } else {
-                    // Single/Few items: 20% off total
                     discount = total.multiply(BigDecimal.valueOf(0.20));
                 }
                 order.setPromoCode("BIRTHDAY20");
@@ -121,6 +167,7 @@ public class OrderService {
             }
         }
 
+        // --- Bundle Discount (10% off when 3+ distinct products in cart) ---
         if (!isBirthdayApplied && distinctProductCount >= 3) {
             discount = total.multiply(BigDecimal.valueOf(0.10));
             order.setPromoCode("BUNDLE10");
@@ -142,8 +189,6 @@ public class OrderService {
 
         // --- Add Shipping Cost to Total ---
         BigDecimal finalShippingCost = BigDecimal.ZERO;
-        
-        // Ensure shipping cost is zero if subtotal after discount is >= 1200
         if (total.compareTo(BigDecimal.valueOf(1200)) < 0) {
             if ("PAXI_EXPRESS".equals(order.getDeliveryOption())) {
                 finalShippingCost = BigDecimal.valueOf(79);
@@ -153,15 +198,9 @@ public class OrderService {
                 finalShippingCost = BigDecimal.valueOf(150);
             }
         }
-        
+
         order.setTotalAmount(total.add(finalShippingCost));
-
-        Order savedOrder = orderRepository.save(order);
-
-        // Do not clear cart here. Wait for payment success.
-        // cart.getItems().clear();
-
-        return savedOrder;
+        return orderRepository.save(order);
     }
 
     public List<Order> getUserOrders(Long userId) {
@@ -191,7 +230,7 @@ public class OrderService {
     }
 
     @Transactional
-    public int resendTodayReceipts(com.perfume.ecom.service.EmailService emailService) {
+    public int resendTodayReceipts(EmailService emailService) {
         List<Order> todayOrders = orderRepository.findAll().stream()
                 .filter(o -> "PAID".equalsIgnoreCase(o.getPaymentStatus()))
                 .filter(o -> o.getCreatedDate() != null
@@ -201,7 +240,6 @@ public class OrderService {
         int sentCount = 0;
         for (Order order : todayOrders) {
             try {
-                // Eagerly initialize lazily loaded properties
                 order.getItems().forEach(item -> {
                     if (item.getProduct() != null) {
                         item.getProduct().getName();

@@ -2,6 +2,8 @@ package com.perfume.ecom.payload;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class CreateOrderRequest {
     private String recipientName;
@@ -14,4 +16,14 @@ public class CreateOrderRequest {
     private String promoCode;
     private String deliveryOption;
     private String pepStoreInfo;
+
+    // Guest checkout fields
+    private String guestEmail;
+    private List<GuestOrderItem> items;
+
+    @Data
+    public static class GuestOrderItem {
+        private Long productId;
+        private Integer quantity;
+    }
 }
